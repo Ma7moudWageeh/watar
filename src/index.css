@@ -1,0 +1,126 @@
+/* ============================================================
+   Alpha Gym Management System — Global Styles
+   Pure Neutral Dark Charcoal / Neon Volt Theme
+   ============================================================ */
+
+/* Inter font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');
+
+/* Tailwind CSS v4 */
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #111111;
+  --color-brand-panel: #161717;
+  --color-brand-surface: #202222;
+  --color-brand-accent: #CCFF00;
+  --color-brand-secondary: #8B5CF6;
+  --color-brand-success: #CCFF00;
+  --color-brand-info: #06B6D4;
+  --color-brand-danger: #EF4444;
+  
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+  --color-slate-50: #f7f7f7;
+  --color-slate-100: #e3e4e4;
+  --color-slate-200: #c8caca;
+  --color-slate-300: #a4a7a7;
+  --color-slate-400: #868989;
+  --color-slate-500: #6b6e6e;
+  --color-slate-600: #494c4c;
+  --color-slate-700: #2a2c2c;
+  --color-slate-800: #202222;
+  --color-slate-900: #161717;
+  --color-slate-950: #111111;
+
+  --color-gray-50: #f7f7f7;
+  --color-gray-100: #e3e4e4;
+  --color-gray-200: #c8caca;
+  --color-gray-300: #a4a7a7;
+  --color-gray-400: #868989;
+  --color-gray-500: #6b6e6e;
+  --color-gray-600: #494c4c;
+  --color-gray-700: #2a2c2c;
+  --color-gray-800: #202222;
+  --color-gray-900: #161717;
+  --color-gray-950: #111111;
+
+  --color-zinc-50: #f7f7f7;
+  --color-zinc-100: #e3e4e4;
+  --color-zinc-200: #c8caca;
+  --color-zinc-300: #a4a7a7;
+  --color-zinc-400: #868989;
+  --color-zinc-500: #6b6e6e;
+  --color-zinc-600: #494c4c;
+  --color-zinc-700: #2a2c2c;
+  --color-zinc-800: #202222;
+  --color-zinc-900: #161717;
+  --color-zinc-950: #111111;
+}
+
+/* ---- Base layer overrides ---- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #111111;
+  }
+
+  body {
+    background-color: #111111;
+    color: #f7f7f7;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #111111;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #242626;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2a2c2c;
+  }
+
+  /* Text selection color */
+  ::selection {
+    background-color: rgba(204, 255, 0, 0.3);
+    color: #fff;
+  }
+
+  /* Focus ring — accessible, branded */
+  :focus-visible {
+    outline: 2px solid #CCFF00;
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Component layer utilities ---- */
+@layer components {
+  /* Reusable card base */
+  .card {
+    background-color: #161717;
+    border: 1px solid #2a2c2c;
+    border-radius: 1rem;
+  }
+}

@@ -1,0 +1,47 @@
+appId: com.gympro.desktop
+productName: Gym Pro
+copyright: Copyright © 2026 Gym Pro
+
+# Output directory for distributable artifacts
+directories:
+  output: dist/installers
+
+# Files to include in the app package
+files:
+  - "electron/**/*"
+  - "dist/**/*"
+  - "!dist/installers/**"
+  - "build/**/*"
+  - "public/**/*"
+  - "bill/**/*"
+  - "package.json"
+
+# Enable ASAR packaging
+asar: false
+
+# Windows-specific configuration
+win:
+  artifactName: Gym-Pro-Setup-${version}.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: "build/icon.ico"
+
+# NSIS installer configuration (Windows)
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  differentialPackage: true
+  installerIcon: "build/icon.ico"
+  uninstallerIcon: "build/icon.ico"
+  installerHeaderIcon: "build/icon.ico"
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Gym Pro
+
+publish:
+  provider: github
+  owner: "Ma7moudWageeh"
+  repo: "gym-pro"
+  releaseType: release
