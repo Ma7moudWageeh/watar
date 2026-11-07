@@ -1880,7 +1880,7 @@ Phase overview:
 
 ### Scenarios (Antigravity reads preload and handlers, then writes each scenario). Follow 1.10. Each scenario: Verify = `node scripts/verify/diff-ipc.cjs --only=<NN> --self` then `node scripts/verify/diff-ipc.cjs --only=<NN>`; both must end with `OK diff-ipc ...`. Roles are passed the way FACTS F5 says.
 
-- [ ] **0.19 [A] Scenario 01-legacy-startup**
+- [x] **0.19 [A] Scenario 01-legacy-startup**
   - Create: `scripts/verify/scenarios/01-legacy-startup.scenario.cjs` (code in 4.10, adapted per its instructions using F4).
   - Verify: as above with `--only=01`. Additionally open `%TEMP%\gympro-diff\01-legacy-startup.scenario.cjs.base.json` (path printed by the differ on failure) and confirm `dumps["after-legacy-boot"].users` has role `owner` for id 1 and `reception` for ids 2 and 3, and all `subscriptions.status` values are only the strings F4 lists (no `OVERDUE`). Write a one-line confirmation in the report.
   - Commit: `refactor(stage1): 0.19 scenario 01-legacy-startup`
