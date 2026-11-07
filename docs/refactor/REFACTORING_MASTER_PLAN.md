@@ -1980,7 +1980,7 @@ Phase overview:
 
 Rule for `[M]` steps in this phase: the moved function body is copied character for character; the original file keeps a one-line call (`require('./core/db/migrations/00N-name').up(db)` style, using the same `db` object). If the original code used closure variables (a helper, `db`, a constant), pass them as function parameters and list them in the step report. Verify is always `G-MAIN:00` and `G-MAIN:01` for migration steps (boot and legacy-startup scenarios), then the full `G-MAIN` at the phase exit.
 
-- [ ] **1.1 [A] Core clock, events, startup gates, roles**
+- [x] **1.1 [A] Core clock, events, startup gates, roles**
   - Create: `electron/core/clock.js`:
     ```js
     'use strict';
