@@ -1910,7 +1910,7 @@ Phase overview:
   - Create: `06-subscriptions-freeze.scenario.cjs`. Cases: freeze timed (3 days, 30 days), freeze indefinite, freeze an already frozen subscription, freeze an expired subscription, freeze with and without reason; unfreeze immediately, unfreeze after back-dating `frozen_on` with `h.sql` to `h.day(-7)`, unfreeze a timed freeze early, unfreeze a non-frozen subscription. Time travel for the auto-unfreeze: set a timed freeze with `freeze_end_date` = `h.day(-1)` via `h.sql`, then call every handler that F4 lists as a runtime caller of `syncAllSubscriptionStatuses`, then `clients:getById` and `h.dump`. Capture `end_date` shifts and `status` after every step.
   - Commit: `refactor(stage1): 0.24 scenario 06-subscriptions-freeze`
 
-- [ ] **0.25 [A] Scenario 07-payments-expenses-body**
+- [x] **0.25 [A] Scenario 07-payments-expenses-body**
   - Read: `payments.ipc.js`, `expenses.ipc.js`, `bodyProgress.ipc.js` (all, 178 lines), preload L75-L86.
   - Create: `07-payments-expenses-body.scenario.cjs`. Cases: payments getAll and getByClient (with payments produced by earlier subscription and settleDebt calls inside this same scenario); expenses create (valid, invalid, negative), getAll (every filter argument form), delete (owner, reception, missing id); bodyProgress add (valid, invalid), getByClient, delete.
   - Commit: `refactor(stage1): 0.25 scenario 07-payments-expenses-body`
