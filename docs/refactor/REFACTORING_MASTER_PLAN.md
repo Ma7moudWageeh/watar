@@ -1920,7 +1920,7 @@ Phase overview:
   - Create: `08-alerts-reports.scenario.cjs`. Seed through handlers and `h.sql`: subscriptions ending today, +1, +3, +7, +8 days, expired yesterday and 30 days ago, a frozen one, clients with birthday today and tomorrow, payments back-dated to the previous 3 months (`UPDATE payments SET paid_at = ...`), expenses in 3 months. Call all 4 `alerts:*`, both `notifications:*`, and all 4 `reports:*` (with every argument form: no args, year, month, range, as used by `Reports.jsx` and `HistoricalArchive.jsx` L20-L65).
   - Commit: `refactor(stage1): 0.26 scenario 08-alerts-reports`
 
-- [ ] **0.27 [A] Scenario 09-settings-misc**
+- [x] **0.27 [A] Scenario 09-settings-misc**
   - Read: `settings.ipc.js`, `shell.ipc.js`, `.baseline/src/utils/whatsapp.js` L225-L243.
   - Create: `09-settings-misc.scenario.cjs`. Cases: getWhatsAppTemplates (defaults on fresh db), save (valid, partial, empty), get again; `shell:openExternal` (https URL, http URL, invalid scheme, empty). Record `callLog` entries for `shell.openExternal`.
   - Commit: `refactor(stage1): 0.27 scenario 09-settings-misc`
