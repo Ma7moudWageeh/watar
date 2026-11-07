@@ -63,3 +63,4 @@
 2.1 add-domain-permissions 2026-11-08
 2.2 mark-shell-and-updater-compliant 2026-11-08
 2.3 add-bodyprogress-repo-and-service 2026-11-08
+2.4 wire-bodyprogress-handlers 2026-11-08

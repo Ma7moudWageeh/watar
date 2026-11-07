@@ -7,6 +7,8 @@ function buildContainer() {
   const events = require('../core/events');
   const repos = {};
   const services = {};
+  const { createBodyProgressRepository } = require('../repositories/bodyProgress.repo'); repos.bodyProgress = createBodyProgressRepository(db);
+  const { createBodyProgressService } = require('../services/bodyProgress.service'); services.bodyProgress = createBodyProgressService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {
