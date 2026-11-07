@@ -1925,7 +1925,7 @@ Phase overview:
   - Create: `09-settings-misc.scenario.cjs`. Cases: getWhatsAppTemplates (defaults on fresh db), save (valid, partial, empty), get again; `shell:openExternal` (https URL, http URL, invalid scheme, empty). Record `callLog` entries for `shell.openExternal`.
   - Commit: `refactor(stage1): 0.27 scenario 09-settings-misc`
 
-- [ ] **0.28 [A] Scenario 10-print (I10)**
+- [x] **0.28 [A] Scenario 10-print (I10)**
   - Read: `.baseline/electron/ipc/print.ipc.js` (all 186 lines), preload L127, receipt payload construction at `.baseline/src/pages/ClientProfile.jsx` L290-L320 and L920-L940, `.baseline/src/pages/Clients.jsx` L600-L640.
   - Create: `10-print.scenario.cjs`. Build a client and subscription, then call `print:receipt` with payloads shaped exactly as the renderer builds them: fully paid; with remaining debt; Arabic name; long names; missing optional fields; zero amount. The harness records `win*.new`, `loadFile`/`loadURL` arguments, `executeJavaScript` arguments and `print` options, so the generated receipt HTML/JS is compared byte for byte.
   - Commit: `refactor(stage1): 0.28 scenario 10-print`
