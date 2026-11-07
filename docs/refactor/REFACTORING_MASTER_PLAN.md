@@ -1965,7 +1965,7 @@ Phase overview:
   - Verify: both commands end with `OK diff-ipc` / `GATE PASSED main`.
   - Commit: `refactor(stage1): 0.35 harness determinism verified`
 
-- [ ] **0.36 [A] Smoke checklist document**
+- [x] **0.36 [A] Smoke checklist document**
   - Create: `docs/refactor/SMOKE-CHECKLIST.md` (copy Appendix B of this plan verbatim).
   - Verify: `node scripts/verify/exists.cjs docs/refactor/SMOKE-CHECKLIST.md`
   - Commit: `refactor(stage1): 0.36 add smoke checklist`
