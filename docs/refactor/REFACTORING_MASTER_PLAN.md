@@ -1728,17 +1728,17 @@ Phase overview:
 
 ## PHASE 0: SAFETY NET AND HARNESS (no application code changes except the token fix)
 
-- [ ] **0.1 [V] Clean tree and working branch**
+- [x] **0.1 [V] Clean tree and working branch**
   - Do: run `git status --short`. It must print nothing. If it lists only files under `docs/refactor/` (this plan, the audit report), run `git add docs/refactor` then `git commit -m "docs: add audit report and master plan"`. If it lists anything else: STOP and ask the user to commit or discard it. Then run `git checkout -b refactor/stage1`.
   - Verify: `git status --short` prints nothing; `git branch --show-current` prints `refactor/stage1`.
   - Commit: none.
 
-- [ ] **0.2 [A] Secret scanner (red test first)**
+- [x] **0.2 [A] Secret scanner (red test first)**
   - Create: `scripts/verify/exists.cjs`, `scripts/verify/no-secrets.cjs` (code in 4.2).
   - Verify: `node scripts/verify/no-secrets.cjs` MUST FAIL (exit code 1) and name `scripts/publish-release.js`. That proves the scanner works. Do not commit yet.
   - Commit: none (committed together with 0.3).
 
-- [ ] **0.3 [W] Remove the hardcoded GitHub token**
+- [x] **0.3 [W] Remove the hardcoded GitHub token**
   - Read: `.baseline` does not exist yet, read `scripts/publish-release.js` L1-L40 directly.
   - Modify: `scripts/publish-release.js` ONLY. This file is ESM (root `"type": "module"`): do not use `require`.
   - Do: find the string literal that starts with `ghp_` (about line 11). Replace ONLY that string literal with `process.env.GH_TOKEN`. Immediately after that declaration add: `if (!process.env.GH_TOKEN) { console.error('GH_TOKEN environment variable is required'); process.exit(1); }`. Change nothing else in the file.
