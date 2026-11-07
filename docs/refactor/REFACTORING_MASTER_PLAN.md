@@ -2200,7 +2200,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node --check electron/bootstrap/container.js`; `G-FAST`.
   - Commit: `refactor(stage1): 1.22 add container skeleton`
 
-- [ ] **1.23 [V] Phase 1 exit gate**
+- [x] **1.23 [V] Phase 1 exit gate**
   - Verify: `G-MAIN` (full) plus `node scripts/verify/steps/phase1-core.cjs`. `main.js` should now be under 80 lines (`node scripts/refactor/loc.cjs`).
   - Do: `git tag phase-1-done`.
   - Commit: none.
