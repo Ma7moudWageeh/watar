@@ -2225,7 +2225,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
   - Verify: `node scripts/verify/steps/2.1.cjs` prints `OK 2.1`; `G-FAST`.
   - Commit: `refactor(stage1): 2.1 add domain permissions`
 
-- [ ] **2.2 [V] `shell.ipc.js` and `updater.ipc.js` are already thin**
+- [x] **2.2 [V] `shell.ipc.js` and `updater.ipc.js` are already thin**
   - Read: both files (47 lines total).
   - Do: confirm they contain no SQL, no `fs`, no business logic. Add `"electron/ipc/shell.ipc.js"` and `"electron/ipc/updater.ipc.js"` to `ipcEnforced` in `layers-enforced.json`. No code change.
   - Verify: `G-MAIN:09`, `G-MAIN:14`.

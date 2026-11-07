@@ -61,3 +61,4 @@
 1.23 tag-phase-1-done 2026-11-08
 1.24 human-ok 2026-11-08
 2.1 add-domain-permissions 2026-11-08
+2.2 mark-shell-and-updater-compliant 2026-11-08

@@ -1,6 +1,9 @@
 {
   "backendExempt": ["electron/services/subscriptionSync.service.js"],
-  "ipcEnforced": [],
+  "ipcEnforced": [
+    "electron/ipc/shell.ipc.js",
+    "electron/ipc/updater.ipc.js"
+  ],
   "frontendEnforce": false,
   "frontendExempt": [],
   "locExempt": ["src/utils/changelog.js"]
