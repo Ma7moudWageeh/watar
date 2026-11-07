@@ -188,7 +188,13 @@ function install(opts) {
   }), (p) => noop('autoUpdater.' + p));
 
   const net = { isOnline: () => !ctl.net.offline, request: (...a) => makeRequest('electron-net', a) };
-  const electronStub = loose({ app, BrowserWindow, ipcMain, dialog, shell, net, clipboard: { writeText: noop('clipboard.writeText') } }, (p) => hole('electron.' + p));
+  const nativeImage = {
+    createFromPath: () => ({ isEmpty: () => true }),
+    createEmpty: () => ({ isEmpty: () => true }),
+    createFromBuffer: () => ({ isEmpty: () => true }),
+    createFromDataURL: () => ({ isEmpty: () => true }),
+  };
+  const electronStub = loose({ app, BrowserWindow, ipcMain, dialog, shell, net, nativeImage, clipboard: { writeText: noop('clipboard.writeText') } }, (p) => hole('electron.' + p));
 
   const origLoad = Module._load;
   Module._load = function (request) {

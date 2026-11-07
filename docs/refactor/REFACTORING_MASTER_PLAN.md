@@ -1783,7 +1783,7 @@ Phase overview:
   - Verify: `node --check scripts/verify/harness/fakeElectron.cjs`, `node --check scripts/verify/harness/normalize.cjs`, `node --check scripts/verify/harness/boot.cjs`, `node --check scripts/verify/run-scenario.cjs`
   - Commit: `refactor(stage1): 0.10 add differential harness core`
 
-- [ ] **0.11 [A] Differ, first scenario, boot proof**
+- [x] **0.11 [A] Differ, first scenario, boot proof**
   - Create: `scripts/verify/diff-ipc.cjs`, `scripts/verify/coverage-channels.cjs` (4.5), `scripts/verify/scenarios/00-boot.scenario.cjs` (4.10), `scripts/verify/scenarios/coverage-exclusions.json` containing `{}`, and `scripts/verify/check-boot-count.cjs`:
     ```js
     'use strict';
