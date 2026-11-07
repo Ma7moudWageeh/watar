@@ -576,23 +576,152 @@ Source: `.baseline/electron/preload.js` (166 lines).
 
 ---
 
-## F8
-TODO
+## F8: Print Assets, Thermal Receipt Resolution, and Packager Configuration
+
+Source: `.baseline/electron/ipc/print.ipc.js` (185 lines) and `.baseline/electron-builder.yml` (47 lines).
+
+1. Resolution of bill/bill.html and bill/logo.png:
+   - In `print.ipc.js`:
+     - Line 109: `const logoPath = path.join(__dirname, '../../bill/logo.png');`
+     - Line 117: `const templatePath = path.join(__dirname, '../../bill/bill.html');`
+   - In development:
+     - `__dirname` resolves to `<repoRoot>/electron/ipc`.
+     - `../../bill/logo.png` resolves to `<repoRoot>/bill/logo.png`.
+     - `../../bill/bill.html` resolves to `<repoRoot>/bill/bill.html`.
+   - In packaged production app:
+     - `electron-builder.yml` sets `asar: false`.
+     - Files are unpacked directly under `resources/app/`.
+     - `__dirname` is `resources/app/electron/ipc`.
+     - `../../bill/logo.png` resolves directly to `resources/app/bill/logo.png`.
+     - `../../bill/bill.html` resolves directly to `resources/app/bill/bill.html`.
+   - Logo encoding: `fs.readFileSync(logoPath).toString('base64')` embedded as `data:image/png;base64,...`.
+   - Printing pipeline: Injects data placeholders into HTML string, writes temporary file to `app.getPath('temp')/gym-pro-receipt-<timestamp>.html`, loads it into a hidden off-screen `BrowserWindow` (`show: false`), awaits 600ms for layout, calls `printWin.webContents.print({ silent: false, printBackground: true })`, closes window, unlinks temporary HTML.
+
+2. electron-builder.yml packaging declarations:
+   - `files` list (lines 10-18):
+     - `"electron/**/*"`
+     - `"dist/**/*"`
+     - `"!dist/installers/**"`
+     - `"build/**/*"`
+     - `"public/**/*"`
+     - `"bill/**/*"`
+     - `"package.json"`
+   - `extraResources`: Not declared / empty (all runtime assets including `bill/**/*` are packed via `files`).
+   - `asar`: `false` (explicitly uncompressed directory tree).
 
 ---
 
-## F9
-TODO
+## F9: Backup Subsystem Architecture and Function Mapping
+
+Source: `.baseline/electron/ipc/backup.ipc.js` (1,356 lines).
+
+Top-Level Functions, Constants, and Target Module Mapping:
+1. `const OFFICIAL_BOT_TOKEN = '8844802967:AAGgJF2dEbynLiiv14xvwGe5-vbG9yFoAe8'` (L5)
+   - Purpose: Hardcoded fallback bot token for official Telegram bot.
+   - Target: `electron/integrations/telegram/telegramHttp.js`
+
+2. `const OFFICIAL_BOT_USERNAME = 'AlphaSupportingBot'` (L6)
+   - Purpose: Official bot username for user linking instructions.
+   - Target: `electron/integrations/telegram/telegramHttp.js`
+
+3. `let pendingVerification = { chatId: null, code: null, expiresAt: 0 }` (L8-12)
+   - Purpose: In-memory store for 6-digit verification code and expiration (10 min).
+   - Target: `electron/services/backup/telegramConfig.service.js`
+
+4. `function formatCsvField(str)` (L18-22)
+   - Purpose: CSV escaping: replaces quotes with double quotes and encloses in quotes.
+   - Target: `electron/services/backup/exportCsv.service.js`
+
+5. `async function createBackupArchive(targetZipPath)` (L28-139)
+   - Purpose: WAL checkpoint, SQLite snapshot via `db.backup` or copy, photo aggregation, `manifest.json` generation, zip compression via `AdmZip`.
+   - Target: `electron/services/backup/zipBackup.service.js`
+
+6. `async function restoreBackupArchive(zipFilePath)` (L141-262)
+   - Purpose: Pre-restore safety backup, unzips to verification staging, validates SQLite via `pragma('integrity_check')`, replaces `gym-pro.db`, restores photos, calls `app.relaunch()` and `app.exit(0)`.
+   - Target: `electron/services/backup/zipBackup.service.js`
+
+7. `async function sendBackupToTelegram(zipFilePath, botToken, chatId, metadata)` (L268-330)
+   - Purpose: Guards on `telegram_verified === '1'`, creates FormData with zip buffer and Markdown caption, executes HTTPS POST to `https://api.telegram.org/bot<token>/sendDocument`.
+   - Target: `electron/integrations/telegram/telegramHttp.js`
+
+8. `function getTelegramConfigMap()` (L336-345)
+   - Purpose: Queries `settings` table for all Telegram and backup metadata keys.
+   - Target: `electron/repositories/backupData.repo.js`
+
+9. `async function runAutoDailyBackup()` (L347-439)
+   - Purpose: Checks 24-hour cycle, generates `auto_backup_YYYY-MM-DD.zip`, prunes auto-backups keeping only last 7 files, triggers Telegram dispatch or marks pending sync.
+   - Target: `electron/services/backup/autoBackup.service.js`
+
+10. `async function syncPendingTelegramBackup()` (L445-518)
+    - Purpose: Checks `telegram_pending_sync === '1'`, sorts zip archives by `mtimeMs` descending, dispatches ONLY the single newest file to Telegram, clears pending flag.
+    - Target: `electron/services/backup/telegramQueue.service.js`
+
+11. IPC Handlers in backup.ipc.js:
+    - `backup:exportFull` (L538) & `backup:restoreFull` (L566) -> `zipBackup.service.js`
+    - `backup:create` (L594) & `backup:restore` (L618) -> `zipBackup.service.js`
+    - `backup:getAutoBackupsList` (L653), `backup:getBackupPath` (L687), `backup:openBackupFolder` (L700) -> `backupPaths.js`
+    - `backup:retryPendingSync` (L717) -> `telegramQueue.service.js`
+    - `backup:getBackupInfo` (L721) -> `zipBackup.service.js`
+    - `backup:getTelegramConfig` (L742), `backup:saveTelegramConfig` (L762), `backup:sendVerificationCode` (L778), `backup:confirmVerificationCode` (L837), `backup:disconnectTelegram` (L874), `backup:testTelegram` (L896) -> `telegramConfig.service.js`
+    - `system:openExternal` (L955) -> `shell.ipc.js` (thin adapter)
+    - `backup:exportClientsCsv` (L967) & `backup:exportFinancialsCsv` (L1031) -> `exportCsv.service.js`
+    - `backup:exportJson` (L1101) & `backup:importJson` (L1135) -> `jsonData.service.js`
+    - `backup:factoryReset` (L1327) -> `factoryReset.service.js`
 
 ---
 
-## F10
-TODO
+## F10: Telegram Offline Queue and Single-Newest Dispatch Strategy
+
+Source: `.baseline/electron/ipc/backup.ipc.js` (lines 336-518).
+
+1. Online vs Offline Detection:
+   - Detection in baseline is entirely passive / demand-driven.
+   - No separate ping, heartbeat, or DNS probe runs in the background.
+   - When `fetch('https://api.telegram.org/bot<token>/sendDocument', ...)` fails due to lack of connectivity, the network stack throws a network error (`TypeError: fetch failed`, `ENOTFOUND`, `ECONNREFUSED`, or timeout).
+   - In `runAutoDailyBackup()` catch block (line 429), any network error is caught, logs a warning, and executes:
+     `INSERT INTO settings (key, value) VALUES ('telegram_pending_sync', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value`.
+
+2. Where the Pending Queue is Stored:
+   - The queue state is stored in the SQLite `settings` table under key `'telegram_pending_sync'` (`'1'` for pending, `'0'` for clear).
+   - The generated zip backup archives accumulate on disk in `path.join(app.getPath('userData'), 'auto_backups')` named `auto_backup_YYYY-MM-DD.zip`.
+   - Local snapshots are pruned to a maximum of 7 files (lines 374-394).
+
+3. Exact Rule that Selects the Single Newest File on Reconnection:
+   - Implemented in `syncPendingTelegramBackup()` (lines 468-489):
+   - Reads directory `auto_backups/`, filters files ending with `'.zip'`.
+   - Maps each file with its `mtimeMs = fs.statSync(fullPath).mtimeMs`.
+   - Sorts descending by modification timestamp: `.sort((a, b) => b.mtimeMs - a.mtimeMs)`.
+   - Selects strictly index 0: `const newestSnapshot = files[0];`.
+   - Dispatches only `newestSnapshot.fullPath` via `sendBackupToTelegram()`.
+   - Completely ignores and skips all older snapshots (`files.slice(1)`).
+   - Upon successful dispatch: sets `'telegram_pending_sync'` to `'0'`, sets `'telegram_last_sent_date'` to `nowIso`, and sets `'last_telegram_backup_time'` to `String(Date.now())`.
 
 ---
 
-## F11
-TODO
+## F11: Timers, Background Schedulers, and 24-Hour Backup Triggers
+
+Source: `.baseline/electron/ipc/backup.ipc.js` (lines 520-532).
+
+1. Background Timers Started at Boot:
+   - Startup One-Shot Timer:
+     - File & Line: `.baseline/electron/ipc/backup.ipc.js` line 521
+     - Call: `setTimeout(() => { runAutoDailyBackup().then(...); }, 5000)`
+     - Delay: 5,000 ms (5 seconds after requiring `backup.ipc.js`)
+     - Purpose: Silent automatic backup execution shortly after app launch, followed immediately by `syncPendingTelegramBackup()` to retry any pending sync.
+   - Periodic Polling Scheduler:
+     - File & Line: `.baseline/electron/ipc/backup.ipc.js` line 528
+     - Call: `setInterval(() => { runAutoDailyBackup().then(...); }, 20 * 60 * 1000)`
+     - Interval: 1,200,000 ms (every 20 minutes)
+     - Purpose: Periodically checks whether 24 hours have elapsed since the last backup and retries pending Telegram uploads.
+
+2. Trigger Mechanism for the 24-Hour Automatic Backup:
+   - Evaluated inside `runAutoDailyBackup()` (lines 356-364):
+   - Retrieves `last_local_backup_timestamp` from `settings` table (parsed as integer epoch ms; defaults to 0).
+   - Checks two conditions against current time `now = Date.now()` and current day `todayStr = YYYY-MM-DD`:
+     1. `is24HoursPassed = (now - lastLocalTs) >= (24 * 60 * 60 * 1000);`
+     2. `shouldCreateSnapshot = !fs.existsSync(todayBackupFile) || is24HoursPassed;`
+   - If either the daily file `auto_backup_<today>.zip` does not exist on disk OR 24 hours (86,400,000 ms) have passed since the previous snapshot, `createBackupArchive(todayBackupFile)` is invoked.
+   - On completion, `last_local_backup_timestamp` in `settings` is updated with `String(now)`.
 
 ---
 

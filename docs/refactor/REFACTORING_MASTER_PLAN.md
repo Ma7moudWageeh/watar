@@ -1872,7 +1872,7 @@ Phase overview:
   - Verify: `node scripts/verify/facts-complete.cjs --through=F7`
   - Commit: `refactor(stage1): 0.17 FACTS F5-F7`
 
-- [ ] **0.18 [V] FACTS F8 to F11 (print assets, backup map, Telegram, timers)**
+- [x] **0.18 [V] FACTS F8 to F11 (print assets, backup map, Telegram, timers)**
   - Read: `.baseline/electron/ipc/print.ipc.js` (all), `electron-builder.yml`, `.baseline/electron/ipc/backup.ipc.js` L1-L537 and L538-L1357 outline, any timers.
   - Do: fill **F8**: exact expressions that resolve `bill/bill.html` and `bill/logo.png` in dev and when packaged, and what `electron-builder.yml` copies (`files`, `extraResources`). Fill **F9** (BACKUP MAP): every top-level function/constant in `backup.ipc.js` L1-L537 and between handlers: name, line range, one-line purpose, and the target module from this table: Telegram HTTP/multipart -> `integrations/telegram/telegramHttp.js`; backup folder/paths -> `services/backup/backupPaths.js`; zip create/restore -> `zipBackup.service.js`; auto-backup logic -> `autoBackup.service.js`; timer start -> `backupScheduler.js`; offline queue/pending sync -> `telegramQueue.service.js`; Telegram config/verification -> `telegramConfig.service.js`; CSV -> `exportCsv.service.js`; JSON import/export -> `jsonData.service.js`; factory reset -> `factoryReset.service.js`; SQL helpers -> `repositories/backupData.repo.js`. Fill **F10**: how online/offline is detected (HTTP probe, dns, `net.isOnline`), where the pending queue is stored (settings keys or files), and the exact rule that selects the single newest file. Fill **F11**: every timer or scheduler started at boot (file, line, interval) and what triggers the 24h automatic backup.
   - Verify: `node scripts/verify/facts-complete.cjs --through=F11`
