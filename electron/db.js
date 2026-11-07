@@ -1,18 +1,8 @@
-const Database = require('better-sqlite3');
-const { app } = require('electron');
-const path = require('path');
-const fs = require('fs');
+const { openDatabase } = require('./core/db/connection');
 
-const userDataPath = (app && typeof app.getPath === 'function') ? app.getPath('userData') : process.cwd();
-if (!fs.existsSync(userDataPath)) {
-  fs.mkdirSync(userDataPath, { recursive: true });
-}
-
-const dbPath = path.join(userDataPath, 'gym-pro.db');
 let db;
 try {
-  db = new Database(dbPath);
-  db.pragma('journal_mode = WAL');
+  db = openDatabase();
 
   const { runOpenPhase } = require('./core/db/startupPipeline');
   runOpenPhase(db);

@@ -2143,7 +2143,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node --check electron/core/paths.js`; `G-FAST`.
   - Commit: `refactor(stage1): 1.16 add paths module`
 
-- [ ] **1.17 [M] DB connection module**
+- [x] **1.17 [M] DB connection module**
   - Read: `.baseline/electron/db.js` connection and pragma block.
   - Create: `electron/core/db/connection.js` exporting `openDatabase()` that returns the opened `better-sqlite3` instance with the exact options and pragmas of the original (WAL), using `getDbPath()`.
   - Modify: `electron/db.js` calls `openDatabase()` where it created the instance. All exports unchanged.
