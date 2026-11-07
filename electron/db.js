@@ -18,14 +18,7 @@ try {
 
   require('./core/db/migrations/002-users-v2').up(db);
 
-  // Automatic cleanup query on startup so existing database records are strictly normalized:
-  // ONLY the earliest created account (id = 1) is owner; all other accounts are strictly reception.
-  try {
-    db.prepare("UPDATE users SET role = 'owner' WHERE id = (SELECT id FROM users ORDER BY id ASC LIMIT 1)").run();
-    db.prepare("UPDATE users SET role = 'reception' WHERE id != (SELECT id FROM users ORDER BY id ASC LIMIT 1)").run();
-  } catch (e) {
-    console.error('User role standardization error:', e);
-  }
+  require('./core/db/migrations/003-single-owner').up(db);
 
   // Auto-migration: ensure schema integrity on startup
   function ensureSchemaIntegrity(dbInstance) {

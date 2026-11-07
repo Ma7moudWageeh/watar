@@ -2082,7 +2082,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:01` (legacy `admin` users table is rebuilt) then `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.6 migration 002 users v2`
 
-- [ ] **1.7 [M] Migration 003: single-owner enforcement**
+- [x] **1.7 [M] Migration 003: single-owner enforcement**
   - Same recipe, pipeline step 3. File: `003-single-owner.js`. The two `UPDATE users SET role ...` statements stay as literal SQL (do not substitute constants).
   - Verify: `G-MAIN:01`, `G-MAIN:02`.
   - Commit: `refactor(stage1): 1.7 migration 003 single owner`
