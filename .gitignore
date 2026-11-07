@@ -25,3 +25,6 @@ gym-pro.db
 release/
 .vscode/
 scripts/publish-release.js
+.baseline/
+.tmp-verify/
+

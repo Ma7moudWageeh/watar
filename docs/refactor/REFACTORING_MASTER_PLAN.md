@@ -1745,16 +1745,16 @@ Phase overview:
   - Verify: `node scripts/verify/no-secrets.cjs` prints `OK no-secrets`; `node --check scripts/publish-release.js` prints nothing; `npx vite build` succeeds.
   - Commit: `refactor(stage1): 0.3 remove hardcoded GitHub token from publish-release`
 
-- [ ] **0.4 [H] Human: revoke the leaked token**
+- [x] **0.4 [H] Human: revoke the leaked token**
   - Print: "The old GitHub token is still in git history and MUST be revoked now: GitHub > Settings > Developer settings > Personal access tokens > revoke it, then create a new one and keep it only in the `GH_TOKEN` environment variable. Reply CONTINUE when done."
   - Wait for `CONTINUE`.
 
-- [ ] **0.5 [V] Baseline build and baseline tag**
+- [x] **0.5 [V] Baseline build and baseline tag**
   - Do: run `npx vite build` (must succeed). Then `git tag pre-refactor-baseline`.
   - Verify: `git tag --list pre-refactor-baseline` prints `pre-refactor-baseline`.
   - Commit: none.
 
-- [ ] **0.6 [A] Guardrails file, progress ledger, gitignore**
+- [x] **0.6 [A] Guardrails file, progress ledger, gitignore**
   - Create: `.agents/rules/refactoring-guardrails.md` (copy the block in 1.8 EXACTLY, without the outer four-backtick fence); `docs/refactor/PROGRESS.md` containing the header line `# PROGRESS LEDGER (one line per completed step: step id, commit hash, date)`.
   - Modify: `.gitignore`: append the two lines `.baseline/` and `.tmp-verify/`.
   - Verify: `node scripts/verify/exists.cjs .agents/rules/refactoring-guardrails.md docs/refactor/PROGRESS.md`
