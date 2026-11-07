@@ -1960,7 +1960,7 @@ Phase overview:
   - Verify: `node scripts/verify/coverage-channels.cjs` prints `OK coverage 82/82 channels (0 excluded)` (or the exclusion count with reasons listed).
   - Commit: `refactor(stage1): 0.34 full channel coverage`
 
-- [ ] **0.35 [V] Determinism and full baseline gate**
+- [x] **0.35 [V] Determinism and full baseline gate**
   - Do: `node scripts/verify/diff-ipc.cjs --self` (baseline vs baseline, all scenarios), then `node scripts/verify/gate.cjs main`. If any scenario differs against itself, it is nondeterministic: find the unstable value in the diff path, fix the SCENARIO (use `h.day`, fixed inputs) or add a pattern to `normalize.cjs`. Never loosen comparison otherwise.
   - Verify: both commands end with `OK diff-ipc` / `GATE PASSED main`.
   - Commit: `refactor(stage1): 0.35 harness determinism verified`
