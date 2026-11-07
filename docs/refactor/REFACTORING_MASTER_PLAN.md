@@ -1970,7 +1970,7 @@ Phase overview:
   - Verify: `node scripts/verify/exists.cjs docs/refactor/SMOKE-CHECKLIST.md`
   - Commit: `refactor(stage1): 0.36 add smoke checklist`
 
-- [ ] **0.37 [H] Human: baseline smoke and harness freeze**
+- [x] **0.37 [H] Human: baseline smoke and harness freeze**
   - Print Appendix B. The user runs the real app once (`npm run dev`, by hand) and confirms the baseline works. Reply `CONTINUE`.
   - Then: `git tag harness-ready`. From now on scenario files are append-only (1.10 rule 7).
 
