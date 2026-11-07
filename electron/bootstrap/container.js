@@ -1,0 +1,16 @@
+'use strict';
+// Composition root. Lazy so that requiring it never opens the DB at load time.
+let instance = null;
+function buildContainer() {
+  const db = require('../db'); // F2 records the exact export shape; adapt ONLY this line to it
+  const clock = require('../core/clock');
+  const events = require('../core/events');
+  const repos = {};
+  const services = {};
+  return { db, clock, events, repos, services };
+}
+function getContainer() {
+  if (!instance) instance = buildContainer();
+  return instance;
+}
+module.exports = { getContainer };

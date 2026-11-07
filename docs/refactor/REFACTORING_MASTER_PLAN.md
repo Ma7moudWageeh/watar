@@ -2176,7 +2176,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN`.
   - Commit: `refactor(stage1): 1.21 run startup gates (empty list)`
 
-- [ ] **1.22 [A] Container (lazy composition root)**
+- [x] **1.22 [A] Container (lazy composition root)**
   - Create: `electron/bootstrap/container.js`:
     ```js
     'use strict';
