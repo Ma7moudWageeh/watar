@@ -2070,7 +2070,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00` and `G-MAIN:01` (schema dumps must be identical).
   - Commit: `refactor(stage1): 1.4 initSchema uses DDL module`
 
-- [ ] **1.5 [M] Migration 001: legacy status normalization**
+- [x] **1.5 [M] Migration 001: legacy status normalization**
   - Read: F4 entry for pipeline step 1.
   - Create: `electron/core/db/migrations/001-legacy-status.js` exporting `{ id: '001-legacy-status', up }` where `up(db)` is the original block verbatim.
   - Modify: the original file replaces the block with `require('<relative path>/core/db/migrations/001-legacy-status').up(db);` at the same position.

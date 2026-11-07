@@ -14,14 +14,7 @@ try {
   db = new Database(dbPath);
   db.pragma('journal_mode = WAL');
 
-  // Auto-migrate legacy 'overdue' statuses to 'expired'
-  try {
-    db.prepare("UPDATE subscriptions SET status = 'expired' WHERE UPPER(status) = 'OVERDUE'").run();
-  } catch (e) {}
-
-  try {
-    db.prepare("UPDATE clients SET status = 'expired' WHERE UPPER(status) = 'OVERDUE'").run();
-  } catch (e) {}
+  require('./core/db/migrations/001-legacy-status').up(db);
 
   // Auto-migration: users table role standardization ('owner', 'reception')
   try {
