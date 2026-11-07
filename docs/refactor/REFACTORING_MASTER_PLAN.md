@@ -2164,7 +2164,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00`, `G-MAIN:14`; the callLog in both scenarios includes the same `win1.new` options.
   - Commit: `refactor(stage1): 1.19 createWindow module`
 
-- [ ] **1.20 [M] IPC registration module**
+- [x] **1.20 [M] IPC registration module**
   - Read: F1 (registration order and call forms).
   - Create: `electron/bootstrap/registerIpc.js` exporting `registerAllIpc(...)` which requires and calls the 14 ipc registrars in EXACTLY the order and with the exact arguments `main.js` uses today.
   - Modify: `electron/main.js` calls `registerAllIpc(...)` at the same position.
