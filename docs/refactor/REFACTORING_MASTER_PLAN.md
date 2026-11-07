@@ -2238,7 +2238,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
   - Verify: `node scripts/verify/shape.cjs electron/repositories/bodyProgress.repo.js createBodyProgressRepository <methods>`; `node scripts/verify/shape.cjs electron/services/bodyProgress.service.js createBodyProgressService getByClient,add,delete`; `G-FAST`.
   - Commit: `refactor(stage1): 2.3 add bodyProgress repo and service`
 - [x] **2.4 [W] Wire `bodyProgress:getByClient`, `bodyProgress:add`, `bodyProgress:delete`** (R-WIRE, one handler at a time, container registration in the first). Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.4 wire bodyProgress handlers`
-- [ ] **2.5 [R] Clean `bodyProgress.ipc.js`** (R-CLEAN). Add the file to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.5 clean bodyProgress ipc`
+- [x] **2.5 [R] Clean `bodyProgress.ipc.js`** (R-CLEAN). Add the file to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.5 clean bodyProgress ipc`
 
 ### settings (62 LOC, 2 channels: WhatsApp templates)
 - [ ] **2.6 [A] appSettings repository and settings service**
