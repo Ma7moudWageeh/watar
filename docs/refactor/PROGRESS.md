@@ -69,3 +69,4 @@
 2.7 wire-settings-handlers 2026-11-08
 2.8 clean-settings-ipc 2026-11-08
 2.9 add-payments-repo-and-service 2026-11-08
+2.10 wire-payments-handlers 2026-11-08

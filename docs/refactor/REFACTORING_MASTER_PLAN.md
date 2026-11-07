@@ -2251,7 +2251,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
 
 ### payments (63 LOC, 2 channels)
 - [x] **2.9 [A] payments repo and service** (files `payments.repo.js`, `payments.service.js`; `getAll`, `getByClient`). Read `.baseline/electron/ipc/payments.ipc.js`. Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 2.9 add payments repo and service`
-- [ ] **2.10 [W] Wire `payments:getAll`, `payments:getByClient`.** Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.10 wire payments handlers`
+- [x] **2.10 [W] Wire `payments:getAll`, `payments:getByClient`.** Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.10 wire payments handlers`
 - [ ] **2.11 [R] Clean `payments.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.11 clean payments ipc`
 
 ### expenses (65 LOC, 3 channels, delete is owner-only at L55)

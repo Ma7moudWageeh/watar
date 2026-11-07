@@ -11,6 +11,8 @@ function buildContainer() {
   const { createBodyProgressService } = require('../services/bodyProgress.service'); services.bodyProgress = createBodyProgressService({ db, repos, clock, events });
   const { createAppSettingsRepository } = require('../repositories/appSettings.repo'); repos.appSettings = createAppSettingsRepository(db);
   const { createSettingsService } = require('../services/settings.service'); services.settings = createSettingsService({ db, repos, clock, events });
+  const { createPaymentsRepository } = require('../repositories/payments.repo'); repos.payments = createPaymentsRepository(db);
+  const { createPaymentsService } = require('../services/payments.service'); services.payments = createPaymentsService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {
