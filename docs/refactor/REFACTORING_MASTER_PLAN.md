@@ -2092,7 +2092,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00`, `G-MAIN:01` (schema text including added columns must match).
   - Commit: `refactor(stage1): 1.8 migration 004 schema integrity`
 
-- [ ] **1.9 [M] Migration 005: VIEW plans**
+- [x] **1.9 [M] Migration 005: VIEW plans**
   - Same recipe, pipeline step 5. File: `005-plans-view.js`.
   - Verify: `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.9 migration 005 plans view`

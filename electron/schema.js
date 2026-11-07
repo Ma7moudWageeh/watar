@@ -120,13 +120,7 @@ function initSchema(dbInstance = db) {
   addColumnIfNotExists("clients", "end_date TEXT");
   addColumnIfNotExists("clients", "status TEXT DEFAULT 'active'");
 
-  try {
-    target.prepare(`
-      CREATE VIEW IF NOT EXISTS plans AS 
-      SELECT id, title as name, title, default_price as price, default_price, duration_days, is_active, created_at 
-      FROM packages
-    `).run();
-  } catch (e) {}
+  require('./core/db/migrations/005-plans-view').up(target);
 
   // Migration: Table relaxation for subscriptions (allow NULL start_date/end_date and PENDING_ACTIVATION status)
   try {
