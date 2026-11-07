@@ -2097,7 +2097,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.9 migration 005 plans view`
 
-- [ ] **1.10 [M] Migration 006: subscriptions_v2 rebuild**
+- [x] **1.10 [M] Migration 006: subscriptions_v2 rebuild**
   - Same recipe, pipeline step 6. File: `006-subscriptions-v2.js`. Keep the transaction and table swap exactly.
   - Verify: `G-MAIN:01`, `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.10 migration 006 subscriptions v2`
