@@ -2157,7 +2157,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:14`.
   - Commit: `refactor(stage1): 1.18 updater events module`
 
-- [ ] **1.19 [M] `createWindow` module**
+- [x] **1.19 [M] `createWindow` module**
   - Read: `.baseline/electron/main.js` createWindow function.
   - Create: `electron/bootstrap/createWindow.js` exporting `createWindow(...)` (parameters per what the original closes over; list them). Same options, same dev URL `http://localhost:5175`, same packaged path logic.
   - Modify: `electron/main.js`.
