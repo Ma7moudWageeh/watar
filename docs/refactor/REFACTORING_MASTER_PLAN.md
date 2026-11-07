@@ -1895,7 +1895,7 @@ Phase overview:
   - Create: `03-packages.scenario.cjs`. Cases: getAll; getById (existing, missing); create (owner valid; reception; invalid price; empty title); update (owner, reception, missing id); toggleActive (owner, reception); delete (owner, reception, package referenced by a subscription created via `h.sql`); getAll after each group; `h.dump`.
   - Commit: `refactor(stage1): 0.21 scenario 03-packages`
 
-- [ ] **0.22 [A] Scenario 04-clients**
+- [x] **0.22 [A] Scenario 04-clients**
   - Read: `.baseline/electron/ipc/clients.ipc.js` L1-L998 (use the outline), preload L40-L59.
   - Create: `04-clients.scenario.cjs`. Cases: create (full fields; minimal required; duplicate phone if the code checks it; invalid weight; with initial subscription fields if the handler supports them); getAll (no args and every filter/search/sort argument form the preload and `Clients.jsx` use: read `.baseline/src/pages/Clients.jsx` L330-L400); getById (existing, missing); update; getStats; getPayments; getTodayBirthdays (create a client whose birth date is today using `h.day(0)` month and day); uploadPhoto (use `h.tmpFile('p.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'))`), then `h.tree('after-photo')`; removePhoto; deletePhoto; settleDebt (partial, exact, over-payment, zero, client without debt; set up debt with `h.sql('UPDATE clients SET remaining_debt = ? WHERE id = ?', ...)`); delete (as owner, as reception). `h.dump` after each group.
   - Commit: `refactor(stage1): 0.22 scenario 04-clients`

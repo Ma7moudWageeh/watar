@@ -9,7 +9,7 @@ function makeStr(ctx) {
     if (rootRe) x = x.replace(rootRe, '<ROOT>');
     x = x.replace(/\b\d{4}-\d{2}-\d{2}[T_ ]\d{2}[-:.]\d{2}[-:.]\d{2}(?:\.\d+)?Z?/g, '<TS>');
     x = x.replace(/\b\d{8}[-_T]\d{6}\b/g, '<STAMP>');
-    x = x.replace(/\b\d{13}\b/g, '<MS>');
+    x = x.replace(/(?<=\D|^)\d{13}(?=\D|$)/g, '<MS>');
     x = x.replace(/\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/g, '<HASH>');
     x = x.replace(/-{2,}[A-Za-z0-9]{16,}/g, '<BOUNDARY>');
     x = x.replace(/gympro-verify-[A-Za-z0-9]+/g, '<TMPDIR>');
