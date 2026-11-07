@@ -1915,7 +1915,7 @@ Phase overview:
   - Create: `07-payments-expenses-body.scenario.cjs`. Cases: payments getAll and getByClient (with payments produced by earlier subscription and settleDebt calls inside this same scenario); expenses create (valid, invalid, negative), getAll (every filter argument form), delete (owner, reception, missing id); bodyProgress add (valid, invalid), getByClient, delete.
   - Commit: `refactor(stage1): 0.25 scenario 07-payments-expenses-body`
 
-- [ ] **0.26 [A] Scenario 08-alerts-reports**
+- [x] **0.26 [A] Scenario 08-alerts-reports**
   - Read: `alerts.ipc.js` (all), `reports.ipc.js` (all), preload L89-L102, `.baseline/src/pages/Dashboard.jsx` L60-L80, `Reports.jsx` L35-L60.
   - Create: `08-alerts-reports.scenario.cjs`. Seed through handlers and `h.sql`: subscriptions ending today, +1, +3, +7, +8 days, expired yesterday and 30 days ago, a frozen one, clients with birthday today and tomorrow, payments back-dated to the previous 3 months (`UPDATE payments SET paid_at = ...`), expenses in 3 months. Call all 4 `alerts:*`, both `notifications:*`, and all 4 `reports:*` (with every argument form: no args, year, month, range, as used by `Reports.jsx` and `HistoricalArchive.jsx` L20-L65).
   - Commit: `refactor(stage1): 0.26 scenario 08-alerts-reports`
