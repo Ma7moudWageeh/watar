@@ -1955,7 +1955,7 @@ Phase overview:
   - Create: `15-rbac-reception.scenario.cjs`. Create one owner, one reception user, one client, one subscription, one expense, one package through handlers. For EVERY owner-only channel (2.2 and 2.5: `subscriptions:delete`, `clients:delete`, `expenses:delete`, `packages:create|update|toggleActive|delete`, `auth:createAdmin|deleteUser`, and the backup owner-only list: `backup:exportFull|restoreFull|create|restore|exportClientsCsv|exportFinancialsCsv|exportJson|importJson|factoryReset`): call as `reception` first (denied; record exact denial shape), then as owner. Also call 8 non-owner-only channels as reception (allowed).
   - Commit: `refactor(stage1): 0.33 scenario 15-rbac-reception`
 
-- [ ] **0.34 [A] Full coverage run**
+- [x] **0.34 [A] Full coverage run**
   - Do: run `node scripts/verify/diff-ipc.cjs` (all scenarios, no `--only`), then `node scripts/verify/coverage-channels.cjs`. If channels are missing, extend the appropriate scenario (never write a channel into the exclusion file unless calling it would terminate the harness; then add `"<channel>": "<reason>"` to `coverage-exclusions.json`).
   - Verify: `node scripts/verify/coverage-channels.cjs` prints `OK coverage 82/82 channels (0 excluded)` (or the exclusion count with reasons listed).
   - Commit: `refactor(stage1): 0.34 full channel coverage`
