@@ -2247,7 +2247,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
   - Verify: shape checks for both files; `G-FAST`.
   - Commit: `refactor(stage1): 2.6 add appSettings repo and settings service`
 - [x] **2.7 [W] Wire `settings:getWhatsAppTemplates`, then `settings:saveWhatsAppTemplates`.** Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.7 wire settings handlers`
-- [ ] **2.8 [R] Clean `settings.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.8 clean settings ipc`
+- [x] **2.8 [R] Clean `settings.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.8 clean settings ipc`
 
 ### payments (63 LOC, 2 channels)
 - [ ] **2.9 [A] payments repo and service** (files `payments.repo.js`, `payments.service.js`; `getAll`, `getByClient`). Read `.baseline/electron/ipc/payments.ipc.js`. Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 2.9 add payments repo and service`

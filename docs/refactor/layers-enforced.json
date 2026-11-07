@@ -3,7 +3,8 @@
   "ipcEnforced": [
     "electron/ipc/shell.ipc.js",
     "electron/ipc/updater.ipc.js",
-    "electron/ipc/bodyProgress.ipc.js"
+    "electron/ipc/bodyProgress.ipc.js",
+    "electron/ipc/settings.ipc.js"
   ],
   "frontendEnforce": false,
   "frontendExempt": [],
