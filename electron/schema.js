@@ -138,16 +138,7 @@ function initSchema(dbInstance = db) {
     target.prepare(`CREATE INDEX IF NOT EXISTS idx_checkins_client ON checkins(client_id)`).run();
   } catch (e) {}
 
-  const pkgCount = target.prepare('SELECT COUNT(*) AS count FROM packages').get().count;
-  if (pkgCount === 0) {
-    const insertPkg = target.prepare('INSERT INTO packages (title, duration_days, default_price) VALUES (?, ?, ?)');
-    const insertTransaction = target.transaction(() => {
-      insertPkg.run('1 Month', 30, 200);
-      insertPkg.run('3 Months', 90, 500);
-      insertPkg.run('Annual', 365, 1500);
-    });
-    insertTransaction();
-  }
+  require('./core/db/migrations/008-seed-packages').up(target);
 
   if (typeof db.ensureSchemaIntegrity === 'function') {
     db.ensureSchemaIntegrity(target);

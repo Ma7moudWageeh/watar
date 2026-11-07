@@ -2107,7 +2107,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:01`, `G-MAIN:04`.
   - Commit: `refactor(stage1): 1.11 migration 007 client codes`
 
-- [ ] **1.12 [M] Migration 008: default package seeding**
+- [x] **1.12 [M] Migration 008: default package seeding**
   - Same recipe, pipeline step 8. File: `008-seed-packages.js`.
   - Verify: `G-MAIN:00`, `G-MAIN:03`.
   - Commit: `refactor(stage1): 1.12 migration 008 seed packages`
