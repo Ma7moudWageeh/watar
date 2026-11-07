@@ -1866,7 +1866,7 @@ Phase overview:
   - Verify: `node scripts/verify/facts-complete.cjs --through=F4`
   - Commit: `refactor(stage1): 0.16 FACTS F4`
 
-- [ ] **0.17 [V] FACTS F5 to F7 (RBAC, return shapes, preload)**
+- [x] **0.17 [V] FACTS F5 to F7 (RBAC, return shapes, preload)**
   - Read: `.baseline/electron/ipc/auth.ipc.js`, owner-check lines listed in 2.2 and 2.5 (subscriptions L714-L740, clients L725-L745, expenses L53-L65, packages L23-L113, backup lines listed), `.baseline/electron/preload.js` (all 167 lines).
   - Do: fill **F5**: how the caller role reaches each handler (argument, or looked up from DB by user id), the EXACT check expression (for example `if (role !== 'owner')`), and the EXACT denial return value or thrown error text, for each owner-only channel. Fill **F6**: the return-shape convention per ipc file (for example `{ success: true, data }`, bare arrays, thrown errors), with one example per file. Fill **F7**: the full `window.electronAPI` namespace layout from preload (namespace name -> method -> channel -> argument order, including every alias in 2.3).
   - Verify: `node scripts/verify/facts-complete.cjs --through=F7`

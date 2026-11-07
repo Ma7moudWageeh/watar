@@ -229,18 +229,350 @@ Subscription `freeze_mode` values:
 
 ---
 
-## F5
-TODO
+## F5: RBAC Role Checks, Denial Shapes, and Parameter Sources
+
+In the baseline implementation, user authentication state is not stored in a session on the main process; the caller role reaches each handler via an IPC payload parameter (`userRole`, `requestingRole`, or `role`).
+
+Detailed owner-only channel audit (18 channels):
+
+1. auth:createAdmin:
+   - File & Line: `.baseline/electron/ipc/auth.ipc.js` L175-L179
+   - Parameter: `{ requestingRole }`
+   - Exact check: `if (requestingRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized: Only owners can create staff accounts.' }`
+
+2. auth:deleteUser:
+   - File & Line: `.baseline/electron/ipc/auth.ipc.js` L197-L201
+   - Parameter: `{ requestingRole }`
+   - Exact check: `if (requestingRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized.' }`
+   - Additional guard: `if (Number(id) === 1 || (user.role === 'owner' && Number(user.id) === 1))` returns `{ error: 'Cannot delete the owner account.' }`
+
+3. subscriptions:delete:
+   - File & Line: `.baseline/electron/ipc/subscriptions.ipc.js` L714-L725
+   - Parameter: `{ userRole, role }` via `effectiveRole = (userRole || role || '').toLowerCase()`
+   - Exact check: `if (effectiveRole !== 'owner')`
+   - Exact denial return: `{ success: false, error: 'Unauthorized: Only gym owners can delete subscriptions' }`
+
+4. clients:delete:
+   - File & Line: `.baseline/electron/ipc/clients.ipc.js` L725-L733
+   - Parameter: `{ userRole }`
+   - Exact check: `if (userRole && userRole !== 'owner')`
+   - Exact denial return: `{ success: false, error: 'Unauthorized: Only owners can delete clients.' }`
+
+5. expenses:delete:
+   - File & Line: `.baseline/electron/ipc/expenses.ipc.js` L53-L57
+   - Parameter: `{ userRole }`
+   - Exact check: `if (userRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized: Only owners can delete expenses.' }`
+
+6. packages:create:
+   - File & Line: `.baseline/electron/ipc/packages.ipc.js` L23-L27
+   - Parameter: `{ userRole }`
+   - Exact check: `if (userRole && userRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized: Only owners can create membership packages.' }`
+
+7. packages:update:
+   - File & Line: `.baseline/electron/ipc/packages.ipc.js` L40-L44
+   - Parameter: `{ userRole }`
+   - Exact check: `if (userRole && userRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized: Only owners can update membership packages.' }`
+
+8. packages:toggleActive:
+   - File & Line: `.baseline/electron/ipc/packages.ipc.js` L58-L62
+   - Parameter: `{ userRole }`
+   - Exact check: `if (userRole && userRole !== 'owner')`
+   - Exact denial return: `{ error: 'Unauthorized: Only owners can modify package status.' }`
+
+9. packages:delete:
+   - File & Line: `.baseline/electron/ipc/packages.ipc.js` L75-L86
+   - Parameter: `packageId` (if object, `packageId.userRole`)
+   - Exact check: `if (userRole && userRole !== 'owner')`
+   - Exact denial return: `{ success: false, error: 'UNAUTHORIZED', message: 'Unauthorized: Only owners can delete membership packages.' }`
+
+10. backup:exportFull:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L538-L543
+    - Parameter: `args.userRole`
+    - Exact check: `if (userRole && userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can export full backups.' }`
+
+11. backup:restoreFull:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L566-L571
+    - Parameter: `args.userRole`
+    - Exact check: `if (userRole && userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can restore backups.' }`
+
+12. backup:create:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L594-L599
+    - Parameter: `args.userRole`
+    - Exact check: `if (userRole && userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can create backups.' }`
+
+13. backup:restore:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L618-L623
+    - Parameter: `args.userRole`
+    - Exact check: `if (userRole && userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can restore backups.' }`
+
+14. backup:exportClientsCsv:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L967-L971
+    - Parameter: `{ userRole }`
+    - Exact check: `if (userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can export data.' }`
+
+15. backup:exportFinancialsCsv:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L1031-L1035
+    - Parameter: `{ userRole }`
+    - Exact check: `if (userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can export data.' }`
+
+16. backup:exportJson:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L1101-L1105
+    - Parameter: `{ userRole }`
+    - Exact check: `if (userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can export JSON data.' }`
+
+17. backup:importJson:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L1135-L1139
+    - Parameter: `{ userRole }`
+    - Exact check: `if (userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can import JSON data.' }`
+
+18. backup:factoryReset:
+    - File & Line: `.baseline/electron/ipc/backup.ipc.js` L1327-L1331
+    - Parameter: `{ userRole, confirmationPhrase }`
+    - Exact check: `if (userRole !== 'owner')`
+    - Exact denial return: `{ error: 'Unauthorized: Only owners can reset application data.' }`
 
 ---
 
-## F6
-TODO
+## F6: Return-Shape Conventions per IPC Module
+
+The baseline IPC modules exhibit heterogeneous return shapes (some wrapped in `{ success: true, ... }`, some return bare arrays, some return bare domain objects, and error shapes vary between `{ error: string }` and `{ success: false, error: string }`).
+
+Module conventions with representative examples:
+
+1. alerts.ipc.js:
+   - Success pattern: Bare object containing domain arrays and counts.
+   - Example (`alerts:getAll`, L266): returns `{ alerts: rows, count: rows.length }`.
+   - Error pattern: Returns `{ error: err.message }` in `try/catch`.
+
+2. auth.ipc.js:
+   - Success pattern: Mixed `{ success: true, ... }` and bare boolean objects.
+   - Example (`auth:login`, L42): returns `{ success: true, user: { id, full_name, username, role } }`.
+   - Example (`auth:checkOwnerExists`, L11): returns `{ exists: boolean }`.
+   - Error pattern: Returns `{ error: 'message' }` on failure.
+
+3. backup.ipc.js:
+   - Success pattern: Mixed `{ success: true, ... }` and status objects.
+   - Example (`backup:create`, L594): returns `{ success: true, backup: { fileName, size, createdAt } }`.
+   - Example (`backup:exportClientsCsv`, L967): returns `{ success: true, filePath, rowCount }`.
+   - Error pattern: Returns `{ error: err.message }` or `{ success: false, error }`.
+
+4. bodyProgress.ipc.js:
+   - Success pattern: Bare array for queries; `{ success: true, id }` for mutations.
+   - Example (`bodyProgress:getByClient`, L4): returns `db.prepare(...).all(clientId)` (bare Array).
+   - Example (`bodyProgress:add`, L18): returns `{ success: true, id: info.lastInsertRowid }`.
+   - Error pattern: Throws raw error for queries; returns `{ success: false, error: err.message }` for mutations.
+
+5. clients.ipc.js:
+   - Success pattern: Wrapped domain objects or `{ success: true, client }`.
+   - Example (`clients:getAll`, L153): returns `{ clients: rows, total, page, totalPages }`.
+   - Example (`clients:create`, L514): returns `{ success: true, client }`.
+   - Error pattern: Returns `{ error: err.message }` on queries, `{ success: false, error }` on mutations.
+
+6. expenses.ipc.js:
+   - Success pattern: Bare array for queries; `{ success: true, id }` for mutations.
+   - Example (`expenses:getAll`, L20): returns `db.prepare(...).all()` (bare Array).
+   - Example (`expenses:create`, L36): returns `{ success: true, id: info.lastInsertRowid }`.
+   - Error pattern: Returns `{ error: err.message }`.
+
+7. packages.ipc.js:
+   - Success pattern: Bare array for queries; `{ success: true, ... }` for mutations.
+   - Example (`packages:getAll`, L4): returns `db.prepare(...).all()` (bare Array).
+   - Example (`packages:create`, L23): returns `{ success: true, id: info.lastInsertRowid }`.
+   - Error pattern: Returns `{ error: err.message }` or `{ success: false, error, message }`.
+
+8. payments.ipc.js:
+   - Success pattern: Bare arrays for both channels.
+   - Example (`payments:getAll`, L20): returns `db.prepare(...).all()` (bare Array).
+   - Example (`payments:getByClient`, L44): returns `db.prepare(...).all(clientId)` (bare Array).
+   - Error pattern: Returns `{ error: err.message }`.
+
+9. print.ipc.js:
+   - Success pattern: Action confirmation object.
+   - Example (`print:receipt`, L17): returns `{ success: true, message: 'Printed successfully' }`.
+   - Error pattern: Returns `{ success: false, error: err.message }`.
+
+10. reports.ipc.js:
+    - Success pattern: Domain report objects.
+    - Example (`reports:getSummary`, L42): returns `{ success: true, summary: { totalClients, activeSubscriptions, ... } }`.
+    - Example (`reports:getDashboardMetrics`, L67): returns `{ metrics: { ... } }`.
+    - Error pattern: Returns `{ success: false, error: err.message }` or `{ error: err.message }`.
+
+11. settings.ipc.js:
+    - Success pattern: Object mapping settings keys to values.
+    - Example (`settings:getWhatsAppTemplates`, L28): returns `{ wa_template_birthday, wa_template_expiring, ... }`.
+    - Example (`settings:saveWhatsAppTemplates`, L43): returns `{ success: true }`.
+    - Error pattern: Returns `{ error: err.message }`.
+
+12. shell.ipc.js:
+    - Success pattern: Boolean success wrapper.
+    - Example (`shell:openExternal`, L9): returns `{ success: true }`.
+    - Error pattern: Returns `{ success: false, error: err.message }`.
+
+13. subscriptions.ipc.js:
+    - Success pattern: `{ success: true, subscription }` for mutations; bare array for history.
+    - Example (`subscriptions:create`, L17): returns `{ success: true, subscription: { ... } }`.
+    - Example (`subscriptions:getHistory`, L444): returns `db.prepare(...).all(...)` (bare Array).
+    - Error pattern: Returns `{ success: false, error: err.message }` or throws Error.
+
+14. updater.ipc.js:
+    - Success pattern: Action status object.
+    - Example (`updater:check`, L5): returns `{ status: 'checking' }`.
+    - Example (`updater:download`, L14): returns `{ status: 'downloading' }`.
+    - Example (`updater:quitAndInstall`, L23): returns `{ status: 'quitting' }`.
+    - Error pattern: Returns `{ error: err.message }`.
 
 ---
 
-## F7
-TODO
+## F7: window.electronAPI Preload Surface and Namespace Mapping
+
+Source: `.baseline/electron/preload.js` (166 lines).
+`contextBridge.exposeInMainWorld('electronAPI', { ... })` exposes the following methods, namespaces, and channel mappings:
+
+### Top-Level Methods (no namespace):
+- `openExternalUrl(url)` (L8) -> `shell:openExternal` with `url`
+- `getPathForFile(file)` (L10-L18) -> local `webUtils.getPathForFile(file)` (no IPC call)
+- `getAllClients(args)` (L53) -> `clients:getAll` with `args` (alias)
+- `createClient(args)` (L54) -> `clients:create` with `args` (alias)
+- `getPlans(args)` (L58) -> `packages:getAll` with `args` (alias)
+- `settleDebt(payload)` (L59) -> `clients:settleDebt` with `payload` (alias)
+
+### Namespaces:
+
+1. auth:
+   - `checkOwnerExists(args)` (L20) -> `auth:checkOwnerExists` (args)
+   - `setupOwner(args)` (L21) -> `auth:setupOwner` (args)
+   - `login(args)` (L22) -> `auth:login` (args)
+   - `verifyPin(args)` (L23) -> `auth:verifyPin` (args)
+   - `verifyCredentialsPin(args)` (L24) -> `auth:verifyCredentialsPin` (args)
+   - `resetPassword(args)` (L25) -> `auth:resetPassword` (args)
+   - `getUsers(args)` (L26) -> `auth:getUsers` (args)
+   - `createAdmin(args)` (L27) -> `auth:createAdmin` (args)
+   - `deleteUser(args)` (L28) -> `auth:deleteUser` (args)
+
+2. packages:
+   - `getAll(args)` (L31) -> `packages:getAll` (args)
+   - `getById(args)` (L32) -> `packages:getById` (args)
+   - `create(args)` (L33) -> `packages:create` (args)
+   - `update(args)` (L34) -> `packages:update` (args)
+   - `toggleActive(args)` (L35) -> `packages:toggleActive` (args)
+   - `deletePackage(id)` (L36) -> `packages:delete` (id) (alias)
+   - `delete(id)` (L37) -> `packages:delete` (id)
+
+3. clients:
+   - `getAll(args)` (L40) -> `clients:getAll` (args)
+   - `getStats(args)` (L41) -> `clients:getStats` (args)
+   - `getById(args)` (L42) -> `clients:getById` (args)
+   - `getPayments(args)` (L43) -> `clients:getPayments` (args)
+   - `create(args)` (L44) -> `clients:create` (args)
+   - `update(args)` (L45) -> `clients:update` (args)
+   - `delete(args)` (L46) -> `clients:delete` (args)
+   - `uploadPhoto(args)` (L47) -> `clients:uploadPhoto` (args)
+   - `removePhoto(args)` (L48) -> `clients:removePhoto` (args)
+   - `deletePhoto(clientId)` (L49) -> `clients:deletePhoto` (clientId)
+   - `getTodayBirthdays()` (L50) -> `clients:getTodayBirthdays` ()
+   - `settleDebt(payload)` (L51) -> `clients:settleDebt` (payload)
+
+4. plans:
+   - `getAll(args)` (L56) -> `packages:getAll` (args)
+
+5. subscriptions:
+   - `create(args)` (L61) -> `subscriptions:create` (args)
+   - `renew(args)` (L62) -> `subscriptions:renew` (args)
+   - `update(args)` (L63) -> `subscriptions:update` (args)
+   - `freeze(args)` (L64) -> `subscriptions:freeze` (args)
+   - `unfreeze(args)` (L65) -> `subscriptions:unfreeze` (args)
+   - `checkIn(args)` (L66) -> `subscriptions:checkIn` (args)
+   - `getHistory(args)` (L67) -> `subscriptions:getHistory` (args)
+   - `delete(args)` (L68) -> `subscriptions:delete` (args)
+   - `void(args)` (L69) -> `subscriptions:delete` (args) (alias)
+
+6. checkin:
+   - `create(args)` (L72) -> `checkin:create` (args)
+
+7. payments:
+   - `getAll(args)` (L75) -> `payments:getAll` (args)
+   - `getByClient(args)` (L76) -> `payments:getByClient` (args)
+
+8. bodyProgress:
+   - `getByClient(args)` (L79) -> `bodyProgress:getByClient` (args)
+   - `add(args)` (L80) -> `bodyProgress:add` (args)
+   - `delete(args)` (L81) -> `bodyProgress:delete` (args)
+
+9. expenses:
+   - `getAll(args)` (L84) -> `expenses:getAll` (args)
+   - `create(args)` (L85) -> `expenses:create` (args)
+   - `delete(args)` (L86) -> `expenses:delete` (args)
+
+10. alerts:
+    - `getExpiringSoon(args)` (L89) -> `alerts:getExpiringSoon` (args)
+    - `getExpired(args)` (L90) -> `alerts:getExpired` (args)
+    - `getCounts(args)` (L91) -> `alerts:getCounts` (args)
+    - `getAll(args)` (L92) -> `alerts:getAll` (args)
+
+11. notifications:
+    - `getTodayBirthdays()` (L95) -> `notifications:getTodayBirthdays` ()
+    - `getAll(args)` (L96) -> `notifications:getAll` (args)
+
+12. reports:
+    - `getSummary(args)` (L99) -> `reports:getSummary` (args)
+    - `getDashboardMetrics(args)` (L100) -> `reports:getDashboardMetrics` (args)
+    - `getClientDistribution(args)` (L101) -> `reports:getClientDistribution` (args)
+    - `getHistoricalMonthlyData(args)` (L102) -> `reports:getHistoricalMonthlyData` (args)
+
+13. backup:
+    - `exportFull(args)` (L105) -> `backup:exportFull` (args)
+    - `restoreFull(args)` (L106) -> `backup:restoreFull` (args)
+    - `getBackupInfo(filePath)` (L107) -> `backup:getBackupInfo` (filePath)
+    - `getAutoBackupsList()` (L108) -> `backup:getAutoBackupsList` ()
+    - `create(args)` (L109) -> `backup:create` (args)
+    - `restore(args)` (L110) -> `backup:restore` (args)
+    - `exportClientsCsv(args)` (L111) -> `backup:exportClientsCsv` (args)
+    - `exportFinancialsCsv(args)` (L112) -> `backup:exportFinancialsCsv` (args)
+    - `exportJson(args)` (L113) -> `backup:exportJson` (args)
+    - `importJson(args)` (L114) -> `backup:importJson` (args)
+    - `factoryReset(args)` (L115) -> `backup:factoryReset` (args)
+    - `getBackupPath()` (L116) -> `backup:getBackupPath` ()
+    - `openBackupFolder()` (L117) -> `backup:openBackupFolder` ()
+    - `retryPendingSync()` (L118) -> `backup:retryPendingSync` ()
+    - `getTelegramConfig()` (L119) -> `backup:getTelegramConfig` ()
+    - `saveTelegramConfig(config)` (L120) -> `backup:saveTelegramConfig` (config)
+    - `testTelegram(data)` (L121) -> `backup:testTelegram` (data)
+    - `sendVerificationCode(chatId)` (L122) -> `backup:sendVerificationCode` (chatId)
+    - `confirmVerificationCode(code)` (L123) -> `backup:confirmVerificationCode` (code)
+    - `disconnectTelegram()` (L124) -> `backup:disconnectTelegram` ()
+
+14. print:
+    - `receipt(args)` (L127) -> `print:receipt` (args)
+
+15. updater:
+    - `check()` (L130) -> `updater:check` ()
+    - `download()` (L131) -> `updater:download` ()
+    - `quitAndInstall()` (L132) -> `updater:quitAndInstall` ()
+    - `onUpdateAvailable(callback)` (L133-L137) -> listens on event `'update-available'`, returns unsubscribe function
+    - `onDownloadProgress(callback)` (L138-L142) -> listens on event `'download-progress'`, returns unsubscribe function
+    - `onUpdateProgress(callback)` (L143-L147) -> listens on event `'download-progress'` (alias), returns unsubscribe function
+    - `onUpdateDownloaded(callback)` (L148-L152) -> listens on event `'update-downloaded'`, returns unsubscribe function
+    - `onError(callback)` (L153-L157) -> listens on event `'update-error'`, returns unsubscribe function
+
+16. settings:
+    - `getWhatsAppTemplates()` (L160) -> `settings:getWhatsAppTemplates` ()
+    - `saveWhatsAppTemplates(templates)` (L161) -> `settings:saveWhatsAppTemplates` (templates)
+
+17. system:
+    - `openExternal(url)` (L164) -> `system:openExternal` (url)
 
 ---
 
