@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 const TEMPLATE_KEYS = [
   'wa_template_birthday',
@@ -26,36 +27,10 @@ for (const key of TEMPLATE_KEYS) {
 
 // ── GET ──────────────────────────────────────────────────────────────────────
 ipcMain.handle('settings:getWhatsAppTemplates', () => {
-  try {
-    const rows = db
-      .prepare(`SELECT key, value FROM settings WHERE key IN (${TEMPLATE_KEYS.map(() => '?').join(',')})`)
-      .all(...TEMPLATE_KEYS);
-
-    const result = Object.fromEntries(TEMPLATE_KEYS.map((k) => [k, '']));
-    for (const row of rows) result[row.key] = row.value ?? '';
-    return { success: true, ...result };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.settings.getWhatsAppTemplates();
 });
 
 // ── SAVE ─────────────────────────────────────────────────────────────────────
 ipcMain.handle('settings:saveWhatsAppTemplates', (_event, templates = {}) => {
-  try {
-    const upsert = db.prepare(
-      `INSERT INTO settings (key, value) VALUES (?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
-    );
-
-    const saveAll = db.transaction(() => {
-      for (const key of TEMPLATE_KEYS) {
-        upsert.run(key, typeof templates[key] === 'string' ? templates[key] : '');
-      }
-    });
-
-    saveAll();
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.settings.saveWhatsAppTemplates(_event, templates);
 });

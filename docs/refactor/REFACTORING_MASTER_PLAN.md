@@ -2246,7 +2246,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
   - Create: `electron/repositories/appSettings.repo.js` (generic `getValue(key)`, `setValue(key, value)` that execute the same SQL on the `settings` table as the handlers, plus any template-specific statements as they exist), `electron/services/settings.service.js` (`getWhatsAppTemplates`, `saveWhatsAppTemplates` with the original defaults and merge logic verbatim).
   - Verify: shape checks for both files; `G-FAST`.
   - Commit: `refactor(stage1): 2.6 add appSettings repo and settings service`
-- [ ] **2.7 [W] Wire `settings:getWhatsAppTemplates`, then `settings:saveWhatsAppTemplates`.** Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.7 wire settings handlers`
+- [x] **2.7 [W] Wire `settings:getWhatsAppTemplates`, then `settings:saveWhatsAppTemplates`.** Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.7 wire settings handlers`
 - [ ] **2.8 [R] Clean `settings.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:09`. Commit: `refactor(stage1): 2.8 clean settings ipc`
 
 ### payments (63 LOC, 2 channels)
