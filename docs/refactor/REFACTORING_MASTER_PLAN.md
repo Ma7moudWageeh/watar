@@ -1890,7 +1890,7 @@ Phase overview:
   - Create: `02-auth.scenario.cjs`. Cases (in this order, `h.dump` after groups): checkOwnerExists (before and after setup); setupOwner (valid; second call after owner exists; missing fields); login (correct, wrong password, unknown user, empty); verifyPin (correct, wrong); verifyCredentialsPin (correct, wrong); resetPassword (via PIN, wrong PIN); getUsers; createAdmin (as owner id 1; as reception; duplicate username; empty fields; assert created role is `reception`); login as the new staff; deleteUser (reception user as owner; id 1 as owner; any user as reception; unknown id).
   - Commit: `refactor(stage1): 0.20 scenario 02-auth`
 
-- [ ] **0.21 [A] Scenario 03-packages**
+- [x] **0.21 [A] Scenario 03-packages**
   - Read: `.baseline/electron/ipc/packages.ipc.js` (all), preload L31-L37, L56, L58.
   - Create: `03-packages.scenario.cjs`. Cases: getAll; getById (existing, missing); create (owner valid; reception; invalid price; empty title); update (owner, reception, missing id); toggleActive (owner, reception); delete (owner, reception, package referenced by a subscription created via `h.sql`); getAll after each group; `h.dump`.
   - Commit: `refactor(stage1): 0.21 scenario 03-packages`
