@@ -1796,7 +1796,7 @@ Phase overview:
   - Verify (in order): `node scripts/verify/diff-ipc.cjs --only=00 --self` then `node scripts/verify/diff-ipc.cjs --only=00` then `node scripts/verify/check-boot-count.cjs`. Expected last line of the third: `OK boot-count 82`.
   - Commit: `refactor(stage1): 0.11 add differ and boot scenario`
 
-- [ ] **0.12 [A] IPC contract file and frozen hashes**
+- [x] **0.12 [A] IPC contract file and frozen hashes**
   - Create: `docs/refactor/ipc-contract.json` with exactly this content:
     ```json
     {

@@ -1,0 +1,19 @@
+{
+  "channels": [
+    "alerts:getExpiringSoon","alerts:getExpired","alerts:getCounts","alerts:getAll",
+    "notifications:getAll","notifications:getTodayBirthdays",
+    "auth:checkOwnerExists","auth:setupOwner","auth:login","auth:verifyPin","auth:verifyCredentialsPin","auth:resetPassword","auth:getUsers","auth:createAdmin","auth:deleteUser",
+    "backup:exportFull","backup:restoreFull","backup:create","backup:restore","backup:getAutoBackupsList","backup:getBackupPath","backup:openBackupFolder","backup:retryPendingSync","backup:getBackupInfo","backup:getTelegramConfig","backup:saveTelegramConfig","backup:sendVerificationCode","backup:confirmVerificationCode","backup:disconnectTelegram","backup:testTelegram","system:openExternal","backup:exportClientsCsv","backup:exportFinancialsCsv","backup:exportJson","backup:importJson","backup:factoryReset",
+    "bodyProgress:getByClient","bodyProgress:add","bodyProgress:delete",
+    "clients:getAll","clients:getStats","clients:getById","clients:getPayments","clients:create","clients:update","clients:delete","clients:uploadPhoto","clients:deletePhoto","clients:removePhoto","clients:getTodayBirthdays","clients:settleDebt",
+    "expenses:getAll","expenses:create","expenses:delete",
+    "packages:getAll","packages:getById","packages:create","packages:update","packages:toggleActive","packages:delete",
+    "payments:getAll","payments:getByClient",
+    "print:receipt",
+    "reports:getSummary","reports:getDashboardMetrics","reports:getClientDistribution","reports:getHistoricalMonthlyData",
+    "settings:getWhatsAppTemplates","settings:saveWhatsAppTemplates",
+    "shell:openExternal",
+    "subscriptions:create","subscriptions:renew","subscriptions:freeze","subscriptions:unfreeze","subscriptions:checkIn","checkin:create","subscriptions:getHistory","subscriptions:update","subscriptions:delete",
+    "updater:check","updater:download","updater:quitAndInstall"
+  ]
+}
