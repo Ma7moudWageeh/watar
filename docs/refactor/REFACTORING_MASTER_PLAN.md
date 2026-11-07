@@ -2125,7 +2125,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node scripts/verify/shape.cjs electron/core/db/startupPipeline.js runStartupPipeline` (or the exported names); `G-FAST`.
   - Commit: `refactor(stage1): 1.14 add startup pipeline module`
 
-- [ ] **1.15 [W] `db.js` and `schema.js` call the pipeline**
+- [x] **1.15 [W] `db.js` and `schema.js` call the pipeline**
   - Modify: `electron/db.js` and `electron/schema.js` only: replace the remaining inline startup calls by calls to the pipeline phases in the same position. `initSchema` keeps its name, signature and export; `db.js` keeps its exports.
   - Verify: `G-MAIN` (full).
   - Commit: `refactor(stage1): 1.15 db and schema use startup pipeline`

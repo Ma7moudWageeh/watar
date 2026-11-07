@@ -14,66 +14,8 @@ try {
   db = new Database(dbPath);
   db.pragma('journal_mode = WAL');
 
-  require('./core/db/migrations/001-legacy-status').up(db);
-
-  require('./core/db/migrations/002-users-v2').up(db);
-
-  require('./core/db/migrations/003-single-owner').up(db);
-
-  function ensureSchemaIntegrity(dbInstance) {
-    require('./core/db/migrations/004-schema-integrity').up(dbInstance);
-  }
-
-  ensureSchemaIntegrity(db);
-
-  // Ensure settings table supports dynamic Telegram settings with clean defaults
-  try {
-    db.prepare(`
-      CREATE TABLE IF NOT EXISTS settings (
-        key   TEXT PRIMARY KEY,
-        value TEXT NOT NULL DEFAULT ''
-      )
-    `).run();
-
-    const seedTgSetting = db.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`);
-    seedTgSetting.run('telegram_bot_token', '');
-    seedTgSetting.run('telegram_chat_id', '');
-    seedTgSetting.run('telegram_backup_enabled', '0');
-    seedTgSetting.run('telegram_last_sent_date', '');
-    seedTgSetting.run('telegram_verified', '0');
-  } catch (e) {}
-
-  require('./core/db/migrations/005-plans-view').up(db);
-
-  require('./core/db/migrations/006-subscriptions-v2').up(db);
-
-  try {
-    db.prepare(`
-      CREATE TABLE IF NOT EXISTS transactions (
-        id          INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id   INTEGER REFERENCES clients(id) ON DELETE CASCADE,
-        type        TEXT    NOT NULL,
-        amount      REAL    NOT NULL,
-        category    TEXT,
-        date        TEXT,
-        notes       TEXT,
-        created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-  } catch (e) {}
-
-  try {
-    db.prepare(`
-      CREATE TABLE IF NOT EXISTS checkins (
-        id           INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id    INTEGER REFERENCES clients(id) ON DELETE CASCADE,
-        checkin_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-        notes        TEXT,
-        created_at   DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-    db.prepare(`CREATE INDEX IF NOT EXISTS idx_checkins_client ON checkins(client_id)`).run();
-  } catch (e) {}
+  const { runOpenPhase } = require('./core/db/startupPipeline');
+  runOpenPhase(db);
 
 } catch (err) {
   console.error('Failed to initialize database:', err);
@@ -98,6 +40,10 @@ function unfreezeSubscriptionRecord(target, sub, today) {
 // Central auto-expiration + timed freeze sync
 function syncAllSubscriptionStatuses(dbInstance) {
   return subscriptionSync.syncAllSubscriptionStatuses(dbInstance || db);
+}
+
+function ensureSchemaIntegrity(dbInstance) {
+  require('./core/db/migrations/004-schema-integrity').up(dbInstance);
 }
 
 module.exports.ensureSchemaIntegrity = ensureSchemaIntegrity;
