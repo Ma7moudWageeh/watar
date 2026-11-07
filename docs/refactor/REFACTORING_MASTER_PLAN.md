@@ -1860,7 +1860,7 @@ Phase overview:
   - Verify: `node scripts/verify/facts-complete.cjs --through=F3` prints `OK facts through F3`.
   - Commit: `refactor(stage1): 0.15 FACTS F1-F3`
 
-- [ ] **0.16 [V] FACTS F4 (startup pipeline map)**
+- [x] **0.16 [V] FACTS F4 (startup pipeline map)**
   - Read: `.baseline/electron/db.js`, `.baseline/electron/schema.js`, `docs/refactor/outlines/electron__schema.js.txt`.
   - Do: fill **F4**: for each of the 9 pipeline steps in 2.6 write: file, function name or inline block, line range, whether it runs at `require('./db')` time or inside `initSchema()`, and its position in the real execution order (1..N). Also list EVERY call site of `syncAllSubscriptionStatuses` (startup and runtime, with file and line) and the exact strings used for subscription `status` values and `freeze_mode` values.
   - Verify: `node scripts/verify/facts-complete.cjs --through=F4`
