@@ -1765,7 +1765,7 @@ Phase overview:
   - Verify: `node scripts/run-in-electron-node.cjs scripts/verify/electron-node-smoke.cjs` prints `OK electron-node <version>`. If it fails with an ABI or "cannot find module" error: STOP and tell the user to run the project's existing rebuild (`npm run postinstall`) manually, then retry.
   - Commit: `refactor(stage1): 0.7 add electron-as-node runner`
 
-- [ ] **0.8 [A] Baseline snapshot tool and `.baseline/`**
+- [x] **0.8 [A] Baseline snapshot tool and `.baseline/`**
   - Create: `scripts/refactor/snapshot-baseline.cjs` (4.3).
   - Do: run `node scripts/refactor/snapshot-baseline.cjs`.
   - Verify: `node scripts/verify/exists.cjs .baseline/electron/main.js .baseline/electron/preload.js .baseline/electron/ipc/backup.ipc.js .baseline/src/App.jsx .baseline/bill/bill.html .baseline/package.json`

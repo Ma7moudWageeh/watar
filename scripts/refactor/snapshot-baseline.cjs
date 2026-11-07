@@ -1,0 +1,12 @@
+'use strict';
+const { execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const repo = path.resolve(__dirname, '..', '..');
+const dest = path.join(repo, '.baseline');
+fs.rmSync(dest, { recursive: true, force: true });
+fs.mkdirSync(dest, { recursive: true });
+execSync('git archive --format=tar --output=.baseline/baseline.tar pre-refactor-baseline electron bill src public package.json', { cwd: repo, stdio: 'inherit' });
+execSync('tar -xf baseline.tar', { cwd: dest, stdio: 'inherit' });
+fs.rmSync(path.join(dest, 'baseline.tar'));
+console.log('OK baseline extracted to .baseline');
