@@ -1950,7 +1950,7 @@ Phase overview:
   - Create: `14-updater-events.scenario.cjs`. Call `updater:check`, `updater:download`, `updater:quitAndInstall` via `h.call`. Then emit with `h.emitUpdater`: `'checking-for-update'`; `'update-available', { version: '9.9.9', releaseNotes: 'notes' }`; `'update-not-available'`; `'download-progress', { percent: 42.5 }`; `'update-downloaded'`; `'error', new Error('boom')`. The `callLog` then contains the six `win1.webContents.send` entries with their payloads (event names in 2.4), compared against baseline.
   - Commit: `refactor(stage1): 0.32 scenario 14-updater-events`
 
-- [ ] **0.33 [A] Scenario 15-rbac-reception (I3)**
+- [x] **0.33 [A] Scenario 15-rbac-reception (I3)**
   - Read: FACTS F5.
   - Create: `15-rbac-reception.scenario.cjs`. Create one owner, one reception user, one client, one subscription, one expense, one package through handlers. For EVERY owner-only channel (2.2 and 2.5: `subscriptions:delete`, `clients:delete`, `expenses:delete`, `packages:create|update|toggleActive|delete`, `auth:createAdmin|deleteUser`, and the backup owner-only list: `backup:exportFull|restoreFull|create|restore|exportClientsCsv|exportFinancialsCsv|exportJson|importJson|factoryReset`): call as `reception` first (denied; record exact denial shape), then as owner. Also call 8 non-owner-only channels as reception (allowed).
   - Commit: `refactor(stage1): 0.33 scenario 15-rbac-reception`
