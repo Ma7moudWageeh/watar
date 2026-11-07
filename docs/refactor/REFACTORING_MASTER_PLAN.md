@@ -1885,7 +1885,7 @@ Phase overview:
   - Verify: as above with `--only=01`. Additionally open `%TEMP%\gympro-diff\01-legacy-startup.scenario.cjs.base.json` (path printed by the differ on failure) and confirm `dumps["after-legacy-boot"].users` has role `owner` for id 1 and `reception` for ids 2 and 3, and all `subscriptions.status` values are only the strings F4 lists (no `OVERDUE`). Write a one-line confirmation in the report.
   - Commit: `refactor(stage1): 0.19 scenario 01-legacy-startup`
 
-- [ ] **0.20 [A] Scenario 02-auth**
+- [x] **0.20 [A] Scenario 02-auth**
   - Read: `.baseline/electron/ipc/auth.ipc.js` (all), preload L20-L28.
   - Create: `02-auth.scenario.cjs`. Cases (in this order, `h.dump` after groups): checkOwnerExists (before and after setup); setupOwner (valid; second call after owner exists; missing fields); login (correct, wrong password, unknown user, empty); verifyPin (correct, wrong); verifyCredentialsPin (correct, wrong); resetPassword (via PIN, wrong PIN); getUsers; createAdmin (as owner id 1; as reception; duplicate username; empty fields; assert created role is `reception`); login as the new staff; deleteUser (reception user as owner; id 1 as owner; any user as reception; unknown id).
   - Commit: `refactor(stage1): 0.20 scenario 02-auth`
