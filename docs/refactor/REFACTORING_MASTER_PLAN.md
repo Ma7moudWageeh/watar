@@ -2241,7 +2241,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
 - [x] **2.5 [R] Clean `bodyProgress.ipc.js`** (R-CLEAN). Add the file to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.5 clean bodyProgress ipc`
 
 ### settings (62 LOC, 2 channels: WhatsApp templates)
-- [ ] **2.6 [A] appSettings repository and settings service**
+- [x] **2.6 [A] appSettings repository and settings service**
   - Read: `.baseline/electron/ipc/settings.ipc.js` (all), F2.
   - Create: `electron/repositories/appSettings.repo.js` (generic `getValue(key)`, `setValue(key, value)` that execute the same SQL on the `settings` table as the handlers, plus any template-specific statements as they exist), `electron/services/settings.service.js` (`getWhatsAppTemplates`, `saveWhatsAppTemplates` with the original defaults and merge logic verbatim).
   - Verify: shape checks for both files; `G-FAST`.

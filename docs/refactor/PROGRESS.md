@@ -65,3 +65,4 @@
 2.3 add-bodyprogress-repo-and-service 2026-11-08
 2.4 wire-bodyprogress-handlers 2026-11-08
 2.5 clean-bodyprogress-ipc 2026-11-08
+2.6 add-appsettings-repo-and-settings-service 2026-11-08
