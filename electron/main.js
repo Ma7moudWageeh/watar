@@ -69,29 +69,8 @@ function createWindow() {
   }
 
   // Auto-updater event listeners
-  autoUpdater.on('checking-for-update', () => {
-    win.webContents.send('checking-for-update');
-  });
-  
-  autoUpdater.on('update-available', (info) => {
-    win.webContents.send('update-available', { version: info.version, releaseNotes: info.releaseNotes });
-  });
-  
-  autoUpdater.on('update-not-available', () => {
-    win.webContents.send('update-not-available');
-  });
-  
-  autoUpdater.on('download-progress', (progressObj) => {
-    win.webContents.send('download-progress', { percent: progressObj.percent });
-  });
-  
-  autoUpdater.on('update-downloaded', () => {
-    win.webContents.send('update-downloaded');
-  });
-  
-  autoUpdater.on('error', (err) => {
-    win.webContents.send('update-error', err.message);
-  });
+  const { registerUpdaterEvents } = require('./bootstrap/updaterEvents');
+  registerUpdaterEvents(autoUpdater, () => win);
 
   win.webContents.once('did-finish-load', () => {
     if (!isDev || process.env.TEST_UPDATE === 'true') {

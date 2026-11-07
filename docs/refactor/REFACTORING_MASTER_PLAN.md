@@ -2150,7 +2150,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN`.
   - Commit: `refactor(stage1): 1.17 db.js uses connection module`
 
-- [ ] **1.18 [M] Updater push events to `bootstrap/updaterEvents.js`**
+- [x] **1.18 [M] Updater push events to `bootstrap/updaterEvents.js`**
   - Read: `.baseline/electron/main.js` L60-L100 (6 `webContents.send` events).
   - Create: `electron/bootstrap/updaterEvents.js` exporting `registerUpdaterEvents(autoUpdater, getWindow)` containing the original `autoUpdater.on(...)` handlers verbatim (event names and payloads from 2.4).
   - Modify: `electron/main.js` calls it at the same position.
