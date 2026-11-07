@@ -1,7 +1,8 @@
 'use strict';
 
 function up(db) {
-  const pkgCount = db.prepare('SELECT COUNT(*) AS count FROM packages').get().count;
+  const pkgRow = db.prepare('SELECT COUNT(*) AS count FROM packages').get();
+  const pkgCount = pkgRow ? pkgRow.count : 0;
   if (pkgCount === 0) {
     const insertPkg = db.prepare('INSERT INTO packages (title, duration_days, default_price) VALUES (?, ?, ?)');
     const insertTransaction = db.transaction(() => {

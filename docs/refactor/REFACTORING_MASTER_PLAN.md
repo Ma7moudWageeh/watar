@@ -2119,7 +2119,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:01`, `G-MAIN:06`.
   - Commit: `refactor(stage1): 1.13 move syncAllSubscriptionStatuses to service`
 
-- [ ] **1.14 [A] Startup pipeline**
+- [x] **1.14 [A] Startup pipeline**
   - Read: F4.
   - Create: `electron/core/db/startupPipeline.js` exporting the phases F4 identifies. If F4 shows steps run partly at `db.js` require time and partly inside `initSchema()`, export `runOpenPhase(db)` and `runInitPhase(db)`; otherwise a single `runStartupPipeline(db)`. Each phase calls the migration modules (`001` to `008`) and the table creation in EXACTLY the order recorded in F4.
   - Verify: `node scripts/verify/shape.cjs electron/core/db/startupPipeline.js runStartupPipeline` (or the exported names); `G-FAST`.
