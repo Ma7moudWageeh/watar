@@ -7,7 +7,7 @@ function makeStr(ctx) {
     let x = s.replace(/\\/g, '/');
     if (tmpRe) x = x.replace(tmpRe, '<TMP>');
     if (rootRe) x = x.replace(rootRe, '<ROOT>');
-    x = x.replace(/\b\d{4}-\d{2}-\d{2}[T_ ]\d{2}[-:.]\d{2}[-:.]\d{2}(?:\.\d+)?Z?/g, '<TS>');
+    x = x.replace(/(?<=^|\b|_)\d{4}-\d{2}-\d{2}[T_ ]\d{2}[-:.]\d{2}(?:[-:.]\d{2})?(?:\.\d+)?Z?/g, '<TS>');
     x = x.replace(/(?:^|\b|\s)[\u0660-\u06690-9]{1,2}:[\u0660-\u06690-9]{2}(?::[\u0660-\u06690-9]{2})?(?:\s*[\u0635\u0645APMapm\.]+)?(?:\b|\s|$)/g, '<TIME>');
     x = x.replace(/\b\d{8}[-_T]\d{6}\b/g, '<STAMP>');
     x = x.replace(/(?<=\D|^)\d{13}(?=\D|$)/g, '<MS>');

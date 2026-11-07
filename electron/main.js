@@ -22,13 +22,16 @@ const { createWindow } = require('./bootstrap/createWindow');
 
 const { initSchema } = require('./schema');
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // Initialize Database Schema
   initSchema();
 
   // Register IPC Handlers
   const { registerAllIpc } = require('./bootstrap/registerIpc');
   registerAllIpc();
+
+  const gate = await require('./bootstrap/startupGates').runStartupGates();
+  if (!gate.ok) { app.quit(); return; }
 
   createWindow();
 

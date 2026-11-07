@@ -2171,7 +2171,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node scripts/run-in-electron-node.cjs scripts/verify/ipc-contract.cjs`; `G-MAIN`.
   - Commit: `refactor(stage1): 1.20 registerIpc module`
 
-- [ ] **1.21 [W] Run startup gates in `main.js`**
+- [x] **1.21 [W] Run startup gates in `main.js`**
   - Modify: `electron/main.js` only: right before the window is created (F3), add `const gate = await require('./bootstrap/startupGates').runStartupGates(); if (!gate.ok) { app.quit(); return; }` (make the enclosing function `async` only if it is not already; if it cannot be made async without changing behavior, STOP and report).
   - Verify: `G-MAIN`.
   - Commit: `refactor(stage1): 1.21 run startup gates (empty list)`
