@@ -1829,7 +1829,7 @@ Phase overview:
   - Verify: `node scripts/verify/layers.cjs` prints `OK layers`; `node scripts/verify/no-long-dash.cjs` prints `OK no-long-dash`.
   - Commit: `refactor(stage1): 0.13 add layer and long-dash checkers`
 
-- [ ] **0.14 [A] Gate runner**
+- [x] **0.14 [A] Gate runner**
   - Create: `scripts/verify/gate.cjs` (4.8).
   - Verify: `node scripts/verify/gate.cjs fast` ends with `GATE PASSED fast`; `node scripts/verify/gate.cjs main --only=00` ends with `GATE PASSED main`.
   - Commit: `refactor(stage1): 0.14 add gate runner`
