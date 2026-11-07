@@ -2130,7 +2130,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN` (full).
   - Commit: `refactor(stage1): 1.15 db and schema use startup pipeline`
 
-- [ ] **1.16 [A] Paths module**
+- [x] **1.16 [A] Paths module**
   - Create: `electron/core/paths.js`:
     ```js
     'use strict';
