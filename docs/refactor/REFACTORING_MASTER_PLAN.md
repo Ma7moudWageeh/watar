@@ -2077,7 +2077,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00`, `G-MAIN:01`.
   - Commit: `refactor(stage1): 1.5 migration 001 legacy status`
 
-- [ ] **1.6 [M] Migration 002: users_v2**
+- [x] **1.6 [M] Migration 002: users_v2**
   - Same recipe as 1.5 for pipeline step 2. File: `002-users-v2.js` (`id: '002-users-v2'`).
   - Verify: `G-MAIN:01` (legacy `admin` users table is rebuilt) then `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.6 migration 002 users v2`
