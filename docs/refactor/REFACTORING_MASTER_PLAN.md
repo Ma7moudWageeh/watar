@@ -2065,7 +2065,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node --check electron/core/db/schema/tables.js`; `G-FAST`.
   - Commit: `refactor(stage1): 1.3 add schema DDL module`
 
-- [ ] **1.4 [W] `initSchema` uses the DDL module**
+- [x] **1.4 [W] `initSchema` uses the DDL module**
   - Modify: `electron/schema.js` only: replace the inline CREATE TABLE statements by a loop over `TABLE_STATEMENTS` that executes them in the same order with the same method (`db.exec` or `db.prepare(...).run()` exactly as before). Keep `initSchema` signature, everything after the table creation, and `module.exports` unchanged.
   - Verify: `G-MAIN:00` and `G-MAIN:01` (schema dumps must be identical).
   - Commit: `refactor(stage1): 1.4 initSchema uses DDL module`
