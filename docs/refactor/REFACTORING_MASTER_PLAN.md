@@ -2218,7 +2218,7 @@ Container registration rule (applies to every module in Phases 2 to 8): the FIRS
 
 Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` and every phase exit with the full `G-MAIN`.
 
-- [ ] **2.1 [A] `domain/permissions.js`**
+- [x] **2.1 [A] `domain/permissions.js`**
   - Read: FACTS F5.
   - Create: `electron/domain/permissions.js` exporting pure functions `canDeleteSubscription(role)`, `canDeleteClient(role)`, `canDeleteExpense(role)`, `canManagePackages(role)`, `canManageBackups(role)`, `canManageUsers(role)`. Each returns the boolean of the EXACT expression F5 records (for example `role === 'owner'`; if the baseline compares case-insensitively or with `!==`, replicate that logic, nothing more). Import `ROLES` from `./roles`.
   - Create: `scripts/verify/steps/2.1.cjs` asserting for roles `'owner'`, `'reception'`, `undefined`, `''`, `'OWNER'` that every function returns what the F5 expression returns.

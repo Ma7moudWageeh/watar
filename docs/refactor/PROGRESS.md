@@ -60,3 +60,4 @@
 1.22 a27e937 2026-11-08
 1.23 tag-phase-1-done 2026-11-08
 1.24 human-ok 2026-11-08
+2.1 add-domain-permissions 2026-11-08
