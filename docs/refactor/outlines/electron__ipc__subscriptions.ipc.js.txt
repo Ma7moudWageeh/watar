@@ -1,0 +1,94 @@
+FILE .baseline/electron/ipc/subscriptions.ipc.js  LOC 840
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 FUNCTION getLocalDateStr
+L11 FUNCTION addDays
+L17 IPC subscriptions:create
+L32 SQL const pkg = db.prepare('SELECT * FROM packages WHERE id = ?').get(chosenPkgId)
+L33 SQL || db.prepare('SELECT * FROM plans WHERE id = ?').get(chosenPkgId);
+L56 SQL db.prepare("UPDATE subscriptions SET status = 'expired' WHERE client_id = ? AND status = 'active'").
+L59 SQL const res = db.prepare(`
+L66 SQL db.prepare(`
+L77 SQL db.prepare(`
+L83 SQL db.prepare(`
+L89 SQL db.prepare(`
+L117 IPC subscriptions:renew
+L121 SQL const pkg = db.prepare('SELECT * FROM packages WHERE id = ?').get(package_id);
+L133 SQL const latestSub = db.prepare(`
+L160 SQL db.prepare("UPDATE subscriptions SET status = 'expired' WHERE client_id = ? AND status = 'active'").
+L163 SQL const res = db.prepare(`
+L171 SQL db.prepare(`
+L186 SQL db.prepare(`
+L192 SQL db.prepare(`
+L198 SQL db.prepare(`
+L225 IPC subscriptions:freeze
+L228 SQL const sub = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(subId);
+L246 SQL db.prepare(`
+L258 SQL db.prepare(`
+L272 SQL db.prepare(`
+L284 SQL db.prepare(`
+L307 FUNCTION daysBetween
+L314 FUNCTION applyUnfreeze
+L318 IPC subscriptions:unfreeze
+L321 SQL const sub = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(subId);
+L329 SQL db.prepare(`
+L348 IPC subscriptions:checkIn
+L353 SQL const client = db.prepare(`
+L365 SQL const frozenSub = db.prepare(`
+L382 SQL const activeSub = db.prepare(`
+L393 SQL const lastSub = db.prepare(`
+L412 SQL db.prepare(`
+L429 IPC checkin:create
+L431 SQL db.prepare(`
+L444 IPC subscriptions:getHistory
+L448 SQL const history = db.prepare(`
+L467 IPC subscriptions:update
+L495 SQL const sub = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(subId);
+L505 SQL db.prepare('SELECT * FROM packages WHERE id = ?').get(chosenPkgId) ||
+L506 SQL db.prepare('SELECT * FROM plans WHERE id = ?').get(chosenPkgId)
+L541 SQL db.prepare(`
+L569 SQL const payment = db.prepare('SELECT id FROM payments WHERE subscription_id = ? ORDER BY id DESC LIMIT
+L571 SQL db.prepare(`
+L578 SQL db.prepare(`
+L585 SQL const tx = db.prepare('SELECT id FROM transactions WHERE subscription_id = ? ORDER BY id DESC LIMIT 
+L587 SQL db.prepare(`
+L595 SQL const fallbackTx = db.prepare(`
+L602 SQL db.prepare(`
+L611 SQL db.prepare(`
+L620 SQL const debtAgg = db.prepare(`
+L628 SQL const frozenSub = db.prepare(`
+L635 SQL db.prepare(`
+L645 SQL const activeSub = db.prepare(`
+L655 SQL db.prepare(`
+L665 SQL const latestSub = db.prepare(`
+L674 SQL db.prepare(`
+L684 SQL db.prepare(`
+L714 IPC subscriptions:delete
+L720 ROLE // RBAC Security Gate: Only 'owner' can delete subscriptions.
+L723 ROLE if (effectiveRole !== 'owner') {
+L729 SQL const sub = db.prepare(`SELECT * FROM subscriptions WHERE id = ?`).get(subId);
+L735 SQL db.prepare(`DELETE FROM transactions WHERE subscription_id = ?`).run(subId);
+L738 SQL db.prepare(`DELETE FROM transactions WHERE client_id = ? AND created_at = ?`).run(targetClientId, su
+L744 SQL const payments = db.prepare(`SELECT * FROM payments WHERE subscription_id = ?`).all(subId);
+L747 SQL const tx = db.prepare(`
+L753 SQL db.prepare(`DELETE FROM transactions WHERE id = ?`).run(tx.id);
+L760 SQL db.prepare(`DELETE FROM payments WHERE subscription_id = ?`).run(subId);
+L763 SQL db.prepare(`DELETE FROM subscriptions WHERE id = ?`).run(subId);
+L766 SQL const debtAgg = db.prepare(`
+L774 SQL const frozenSub = db.prepare(`
+L782 SQL db.prepare(`
+L788 SQL const activeSub = db.prepare(`
+L798 SQL db.prepare(`
+L804 SQL const previousSub = db.prepare(`
+L813 SQL db.prepare(`
+L820 SQL db.prepare(`
+--- HANDLER RANGES ---
+L17-L116 subscriptions:create (100 lines)
+L117-L224 subscriptions:renew (108 lines)
+L225-L317 subscriptions:freeze (93 lines)
+L318-L347 subscriptions:unfreeze (30 lines)
+L348-L428 subscriptions:checkIn (81 lines)
+L429-L443 checkin:create (15 lines)
+L444-L466 subscriptions:getHistory (23 lines)
+L467-L713 subscriptions:update (247 lines)
+L714-L840 subscriptions:delete (127 lines)

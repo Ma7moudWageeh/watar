@@ -1,0 +1,11 @@
+FILE .baseline/src/utils/whatsapp.js  LOC 243
+L12 IMPORT import {
+L39 FUNCTION formatEgyptianPhone
+L63 FUNCTION buildWhatsAppUrl
+L83 FUNCTION openWhatsApp
+L88 API window.electronAPI.openExternalUrl
+L109 FUNCTION compileTemplate
+L151 FUNCTION resolveClientMessage
+L212 FUNCTION openClientWhatsApp
+L230 API window.electronAPI.settings.getWhatsAppTemplates
+--- HANDLER RANGES ---

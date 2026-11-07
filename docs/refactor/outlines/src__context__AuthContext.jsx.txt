@@ -1,0 +1,14 @@
+FILE .baseline/src/context/AuthContext.jsx  LOC 50
+L1 IMPORT import React, { createContext, useState, useEffect } from 'react';
+L7 ROLE const isPrimaryOwner = Number(userData.id) === 1 || (!userData.id && (userData.username?.toLowerCase
+L9 ROLE const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 
+L14 STATE const [user, setUser] = useState(null);
+L15 STATE const [loading, setLoading] = useState(true);
+L17 EFFECT
+L18 STORAGE // Check if user is stored in sessionStorage
+L19 STORAGE const storedUser = sessionStorage.getItem('gym-pro-user');
+L24 STORAGE sessionStorage.setItem('gym-pro-user', JSON.stringify(normalized));
+L27 STORAGE sessionStorage.removeItem('gym-pro-user');
+L35 STORAGE sessionStorage.setItem('gym-pro-user', JSON.stringify(normalized));
+L40 STORAGE sessionStorage.removeItem('gym-pro-user');
+--- HANDLER RANGES ---

@@ -1,0 +1,37 @@
+FILE .baseline/src/components/layout/TopNav.jsx  LOC 322
+L2 IMPORT import { useNavigate } from 'react-router-dom';
+L3 IMPORT import { LogOut, Bell, Sparkles, Download, RefreshCw, Info, ExternalLink } from 'lucide-react';
+L4 IMPORT import { AuthContext } from '../../context/AuthContext';
+L5 IMPORT import CheckInModal from '../CheckInModal';
+L6 IMPORT import WhatsNewModal from '../modals/WhatsNewModal';
+L7 IMPORT import { CHANGELOG_DATA } from '../../data/changelog';
+L9 COMPONENT TopNav
+L12 STATE const [checkInOpen, setCheckInOpen] = useState(false);
+L13 STATE const [notificationOpen, setNotificationOpen] = useState(false);
+L14 STATE const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+L15 STATE const [selectedVersion, setSelectedVersion] = useState(CHANGELOG_DATA?.[0]?.version || '1.
+L17 STATE const [updateInfo, setUpdateInfo] = useState(null);
+L18 STATE const [updateProgress, setUpdateProgress] = useState(null);
+L19 STATE const [updateDownloaded, setUpdateDownloaded] = useState(false);
+L22 EFFECT
+L23 API window.electronAPI?.updater
+L24 API window.electronAPI.updater.onUpdateAvailable
+L25 API window.electronAPI.updater.onUpdateAvailable
+L29 API window.electronAPI.updater.onDownloadProgress
+L30 API window.electronAPI.updater.onDownloadProgress
+L34 API window.electronAPI.updater.onUpdateDownloaded
+L35 API window.electronAPI.updater.onUpdateDownloaded
+L39 API window.electronAPI.updater.check
+L40 API window.electronAPI.updater.check
+L51 STATE const [clearedNotices, setClearedNotices] = useState(() => {
+L53 STORAGE return JSON.parse(localStorage.getItem('gym_cleared_system_notices') || '[]');
+L59 STATE const [viewedNotices, setViewedNotices] = useState(() => {
+L61 STORAGE return JSON.parse(localStorage.getItem('gym_viewed_system_notices') || '[]');
+L97 EFFECT
+L117 STORAGE localStorage.setItem('gym_viewed_system_notices', JSON.stringify(next));
+L129 STORAGE localStorage.setItem('gym_cleared_system_notices', JSON.stringify(next));
+L231 API window.electronAPI?.updater?.quitAndInstall?.
+L241 API window.electronAPI?.updater?.download?.
+L298 ROLE <p className="text-xs text-slate-400 capitalize">{user?.role?.toLowerCase() === 'owner' ? 'Owner' : 
+L320 EXPORT export default TopNav;
+--- HANDLER RANGES ---

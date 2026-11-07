@@ -1,0 +1,9 @@
+FILE .baseline/electron/main.js  LOC 137
+L1 IMPORT const { app, BrowserWindow, nativeImage } = require('electron');
+L2 IMPORT const path = require('path');
+L3 IMPORT const fs = require('fs');
+L4 IMPORT const { autoUpdater } = require('electron-updater');
+L21 FUNCTION resolveAppIcon
+L44 FUNCTION createWindow
+L105 IMPORT const { initSchema } = require('./schema');
+--- HANDLER RANGES ---

@@ -1,0 +1,68 @@
+FILE .baseline/src/pages/Clients.jsx  LOC 1299
+L1 IMPORT import React, { useState, useEffect, useContext, useMemo, useRef } from 'react';
+L2 IMPORT import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+L3 IMPORT import { AuthContext } from '../context/AuthContext';
+L4 IMPORT import {
+L9 IMPORT import { formatDateDDMMYYYY, getAvatarGlowClass, getClientEffectiveStatus, getTodayStr, addDays, isClientBirth
+L10 IMPORT import DateInput from '../components/DateInput';
+L11 IMPORT import SettleDebtModal from '../components/modals/SettleDebtModal';
+L12 IMPORT import { openClientWhatsApp } from '../utils/whatsapp';
+L13 IMPORT import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
+L19 FUNCTION readStoredViewState
+L21 STORAGE const raw = sessionStorage.getItem(CLIENTS_VIEW_STATE_KEY);
+L24 STORAGE console.error('Failed to read clients view state from sessionStorage:', e);
+L29 FUNCTION writeStoredViewState
+L31 STORAGE sessionStorage.setItem(CLIENTS_VIEW_STATE_KEY, JSON.stringify(state));
+L33 STORAGE console.error('Failed to write clients view state to sessionStorage:', e);
+L37 FUNCTION calcAge
+L58 FUNCTION getInitials
+L65 FUNCTION ClientAvatar
+L66 STATE const [broken, setBroken] = useState(false);
+L90 ARROW getStatusBadge
+L133 COMPONENT Clients
+L135 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L136 ROLE const canViewFinancials = isOwner;
+L141 STATE const [clients, setClients] = useState([]);
+L142 STATE const [totalClients, setTotalClients] = useState(0);
+L143 STATE const [statusCounts, setStatusCounts] = useState({ all: 0, active: 0, frozen: 0, expired: 
+L144 STATE const [packages, setPackages] = useState([]);
+L145 STATE const [loading, setLoading] = useState(true);
+L153 ROLE if (!isOwner && filter === 'active') {
+L158 STATE const [statusFilter, setStatusFilter] = useState(initialFilter);
+L166 STATE const [searchQuery, setSearchQuery] = useState(initialSearch);
+L243 EFFECT
+L266 EFFECT
+L287 EFFECT
+L295 TIMER const timer = setTimeout(() => {
+L300 TIMER setTimeout(() => {
+L313 STATE const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+L314 STATE const [editingClient, setEditingClient] = useState(null);
+L315 STATE const [clientFormData, setClientFormData] = useState(EMPTY_CLIENT_FORM);
+L316 STATE const [addInitialMembership, setAddInitialMembership] = useState(false);
+L317 STATE const [subFormData, setSubFormData] = useState(EMPTY_SUB_FORM);
+L318 STATE const [formError, setFormError] = useState('');
+L319 STATE const [submitting, setSubmitting] = useState(false);
+L320 STATE const [newlyCreatedClient, setNewlyCreatedClient] = useState(null); // for post-create WA 
+L321 STATE const [clientToSettle, setClientToSettle] = useState(null);
+L325 EFFECT
+L326 ROLE if (!isOwner && activeTab === 'ACTIVE') {
+L329 ROLE }, [isOwner, activeTab]);
+L333 API window.electronAPI?.clients?.getStats
+L334 API window.electronAPI.clients.getStats
+L347 API window.electronAPI?.clients?.getAll
+L383 API window.electronAPI.packages.getAll
+L387 EFFECT
+L392 EFFECT
+L402 EFFECT
+L403 TIMER const id = setTimeout(() => fetchClients(false), 300);
+L550 API window.electronAPI.clients.update
+L575 API window.electronAPI.clients.create
+L602 API window.electronAPI.subscriptions.create
+L623 API window.electronAPI.print.receipt
+L676 ROLE if (!isOwner) return;
+L678 API window.electronAPI.clients.delete
+L751 ROLE <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${isOwner ? 'lg:grid-cols-6' : 'lg:g
+L764 ROLE {isOwner && (
+L962 ROLE {isOwner && (
+L1298 EXPORT export default Clients;
+--- HANDLER RANGES ---

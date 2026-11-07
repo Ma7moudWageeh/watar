@@ -1771,7 +1771,7 @@ Phase overview:
   - Verify: `node scripts/verify/exists.cjs .baseline/electron/main.js .baseline/electron/preload.js .baseline/electron/ipc/backup.ipc.js .baseline/src/App.jsx .baseline/bill/bill.html .baseline/package.json`
   - Commit: `refactor(stage1): 0.8 add baseline snapshot tool`
 
-- [ ] **0.9 [A] Outline, unused and LOC tools; generate outlines**
+- [x] **0.9 [A] Outline, unused and LOC tools; generate outlines**
   - Create: `scripts/refactor/outline.cjs`, `scripts/refactor/unused.cjs`, `scripts/refactor/loc.cjs` (4.9).
   - Do: run `node scripts/refactor/outline.cjs --all`. It writes one text file per baseline source file into `docs/refactor/outlines/` (about 43 files).
   - Verify: output is `OK outlines <N>` with N at least 40; `node scripts/verify/exists.cjs docs/refactor/outlines/electron__ipc__backup.ipc.js.txt docs/refactor/outlines/src__pages__Settings.jsx.txt`

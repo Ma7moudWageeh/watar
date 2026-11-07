@@ -1,0 +1,11 @@
+FILE .baseline/electron/ipc/payments.ipc.js  LOC 63
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 FUNCTION getDateRangeCondition
+L20 IPC payments:getAll
+L24 SQL const payments = db.prepare(`
+L44 IPC payments:getByClient
+L46 SQL const payments = db.prepare(`
+--- HANDLER RANGES ---
+L20-L43 payments:getAll (24 lines)
+L44-L63 payments:getByClient (20 lines)

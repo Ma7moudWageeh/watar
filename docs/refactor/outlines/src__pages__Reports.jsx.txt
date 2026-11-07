@@ -1,0 +1,36 @@
+FILE .baseline/src/pages/Reports.jsx  LOC 505
+L1 IMPORT import React, { useState, useEffect, useContext } from 'react';
+L2 IMPORT import { AuthContext } from '../context/AuthContext';
+L3 IMPORT import { DollarSign, ArrowUpRight, ArrowDownRight, TrendingUp, Plus, Trash2, Calendar, Lock, X, PieChart, Awar
+L4 IMPORT import HistoricalArchive from '../components/HistoricalArchive';
+L5 IMPORT import { formatDateDDMMYYYY } from '../utils/dateFormat';
+L6 IMPORT import DateInput from '../components/DateInput';
+L8 COMPONENT Reports
+L10 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L12 STATE const [timeframe, setTimeframe] = useState('month');
+L13 STATE const [customMonth, setCustomMonth] = useState(''); // today, week, month, all
+L14 STATE const [activeTab, setActiveTab] = useState('payments'); // payments, expenses, analytics
+L16 STATE const [summary, setSummary] = useState({ revenue: 0, expenses: 0, netProfit: 0 });
+L17 STATE const [payments, setPayments] = useState([]);
+L18 STATE const [expenses, setExpenses] = useState([]);
+L19 STATE const [distribution, setDistribution] = useState(null);
+L20 STATE const [metrics, setMetrics] = useState(null);
+L21 STATE const [loading, setLoading] = useState(true);
+L24 STATE const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+L25 STATE const [expenseFormData, setExpenseFormData] = useState({
+L32 STATE const [expenseError, setExpenseError] = useState('');
+L37 ROLE if (!isOwner) return;
+L41 API window.electronAPI.reports.getSummary
+L42 API window.electronAPI.payments.getAll
+L43 API window.electronAPI.expenses.getAll
+L44 API window.electronAPI.reports.getClientDistribution
+L45 API window.electronAPI.reports.getDashboardMetrics
+L57 EFFECT
+L59 ROLE }, [timeframe, isOwner]);
+L70 API window.electronAPI.expenses.create
+L94 ROLE if (!isOwner) return;
+L96 API window.electronAPI.expenses.delete
+L105 ROLE if (!isOwner) {
+L334 API window.electronAPI.print.receipt
+L504 EXPORT export default Reports;
+--- HANDLER RANGES ---

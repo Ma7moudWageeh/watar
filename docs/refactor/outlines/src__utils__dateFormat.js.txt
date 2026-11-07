@@ -1,0 +1,18 @@
+FILE .baseline/src/utils/dateFormat.js  LOC 288
+L6 FUNCTION toDateParts
+L56 FUNCTION pad2
+L61 FUNCTION formatDateDDMMYYYY
+L68 FUNCTION formatDateTimeDDMMYYYY
+L78 FUNCTION parseInputDate
+L92 FUNCTION isBirthdayToday
+L103 FUNCTION isClientBirthdayToday
+L112 FUNCTION isTodayDate
+L124 FUNCTION getTodayStr
+L128 FUNCTION addDays
+L139 FUNCTION toLocalDateString
+L162 FUNCTION calculateDaysRemaining
+L181 FUNCTION getClientEffectiveStatus
+L218 FUNCTION isNewClientToday
+L238 FUNCTION getAvatarGlowClass
+L273 EXPORT export default {
+--- HANDLER RANGES ---

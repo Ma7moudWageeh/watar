@@ -1,0 +1,10 @@
+FILE .baseline/electron/ipc/updater.ipc.js  LOC 31
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const { autoUpdater } = require('electron-updater');
+L5 IPC updater:check
+L14 IPC updater:download
+L23 IPC updater:quitAndInstall
+--- HANDLER RANGES ---
+L5-L13 updater:check (9 lines)
+L14-L22 updater:download (9 lines)
+L23-L31 updater:quitAndInstall (9 lines)

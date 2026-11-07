@@ -1,0 +1,59 @@
+FILE .baseline/src/pages/Dashboard.jsx  LOC 745
+L1 IMPORT import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
+L2 IMPORT import { AuthContext } from '../context/AuthContext';
+L3 IMPORT import { useNavigate } from 'react-router-dom';
+L4 IMPORT import { Users, Clock, MessageSquare, RefreshCw, X, CreditCard, ChevronRight, Printer, Snowflake, Cake, Dollar
+L5 IMPORT import CheckInModal from '../components/CheckInModal';
+L6 IMPORT import { formatDateDDMMYYYY, getClientEffectiveStatus, calculateDaysRemaining, getTodayStr, addDays, isClientB
+L7 IMPORT import DateInput from '../components/DateInput';
+L9 IMPORT import { WhatsAppSingleButton } from '../components/common/WhatsAppButton';
+L13 FUNCTION readDashboardViewState
+L15 STORAGE const raw = sessionStorage.getItem(DASHBOARD_VIEW_STATE_KEY);
+L18 STORAGE console.error('Failed to read dashboard view state from sessionStorage:', e);
+L23 FUNCTION writeDashboardViewState
+L25 STORAGE sessionStorage.setItem(DASHBOARD_VIEW_STATE_KEY, JSON.stringify(state));
+L27 STORAGE console.error('Failed to write dashboard view state to sessionStorage:', e);
+L31 COMPONENT Dashboard
+L33 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L36 STATE const [metrics, setMetrics] = useState({
+L43 STATE const [counts, setCounts] = useState({ expiring_soon_count: 0, total_alerts: 0 });
+L44 STATE const [expiringList, setExpiringList] = useState([]);
+L45 STATE const [recentPayments, setRecentPayments] = useState([]);
+L46 STATE const [packages, setPackages] = useState([]);
+L47 STATE const [debtsCount, setDebtsCount] = useState(0);
+L48 STATE const [debtsTotal, setDebtsTotal] = useState(0);
+L49 STATE const [todayBirthdays, setTodayBirthdays] = useState([]);
+L50 STATE const [loading, setLoading] = useState(true);
+L51 STATE const [checkInOpen, setCheckInOpen] = useState(false);
+L53 STATE const [renewClient, setRenewClient] = useState(null);
+L54 STATE const [stackAfterCurrent, setStackAfterCurrent] = useState(true);
+L55 STATE const [subFormData, setSubFormData] = useState({
+L62 STATE const [subError, setSubError] = useState('');
+L67 API window.electronAPI.reports.getDashboardMetrics
+L68 API window.electronAPI.alerts.getCounts
+L69 API window.electronAPI.alerts.getExpiringSoon
+L70 API window.electronAPI.payments.getAll
+L70 ROLE isOwner ? window.electronAPI.payments.getAll() : Promise.resolve({ success: true, payments: [] }),
+L71 API window.electronAPI.packages.getAll
+L72 API window.electronAPI.clients?.getAll?.
+L73 API window.electronAPI.clients?.getTodayBirthdays
+L77 ROLE if (isOwner) {
+L89 ROLE if (isOwner && payRes?.success) {
+L99 ROLE setDebtsTotal(isOwner ? withDebts.reduce((sum, c) => sum + Number(c.remaining_debt || 0), 0) : 0);
+L109 ROLE }, [isOwner]);
+L166 EFFECT
+L186 EFFECT
+L207 EFFECT
+L215 TIMER const timer = setTimeout(() => {
+L220 TIMER setTimeout(() => {
+L308 API window.electronAPI.subscriptions.renew
+L318 API window.electronAPI.print.receipt
+L354 ROLE const visibleCardsCount = (isOwner ? 1 : 0)
+L374 ROLE {isOwner && (
+L394 ROLE {isOwner && (
+L437 ROLE {isOwner && debtsTotal > 0 ? `${debtsTotal.toLocaleString()} EGP Total` : 'Unpaid Balances'}
+L465 ROLE <div className={`grid grid-cols-1 ${isOwner ? 'lg:grid-cols-3' : ''} gap-6`}>
+L466 ROLE <div id="alerts-widget" className={`${isOwner ? 'lg:col-span-2' : 'col-span-full w-full'} card overf
+L541 ROLE {isOwner && (
+L744 EXPORT export default Dashboard;
+--- HANDLER RANGES ---

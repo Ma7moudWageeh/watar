@@ -1,0 +1,47 @@
+FILE .baseline/electron/ipc/auth.ipc.js  LOC 213
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const bcrypt = require('bcryptjs');
+L3 IMPORT const db = require('../db');
+L7 FUNCTION getUserPinHash
+L11 IPC auth:checkOwnerExists
+L13 ROLE const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
+L13 SQL const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
+L20 IPC auth:setupOwner
+L22 ROLE const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
+L22 SQL const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
+L30 SQL const insert = db.prepare(`
+L32 ROLE VALUES (?, ?, ?, 'owner', ?, ?)
+L42 IPC auth:login
+L44 SQL const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+L56 ROLE const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 
+L72 IPC auth:verifyPin
+L74 ROLE const owner = db.prepare("SELECT * FROM users WHERE role = 'owner' LIMIT 1").get();
+L74 SQL const owner = db.prepare("SELECT * FROM users WHERE role = 'owner' LIMIT 1").get();
+L95 IPC auth:verifyCredentialsPin
+L101 SQL const user = db.prepare('SELECT id, username, security_pin, master_pin FROM users WHERE username = ?
+L122 IPC auth:resetPassword
+L124 SQL const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+L140 SQL db.prepare('UPDATE users SET password = ? WHERE username = ?').run(passwordHash, username);
+L144 ROLE const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 
+L161 IPC auth:getUsers
+L163 SQL const users = db.prepare(
+L167 ROLE role: ((u.role || '').toLowerCase() === 'owner' && Number(u.id) === 1) ? 'owner' : 'reception'
+L175 IPC auth:createAdmin
+L177 ROLE if (requestingRole !== 'owner') {
+L181 SQL const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+L187 SQL const info = db.prepare(
+L197 IPC auth:deleteUser
+L199 ROLE if (requestingRole !== 'owner') {
+L202 SQL const user = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id);
+L204 ROLE if (Number(id) === 1 || (user.role === 'owner' && Number(user.id) === 1)) {
+L207 SQL db.prepare('DELETE FROM users WHERE id = ?').run(id);
+--- HANDLER RANGES ---
+L11-L19 auth:checkOwnerExists (9 lines)
+L20-L41 auth:setupOwner (22 lines)
+L42-L71 auth:login (30 lines)
+L72-L94 auth:verifyPin (23 lines)
+L95-L121 auth:verifyCredentialsPin (27 lines)
+L122-L160 auth:resetPassword (39 lines)
+L161-L174 auth:getUsers (14 lines)
+L175-L196 auth:createAdmin (22 lines)
+L197-L213 auth:deleteUser (17 lines)

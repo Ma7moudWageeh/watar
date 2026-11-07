@@ -1,0 +1,28 @@
+FILE .baseline/src/App.jsx  LOC 125
+L2 IMPORT import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+L3 IMPORT import { AuthContext } from './context/AuthContext';
+L4 IMPORT import SetupWizard from './pages/SetupWizard';
+L5 IMPORT import Login from './pages/Login';
+L6 IMPORT import Dashboard from './pages/Dashboard';
+L7 IMPORT import Clients from './pages/Clients';
+L8 IMPORT import ClientProfile from './pages/ClientProfile';
+L9 IMPORT import Reports from './pages/Reports';
+L10 IMPORT import Settings from './pages/Settings';
+L11 IMPORT import AppShell from './components/layout/AppShell';
+L12 IMPORT import UpdateNotification from './components/UpdateNotification';
+L13 IMPORT import logo from './assets/logo.png';
+L15 COMPONENT ProtectedRoute
+L29 COMPONENT OwnerRoute
+L36 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L37 ROLE if (!isOwner) {
+L44 COMPONENT AppEntry
+L45 STATE const [checking, setChecking] = useState(true);
+L46 STATE const [imageError, setImageError] = useState(false);
+L49 EFFECT
+L52 API window.electronAPI.auth.checkOwnerExists
+L90 FUNCTION App
+L91 EFFECT
+L93 API window.electronAPI?.backup?.retryPendingSync
+L94 API window.electronAPI.backup.retryPendingSync
+L124 EXPORT export default App;
+--- HANDLER RANGES ---

@@ -1,0 +1,12 @@
+FILE .baseline/src/components/layout/Sidebar.jsx  LOC 82
+L2 IMPORT import { NavLink } from 'react-router-dom';
+L3 IMPORT import { LayoutDashboard, Users, LineChart, Settings, User } from 'lucide-react';
+L4 IMPORT import { AuthContext } from '../../context/AuthContext';
+L5 IMPORT import logo from '../../assets/logo.png';
+L14 COMPONENT Sidebar
+L16 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L17 STATE const [imageError, setImageError] = React.useState(false);
+L41 ROLE if (item.ownerOnly && !isOwner) return null;
+L71 ROLE {isOwner ? 'Owner' : 'Reception'}
+L81 EXPORT export default Sidebar;
+--- HANDLER RANGES ---

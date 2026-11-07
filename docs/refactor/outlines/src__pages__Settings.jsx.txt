@@ -1,0 +1,131 @@
+FILE .baseline/src/pages/Settings.jsx  LOC 1946
+L2 IMPORT import { AuthContext } from '../context/AuthContext';
+L3 IMPORT import { Plus, Edit2, Power, X, Database, Download, Upload, FileSpreadsheet, ShieldAlert, CheckCircle2, AlertT
+L4 IMPORT import { formatDateDDMMYYYY } from '../utils/dateFormat';
+L5 IMPORT import WhatsNewModal from '../components/modals/WhatsNewModal';
+L6 IMPORT import packageJson from '../../package.json';
+L8 FUNCTION formatDateTime
+L26 COMPONENT Settings
+L28 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L30 STATE const [activeTab, setActiveTab] = useState('packages'); // packages | backup | staff
+L31 STATE const [packages, setPackages] = useState([]);
+L32 STATE const [loading, setLoading] = useState(true);
+L33 STATE const [showWhatsNewManual, setShowWhatsNewManual] = useState(false);
+L36 STATE const [isModalOpen, setIsModalOpen] = useState(false);
+L37 STATE const [editingPkg, setEditingPkg] = useState(null);
+L38 STATE const [formData, setFormData] = useState({
+L44 STATE const [formError, setFormError] = useState('');
+L47 STATE const [packageMsg, setPackageMsg] = useState({ type: '', text: '' });
+L48 STATE const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+L49 STATE const [pkgToDelete, setPkgToDelete] = useState(null);
+L50 STATE const [deleteLoading, setDeleteLoading] = useState(false);
+L51 STATE const [linkedRecordsErrorModal, setLinkedRecordsErrorModal] = useState({ isOpen: false, pk
+L54 STATE const [backupMsg, setBackupMsg] = useState({ type: '', text: '' });
+L55 STATE const [isRestoreConfirmOpen, setIsRestoreConfirmOpen] = useState(false);
+L56 STATE const [isExportingBackup, setIsExportingBackup] = useState(false);
+L57 STATE const [isRestoringBackup, setIsRestoringBackup] = useState(false);
+L58 STATE const [autoBackupData, setAutoBackupData] = useState({ latestBackup: null, backups: [] });
+L59 STATE const [backupFolderPath, setBackupFolderPath] = useState('');
+L60 STATE const [isOpeningFolder, setIsOpeningFolder] = useState(false);
+L61 STATE const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
+L62 STATE const [factoryResetPhrase, setFactoryResetPhrase] = useState('');
+L63 STATE const [factoryResetError, setFactoryResetError] = useState('');
+L64 STATE const [factoryResetLoading, setFactoryResetLoading] = useState(false);
+L67 STATE const [telegramConfig, setTelegramConfig] = useState({
+L74 STATE const [isTestingTelegram, setIsTestingTelegram] = useState(false);
+L75 STATE const [isSendingCode, setIsSendingCode] = useState(false);
+L76 STATE const [isConfirmingCode, setIsConfirmingCode] = useState(false);
+L77 STATE const [isDisconnecting, setIsDisconnecting] = useState(false);
+L78 STATE const [otpSent, setOtpSent] = useState(false);
+L79 STATE const [otpCode, setOtpCode] = useState('');
+L80 STATE const [telegramMsg, setTelegramMsg] = useState({ type: '', text: '' });
+L83 STATE const [staffList, setStaffList] = useState([]);
+L84 STATE const [staffLoading, setStaffLoading] = useState(false);
+L85 STATE const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
+L86 STATE const [staffForm, setStaffForm] = useState({ fullName: '', username: '', password: '' });
+L87 STATE const [staffFormError, setStaffFormError] = useState('');
+L88 STATE const [showStaffPassword, setShowStaffPassword] = useState(false);
+L89 STATE const [staffMsg, setStaffMsg] = useState({ type: '', text: '' });
+L92 STATE const [waTemplates, setWaTemplates] = useState({
+L98 STATE const [waSaving, setWaSaving] = useState(false);
+L99 STATE const [waMsg, setWaMsg] = useState({ type: '', text: '' });
+L103 API window.electronAPI.packages.getAll
+L112 API window.electronAPI.auth.getUsers
+L117 EFFECT
+L121 EFFECT
+L122 ROLE if (activeTab === 'staff' && isOwner) fetchStaff();
+L127 API window.electronAPI.settings.getWhatsAppTemplates
+L141 API window.electronAPI.settings.saveWhatsAppTemplates
+L145 TIMER setTimeout(() => setWaMsg({ type: '', text: '' }), 4000);
+L152 ROLE if (!isOwner) return;
+L153 API window.electronAPI.packages.toggleActive
+L165 ROLE if (!pkgToDelete || !isOwner) return;
+L168 API window.electronAPI?.packages?.deletePackage
+L253 API window.electronAPI.packages.update
+L255 API window.electronAPI.packages.create
+L268 API window.electronAPI?.backup?.getAutoBackupsList
+L269 API window.electronAPI.backup.getAutoBackupsList
+L277 API window.electronAPI?.backup?.getBackupPath
+L278 API window.electronAPI.backup.getBackupPath
+L291 API window.electronAPI?.backup?.openBackupFolder
+L292 API window.electronAPI.backup.openBackupFolder
+L303 API window.electronAPI?.backup?.getTelegramConfig
+L304 API window.electronAPI.backup.getTelegramConfig
+L320 EFFECT
+L329 API window.electronAPI?.system?.openExternal
+L330 API window.electronAPI.system.openExternal
+L340 ROLE if (!isOwner) return;
+L348 API window.electronAPI.backup.sendVerificationCode
+L363 ROLE if (!isOwner) return;
+L371 API window.electronAPI.backup.confirmVerificationCode
+L382 TIMER setTimeout(() => setTelegramMsg({ type: '', text: '' }), 5000);
+L394 ROLE if (!isOwner) return;
+L398 API window.electronAPI.backup.disconnectTelegram
+L408 TIMER setTimeout(() => setTelegramMsg({ type: '', text: '' }), 4000);
+L420 ROLE if (!isOwner || !telegramConfig.verified) return;
+L424 API window.electronAPI.backup.saveTelegramConfig
+L431 ROLE if (!isOwner) return;
+L443 API window.electronAPI.backup.testTelegram
+L462 ROLE if (!isOwner) return;
+L466 API window.electronAPI?.backup?.exportFull
+L487 ROLE if (!isOwner) return;
+L492 API window.electronAPI?.backup?.restoreFull
+L511 ROLE if (!isOwner) return;
+L513 API window.electronAPI.backup.exportClientsCsv
+L523 ROLE if (!isOwner) return;
+L525 API window.electronAPI.backup.exportFinancialsCsv
+L535 ROLE if (!isOwner) return;
+L537 API window.electronAPI.backup.exportJson
+L547 ROLE if (!isOwner) return;
+L550 API window.electronAPI.backup.importJson
+L565 ROLE if (!isOwner) return;
+L572 API window.electronAPI.backup.factoryReset
+L598 API window.electronAPI.auth.createAdmin
+L616 API window.electronAPI.auth.deleteUser
+L632 ROLE {activeTab === 'packages' && isOwner && (
+L654 ROLE {isOwner && (
+L666 ROLE {isOwner && (
+L690 ROLE {!isOwner && (
+L737 ROLE {isOwner && <th className="px-6 py-4 font-medium text-right">Actions</th>}
+L756 ROLE {isOwner && (
+L785 ROLE <td colSpan={isOwner ? 6 : 5} className="px-6 py-8 text-center text-slate-400">
+L933 ROLE disabled={!isOwner}
+L1016 ROLE disabled={!isOwner || isTestingTelegram}
+L1035 ROLE disabled={!isOwner || isDisconnecting}
+L1110 ROLE disabled={!isOwner || isSendingCode || !telegramConfig.chatId?.trim()}
+L1159 ROLE disabled={!isOwner || isConfirmingCode || otpCode.trim().length !== 6}
+L1206 ROLE disabled={!isOwner || isExportingBackup}
+L1239 ROLE disabled={!isOwner || isRestoringBackup}
+L1272 ROLE disabled={!isOwner}
+L1279 ROLE disabled={!isOwner}
+L1301 ROLE disabled={!isOwner}
+L1308 ROLE disabled={!isOwner}
+L1317 ROLE {isOwner && (
+L1340 ROLE {activeTab === 'staff' && isOwner && (
+L1385 ROLE const isPrimaryAccount = acc.role === 'owner' && (Number(acc.id) === 1 || acc.username === 'admin');
+L1572 ROLE {isModalOpen && isOwner && (
+L1711 ROLE {isFactoryResetOpen && isOwner && (
+L1763 ROLE {isStaffModalOpen && isOwner && (
+L1827 ROLE {isDeleteModalOpen && pkgToDelete && isOwner && (
+L1944 EXPORT export default Settings;
+--- HANDLER RANGES ---

@@ -1,0 +1,11 @@
+FILE .baseline/electron/ipc/settings.ipc.js  LOC 62
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L20 SQL const insertSetting = db.prepare(
+L28 IPC settings:getWhatsAppTemplates
+L31 SQL .prepare(`SELECT key, value FROM settings WHERE key IN (${TEMPLATE_KEYS.map(() => '?').join(',')})`)
+L43 IPC settings:saveWhatsAppTemplates
+L45 SQL const upsert = db.prepare(
+--- HANDLER RANGES ---
+L28-L42 settings:getWhatsAppTemplates (15 lines)
+L43-L62 settings:saveWhatsAppTemplates (20 lines)

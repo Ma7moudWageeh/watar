@@ -1,0 +1,7 @@
+FILE .baseline/electron/utils/dateFormat.js  LOC 73
+L5 FUNCTION toDateParts
+L53 FUNCTION pad2
+L57 FUNCTION formatDateDDMMYYYY
+L63 FUNCTION formatDateTimeDDMMYYYY
+L69 EXPORT module.exports = {
+--- HANDLER RANGES ---

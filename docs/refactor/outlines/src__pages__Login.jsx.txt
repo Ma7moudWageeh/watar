@@ -1,0 +1,21 @@
+FILE .baseline/src/pages/Login.jsx  LOC 312
+L2 IMPORT import { useNavigate } from 'react-router-dom';
+L3 IMPORT import { User, Lock, KeyRound } from 'lucide-react';
+L4 IMPORT import { AuthContext } from '../context/AuthContext';
+L5 IMPORT import logo from '../assets/logo.png';
+L7 COMPONENT Login
+L11 STATE const [formData, setFormData] = useState({ username: '', password: '' });
+L12 STATE const [error, setError] = useState('');
+L13 STATE const [loading, setLoading] = useState(false);
+L14 STATE const [imageError, setImageError] = useState(false);
+L16 STATE const [showReset, setShowReset] = useState(false);
+L17 STATE const [resetStep, setResetStep] = useState(1);
+L18 STATE const [resetData, setResetData] = useState({ username: '', masterPin: '', newPassword: '',
+L19 STATE const [resetError, setResetError] = useState('');
+L20 STATE const [resetLoading, setResetLoading] = useState(false);
+L45 API window.electronAPI.auth.login
+L66 API window.electronAPI.auth.verifyCredentialsPin
+L90 API window.electronAPI.auth.resetPassword
+L102 API window.electronAPI.auth.login
+L311 EXPORT export default Login;
+--- HANDLER RANGES ---

@@ -1,0 +1,14 @@
+FILE .baseline/electron/ipc/bodyProgress.ipc.js  LOC 50
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 IPC bodyProgress:getByClient
+L6 SQL const entries = db.prepare(`
+L18 IPC bodyProgress:add
+L23 SQL const res = db.prepare(`
+L29 SQL db.prepare(`
+L42 IPC bodyProgress:delete
+L44 SQL db.prepare('DELETE FROM body_progress WHERE id = ?').run(id);
+--- HANDLER RANGES ---
+L4-L17 bodyProgress:getByClient (14 lines)
+L18-L41 bodyProgress:add (24 lines)
+L42-L50 bodyProgress:delete (9 lines)

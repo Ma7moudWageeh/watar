@@ -1,0 +1,8 @@
+FILE .baseline/src/main.jsx  LOC 17
+L1 IMPORT import React from 'react';
+L2 IMPORT import ReactDOM from 'react-dom/client';
+L3 IMPORT import { HashRouter } from 'react-router-dom';
+L4 IMPORT import App from './App.jsx';
+L5 IMPORT import { AuthProvider } from './context/AuthContext.jsx';
+L6 IMPORT import './index.css';
+--- HANDLER RANGES ---

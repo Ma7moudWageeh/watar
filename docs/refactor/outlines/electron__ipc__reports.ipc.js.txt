@@ -1,0 +1,33 @@
+FILE .baseline/electron/ipc/reports.ipc.js  LOC 252
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 FUNCTION getDateConditions
+L42 IPC reports:getSummary
+L46 SQL const revenueRow = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE ${payCon
+L47 SQL const expenseRow = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM expenses WHERE ${expCon
+L67 IPC reports:getDashboardMetrics
+L68 SQL db.prepare("UPDATE subscriptions SET status = 'expired' WHERE DATE(end_date) < DATE('now', 'localtim
+L78 SQL const activeSubCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions W
+L81 SQL const frozenSubCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions W
+L82 SQL const expiredCountRow = db.prepare(`
+L90 SQL const todayRevenueRow = db.prepare("SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE dat
+L93 SQL const monthRevenueRow = db.prepare("SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE dat
+L96 SQL const expiringCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WH
+L99 SQL const packageStats = db.prepare(`
+L126 IPC reports:getClientDistribution
+L128 SQL const totalClientsRow = db.prepare("SELECT COUNT(*) as count FROM clients").get();
+L131 SQL const activeRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE sta
+L132 SQL const frozenRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE sta
+L133 SQL const expiredRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE st
+L155 IPC reports:getHistoricalMonthlyData
+L159 SQL const earliestRow = db.prepare(`
+L198 SQL const incomeStmt = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE strftime
+L199 SQL const expenseStmt = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM expenses WHERE strftim
+L200 SQL const subsCountStmt = db.prepare(`SELECT COUNT(id) as count FROM subscriptions WHERE strftime('%Y-%m
+L202 SQL const incomeItemsStmt = db.prepare(`
+L212 SQL const expenseItemsStmt = db.prepare(`
+--- HANDLER RANGES ---
+L42-L66 reports:getSummary (25 lines)
+L67-L125 reports:getDashboardMetrics (59 lines)
+L126-L154 reports:getClientDistribution (29 lines)
+L155-L252 reports:getHistoricalMonthlyData (98 lines)

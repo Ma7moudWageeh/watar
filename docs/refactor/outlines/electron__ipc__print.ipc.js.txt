@@ -1,0 +1,13 @@
+FILE .baseline/electron/ipc/print.ipc.js  LOC 186
+L1 IMPORT const { ipcMain, BrowserWindow } = require('electron');
+L2 IMPORT const path = require('path');
+L3 IMPORT const fs = require('fs');
+L4 IMPORT const db = require('../db');
+L5 IMPORT const { formatDateDDMMYYYY } = require('../utils/dateFormat');
+L7 FUNCTION calcAge
+L17 IPC print:receipt
+L39 SQL const payRow = db.prepare(`
+L71 SQL const clientRow = db.prepare('SELECT * FROM clients WHERE id = ? OR client_code = ?').get(client_id 
+L165 TIMER await new Promise(resolve => setTimeout(resolve, 600));
+--- HANDLER RANGES ---
+L17-L186 print:receipt (170 lines)

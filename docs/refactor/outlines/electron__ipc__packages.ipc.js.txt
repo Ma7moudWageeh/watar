@@ -1,0 +1,28 @@
+FILE .baseline/electron/ipc/packages.ipc.js  LOC 113
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 IPC packages:getAll
+L6 SQL const packages = db.prepare('SELECT * FROM packages ORDER BY is_active DESC, default_price ASC').all
+L13 IPC packages:getById
+L15 SQL const package = db.prepare('SELECT * FROM packages WHERE id = ?').get(id);
+L23 IPC packages:create
+L25 ROLE if (userRole && userRole !== 'owner') {
+L29 SQL const insert = db.prepare(`
+L40 IPC packages:update
+L42 ROLE if (userRole && userRole !== 'owner') {
+L46 SQL const update = db.prepare(`
+L58 IPC packages:toggleActive
+L60 ROLE if (userRole && userRole !== 'owner') {
+L64 SQL const pkg = db.prepare('SELECT is_active FROM packages WHERE id = ?').get(id);
+L68 SQL db.prepare('UPDATE packages SET is_active = ? WHERE id = ?').run(newStatus, id);
+L75 IPC packages:delete
+L80 ROLE if (userRole && userRole !== 'owner') {
+L89 SQL const activeCheck = db.prepare(`
+L104 SQL const result = db.prepare('DELETE FROM packages WHERE id = ?').run(targetId);
+--- HANDLER RANGES ---
+L4-L12 packages:getAll (9 lines)
+L13-L22 packages:getById (10 lines)
+L23-L39 packages:create (17 lines)
+L40-L57 packages:update (18 lines)
+L58-L74 packages:toggleActive (17 lines)
+L75-L113 packages:delete (39 lines)

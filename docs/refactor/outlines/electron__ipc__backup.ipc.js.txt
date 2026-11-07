@@ -1,0 +1,117 @@
+FILE .baseline/electron/ipc/backup.ipc.js  LOC 1357
+L1 IMPORT const { ipcMain, dialog, app, shell } = require('electron');
+L2 IMPORT const fs = require('fs');
+L3 IMPORT const path = require('path');
+L13 COMPONENT Database
+L13 IMPORT const Database = require('better-sqlite3');
+L14 COMPONENT AdmZip
+L14 IMPORT const AdmZip = require('adm-zip');
+L15 IMPORT const db = require('../db');
+L16 IMPORT const { sanitizeClientCodes } = require('../schema');
+L18 FUNCTION formatCsvField
+L28 FUNCTION createBackupArchive
+L81 SQL const countRow = db.prepare('SELECT COUNT(*) as c FROM clients').get();
+L87 SQL const settingsRows = db.prepare('SELECT key, value FROM settings').all();
+L141 FUNCTION restoreBackupArchive
+L256 TIMER setTimeout(() => {
+L268 FUNCTION sendBackupToTelegram
+L271 SQL const verifiedRow = db.prepare(`SELECT value FROM settings WHERE key = 'telegram_verified'`).get();
+L336 FUNCTION getTelegramConfigMap
+L338 SQL const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN ('telegram_chat_id', 'telegram
+L347 FUNCTION runAutoDailyBackup
+L369 SQL db.prepare(`INSERT INTO settings (key, value) VALUES ('last_local_backup_timestamp', ?) ON CONFLICT(
+L410 SQL const countRow = db.prepare('SELECT COUNT(*) as c FROM clients').get();
+L421 SQL const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDAT
+L432 SQL db.prepare(`INSERT INTO settings (key, value) VALUES ('telegram_pending_sync', '1') ON CONFLICT(key)
+L445 FUNCTION syncPendingTelegramBackup
+L482 SQL db.prepare(`INSERT INTO settings (key, value) VALUES ('telegram_pending_sync', '0') ON CONFLICT(key)
+L492 SQL const countRow = db.prepare('SELECT COUNT(*) as c FROM clients').get();
+L503 SQL const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDAT
+L521 TIMER setTimeout(() => {
+L528 TIMER setInterval(() => {
+L538 IPC backup:exportFull
+L541 ROLE if (userRole && userRole !== 'owner') {
+L566 IPC backup:restoreFull
+L569 ROLE if (userRole && userRole !== 'owner') {
+L594 IPC backup:create
+L597 ROLE if (userRole && userRole !== 'owner') {
+L618 IPC backup:restore
+L621 ROLE if (userRole && userRole !== 'owner') {
+L645 TIMER setTimeout(() => { app.relaunch(); app.exit(0); }, 1000);
+L653 IPC backup:getAutoBackupsList
+L687 IPC backup:getBackupPath
+L700 IPC backup:openBackupFolder
+L717 IPC backup:retryPendingSync
+L721 IPC backup:getBackupInfo
+L742 IPC backup:getTelegramConfig
+L744 SQL const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN ('telegram_chat_id', 'telegram
+L762 IPC backup:saveTelegramConfig
+L765 SQL const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDAT
+L778 IPC backup:sendVerificationCode
+L837 IPC backup:confirmVerificationCode
+L853 SQL const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDAT
+L874 IPC backup:disconnectTelegram
+L876 SQL const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDAT
+L896 IPC backup:testTelegram
+L901 SQL const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN ('telegram_chat_id', 'telegram
+L928 SQL const countRow = db.prepare('SELECT COUNT(*) as c FROM clients').get();
+L938 SQL db.prepare(`INSERT INTO settings (key, value) VALUES ('telegram_last_sent_date', ?) ON CONFLICT(key)
+L955 IPC system:openExternal
+L967 IPC backup:exportClientsCsv
+L969 ROLE if (userRole !== 'owner') {
+L984 SQL const clients = db.prepare(`
+L1031 IPC backup:exportFinancialsCsv
+L1033 ROLE if (userRole !== 'owner') {
+L1048 SQL const payments = db.prepare(`
+L1063 SQL const expenses = db.prepare(`
+L1101 IPC backup:exportJson
+L1103 ROLE if (userRole !== 'owner') {
+L1119 SQL packages: db.prepare('SELECT * FROM packages').all(),
+L1120 SQL clients: db.prepare('SELECT * FROM clients').all(),
+L1121 SQL subscriptions: db.prepare('SELECT * FROM subscriptions').all(),
+L1122 SQL payments: db.prepare('SELECT * FROM payments').all(),
+L1123 SQL expenses: db.prepare('SELECT * FROM expenses').all(),
+L1124 SQL body_progress: db.prepare('SELECT * FROM body_progress').all(),
+L1125 SQL users: db.prepare('SELECT id, full_name, username, role, created_at FROM users').all(),
+L1135 IPC backup:importJson
+L1137 ROLE if (userRole !== 'owner') {
+L1169 SQL db.prepare(`
+L1189 SQL db.prepare(`
+L1231 SQL db.prepare(`
+L1264 SQL db.prepare(`
+L1283 SQL db.prepare(`
+L1302 SQL db.prepare(`
+L1327 IPC backup:factoryReset
+L1329 ROLE if (userRole !== 'owner') {
+L1337 SQL db.prepare('DELETE FROM payments').run();
+L1338 SQL db.prepare('DELETE FROM body_progress').run();
+L1339 SQL db.prepare('DELETE FROM subscriptions').run();
+L1340 SQL db.prepare('DELETE FROM expenses').run();
+L1341 SQL db.prepare('DELETE FROM alerts').run();
+L1342 SQL db.prepare('DELETE FROM clients').run();
+L1343 ROLE db.prepare("DELETE FROM users WHERE role != 'owner'").run();
+L1343 SQL db.prepare("DELETE FROM users WHERE role != 'owner'").run();
+L1344 SQL db.prepare('DELETE FROM packages').run();
+L1345 SQL const insertPkg = db.prepare('INSERT INTO packages (title, duration_days, default_price) VALUES (?, 
+--- HANDLER RANGES ---
+L538-L565 backup:exportFull (28 lines)
+L566-L593 backup:restoreFull (28 lines)
+L594-L617 backup:create (24 lines)
+L618-L652 backup:restore (35 lines)
+L653-L686 backup:getAutoBackupsList (34 lines)
+L687-L699 backup:getBackupPath (13 lines)
+L700-L716 backup:openBackupFolder (17 lines)
+L717-L720 backup:retryPendingSync (4 lines)
+L721-L741 backup:getBackupInfo (21 lines)
+L742-L761 backup:getTelegramConfig (20 lines)
+L762-L777 backup:saveTelegramConfig (16 lines)
+L778-L836 backup:sendVerificationCode (59 lines)
+L837-L873 backup:confirmVerificationCode (37 lines)
+L874-L895 backup:disconnectTelegram (22 lines)
+L896-L954 backup:testTelegram (59 lines)
+L955-L966 system:openExternal (12 lines)
+L967-L1030 backup:exportClientsCsv (64 lines)
+L1031-L1100 backup:exportFinancialsCsv (70 lines)
+L1101-L1134 backup:exportJson (34 lines)
+L1135-L1326 backup:importJson (192 lines)
+L1327-L1357 backup:factoryReset (31 lines)

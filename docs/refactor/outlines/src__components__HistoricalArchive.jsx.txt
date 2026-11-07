@@ -1,0 +1,19 @@
+FILE .baseline/src/components/HistoricalArchive.jsx  LOC 278
+L1 IMPORT import React, { useState, useEffect } from 'react';
+L2 IMPORT import { DollarSign, TrendingUp, Users, ArrowUpRight, ArrowDownRight, Printer } from 'lucide-react';
+L3 IMPORT import {
+L7 IMPORT import { formatDateDDMMYYYY } from '../utils/dateFormat';
+L9 ARROW formatMonth
+L15 FUNCTION HistoricalArchive
+L15 EXPORT export default function HistoricalArchive() {
+L16 STATE const [historicalData, setHistoricalData] = useState([]);
+L17 STATE const [selectedMonth, setSelectedMonth] = useState('');
+L18 STATE const [loading, setLoading] = useState(true);
+L19 STATE const [activeTab, setActiveTab] = useState('income'); // income or expenses
+L24 API window.electronAPI.reports.getHistoricalMonthlyData
+L44 STATE const [monthDetails, setMonthDetails] = useState(null);
+L48 API window.electronAPI.reports.getHistoricalMonthlyData
+L57 EFFECT
+L60 API window.electronAPI.reports.getHistoricalMonthlyData
+L74 EFFECT
+--- HANDLER RANGES ---

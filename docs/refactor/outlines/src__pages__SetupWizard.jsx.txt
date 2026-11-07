@@ -1,0 +1,15 @@
+FILE .baseline/src/pages/SetupWizard.jsx  LOC 201
+L2 IMPORT import { useNavigate } from 'react-router-dom';
+L3 IMPORT import { ShieldCheck, User, Lock, KeyRound } from 'lucide-react';
+L4 IMPORT import { AuthContext } from '../context/AuthContext';
+L5 IMPORT import logo from '../assets/logo.png';
+L7 COMPONENT SetupWizard
+L10 STATE const [formData, setFormData] = useState({
+L17 STATE const [error, setError] = useState('');
+L18 STATE const [loading, setLoading] = useState(false);
+L19 STATE const [imageError, setImageError] = useState(false);
+L45 API window.electronAPI.auth.setupOwner
+L58 API window.electronAPI.auth.login
+L130 ROLE placeholder="owner"
+L200 EXPORT export default SetupWizard;
+--- HANDLER RANGES ---

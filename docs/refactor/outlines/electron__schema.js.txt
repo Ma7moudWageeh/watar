@@ -1,0 +1,32 @@
+FILE .baseline/electron/schema.js  LOC 358
+L1 IMPORT const db = require('./db');
+L3 FUNCTION initSchema
+L11 ROLE role        TEXT    NOT NULL CHECK(role IN ('owner','reception')),
+L130 SQL const seedSetting = target.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`);
+L145 SQL target.prepare(`
+L154 SQL target.prepare("ALTER TABLE packages ADD COLUMN description TEXT").run();
+L160 SQL target.prepare("ALTER TABLE clients ADD COLUMN client_code TEXT").run();
+L161 SQL target.prepare("ALTER TABLE clients ADD COLUMN emergency_contact TEXT").run();
+L162 SQL target.prepare("ALTER TABLE clients ADD COLUMN national_id TEXT").run();
+L163 SQL target.prepare("ALTER TABLE clients ADD COLUMN gender TEXT").run();
+L164 SQL target.prepare("ALTER TABLE clients ADD COLUMN notes TEXT").run();
+L178 SQL try { target.prepare(sql).run(); } catch (e) { /* already exists */ }
+L182 SQL target.prepare("ALTER TABLE expenses ADD COLUMN category TEXT").run();
+L189 SQL target.prepare('ALTER TABLE users ADD COLUMN security_pin TEXT').run();
+L194 SQL target.prepare(`
+L210 SQL try { target.prepare(sql).run(); } catch (e) { /* already exists */ }
+L216 SQL target.prepare(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`).run();
+L239 SQL target.prepare(`
+L248 SQL const subTableInfo = target.prepare('PRAGMA table_info(subscriptions)').all();
+L285 SQL target.prepare(`
+L294 SQL target.prepare(`CREATE INDEX IF NOT EXISTS idx_checkins_client ON checkins(client_id)`).run();
+L297 SQL const pkgCount = target.prepare('SELECT COUNT(*) AS count FROM packages').get().count;
+L299 SQL const insertPkg = target.prepare('INSERT INTO packages (title, duration_days, default_price) VALUES 
+L316 FUNCTION generateNextClientCode
+L317 SQL const rows = dbInstance.prepare(`
+L337 SQL while (dbInstance.prepare('SELECT 1 FROM clients WHERE client_code = ?').get(nextCode)) {
+L345 FUNCTION sanitizeClientCodes
+L347 SQL const emptyCodeRows = dbInstance.prepare("SELECT id FROM clients WHERE client_code = '' OR client_co
+L350 SQL dbInstance.prepare('UPDATE clients SET client_code = ? WHERE id = ?').run(freshCode, row.id);
+L357 EXPORT module.exports = { initSchema, generateNextClientCode, sanitizeClientCodes };
+--- HANDLER RANGES ---

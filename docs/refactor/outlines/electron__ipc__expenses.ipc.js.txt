@@ -1,0 +1,15 @@
+FILE .baseline/electron/ipc/expenses.ipc.js  LOC 65
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L4 FUNCTION getDateRangeCondition
+L20 IPC expenses:getAll
+L24 SQL const expenses = db.prepare(`
+L36 IPC expenses:create
+L41 SQL const insert = db.prepare(`
+L53 IPC expenses:delete
+L55 ROLE if (userRole !== 'owner') {
+L59 SQL db.prepare('DELETE FROM expenses WHERE id = ?').run(id);
+--- HANDLER RANGES ---
+L20-L35 expenses:getAll (16 lines)
+L36-L52 expenses:create (17 lines)
+L53-L65 expenses:delete (13 lines)

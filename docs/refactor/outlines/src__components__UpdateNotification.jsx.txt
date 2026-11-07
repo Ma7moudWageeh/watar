@@ -1,0 +1,19 @@
+FILE .baseline/src/components/UpdateNotification.jsx  LOC 141
+L1 IMPORT import React, { useState, useEffect } from 'react';
+L2 IMPORT import { X, Download, RefreshCw, Info } from 'lucide-react';
+L4 FUNCTION UpdateNotification
+L4 EXPORT export default function UpdateNotification() {
+L5 STATE const [updateState, setUpdateState] = useState('hidden'); // hidden, available, downloadin
+L6 STATE const [updateInfo, setUpdateInfo] = useState(null);
+L7 STATE const [progress, setProgress] = useState(0);
+L9 EFFECT
+L10 API window.electronAPI
+L11 API window.electronAPI.updater.onUpdateAvailable
+L16 API window.electronAPI.updater.onDownloadProgress
+L21 API window.electronAPI.updater.onUpdateDownloaded
+L25 API window.electronAPI.updater.onError
+L40 API window.electronAPI
+L43 API window.electronAPI.updater.download
+L48 API window.electronAPI
+L49 API window.electronAPI.updater.quitAndInstall
+--- HANDLER RANGES ---

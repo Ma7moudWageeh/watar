@@ -1,0 +1,39 @@
+FILE .baseline/electron/db.js  LOC 294
+L1 COMPONENT Database
+L1 IMPORT const Database = require('better-sqlite3');
+L2 IMPORT const { app } = require('electron');
+L3 IMPORT const path = require('path');
+L4 IMPORT const fs = require('fs');
+L6 ARROW userDataPath
+L19 SQL db.prepare("UPDATE subscriptions SET status = 'expired' WHERE UPPER(status) = 'OVERDUE'").run();
+L23 SQL db.prepare("UPDATE clients SET status = 'expired' WHERE UPPER(status) = 'OVERDUE'").run();
+L26 ROLE // Auto-migration: users table role standardization ('owner', 'reception')
+L28 SQL const userTableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'use
+L37 ROLE role        TEXT    NOT NULL CHECK(role IN ('owner','reception')),
+L44 ROLE CASE WHEN id = (SELECT id FROM users ORDER BY id ASC LIMIT 1) THEN 'owner' ELSE 'reception' END,
+L59 ROLE db.prepare("UPDATE users SET role = 'owner' WHERE id = (SELECT id FROM users ORDER BY id ASC LIMIT 1
+L59 SQL db.prepare("UPDATE users SET role = 'owner' WHERE id = (SELECT id FROM users ORDER BY id ASC LIMIT 1
+L60 SQL db.prepare("UPDATE users SET role = 'reception' WHERE id != (SELECT id FROM users ORDER BY id ASC LI
+L69 SQL dbInstance.prepare(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`).run();
+L110 SQL db.prepare(`
+L117 SQL const seedTgSetting = db.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`);
+L126 SQL db.prepare(`
+L135 SQL const subTableInfo = db.prepare('PRAGMA table_info(subscriptions)').all();
+L169 SQL db.prepare(`
+L184 SQL db.prepare(`
+L193 SQL db.prepare(`CREATE INDEX IF NOT EXISTS idx_checkins_client ON checkins(client_id)`).run();
+L200 EXPORT module.exports = db;
+L202 FUNCTION addDays
+L208 FUNCTION daysBetween
+L219 FUNCTION unfreezeSubscriptionRecord
+L231 SQL target.prepare(`
+L246 SQL target.prepare(`
+L259 FUNCTION syncAllSubscriptionStatuses
+L265 SQL const due = target.prepare(`
+L278 SQL target.prepare(`
+L289 EXPORT module.exports.ensureSchemaIntegrity = ensureSchemaIntegrity;
+L290 EXPORT module.exports.syncAllSubscriptionStatuses = syncAllSubscriptionStatuses;
+L291 EXPORT module.exports.unfreezeSubscriptionRecord = unfreezeSubscriptionRecord;
+L292 EXPORT module.exports.addDays = addDays;
+L293 EXPORT module.exports.daysBetween = daysBetween;
+--- HANDLER RANGES ---

@@ -1,0 +1,9 @@
+FILE .baseline/src/components/common/WhatsAppButton.jsx  LOC 130
+L9 IMPORT import React from "react";
+L10 IMPORT import { MessageCircle } from "lucide-react";
+L11 IMPORT import { openClientWhatsApp } from "../../utils/whatsapp";
+L12 IMPORT import {
+L20 COMPONENT PAD
+L40 FUNCTION WhatsAppSingleButton
+L73 FUNCTION WhatsAppContextualButtons
+--- HANDLER RANGES ---

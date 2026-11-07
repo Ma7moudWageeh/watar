@@ -1,0 +1,79 @@
+FILE .baseline/src/pages/ClientProfile.jsx  LOC 1775
+L1 IMPORT import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
+L2 IMPORT import { useParams, useNavigate, useLocation } from 'react-router-dom';
+L3 IMPORT import { AuthContext } from '../context/AuthContext';
+L4 IMPORT import {
+L10 IMPORT import { formatDateDDMMYYYY, isBirthdayToday, getAvatarGlowClass, getClientEffectiveStatus, getTodayStr, addDa
+L11 IMPORT import DateInput from '../components/DateInput';
+L12 IMPORT import SettleDebtModal from '../components/modals/SettleDebtModal';
+L14 IMPORT import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
+L18 FUNCTION calcAge
+L28 FUNCTION fmt
+L32 FUNCTION getInitials
+L39 COMPONENT StatusBadge
+L64 COMPONENT EditClientFormField
+L86 COMPONENT EditClientModal
+L87 STATE const [form, setForm] = useState({
+L100 STATE const [error, setError] = useState('');
+L101 STATE const [saving, setSaving] = useState(false);
+L110 API window.electronAPI.clients.update
+L233 COMPONENT SubscriptionModal
+L235 STATE const [form, setForm] = useState({
+L242 STATE const [stackAfterCurrent, setStackAfterCurrent] = useState(true);
+L243 STATE const [error, setError] = useState('');
+L244 STATE const [saving, setSaving] = useState(false);
+L297 API window.electronAPI.subscriptions.renew
+L298 API window.electronAPI.subscriptions.create
+L305 API window.electronAPI.print.receipt
+L457 COMPONENT EditSubscriptionModal
+L458 STATE const [form, setForm] = useState({
+L466 STATE const [error, setError] = useState('');
+L467 STATE const [saving, setSaving] = useState(false);
+L527 API window.electronAPI.subscriptions.update
+L692 COMPONENT ClientProfile
+L697 ROLE const isOwner = user?.role?.toLowerCase() === 'owner';
+L698 ROLE const canDeleteSub = isOwner;
+L708 STATE const [client, setClient] = useState(null);
+L709 STATE const [packages, setPackages] = useState([]);
+L710 STATE const [loading, setLoading] = useState(true);
+L711 STATE const [activeTab, setActiveTab] = useState('subscriptions');
+L712 STATE const [photoUrl, setPhotoUrl] = useState(null);
+L713 STATE const [photoBroken, setPhotoBroken] = useState(false);
+L714 STATE const [photoUploading, setPhotoUploading] = useState(false);
+L715 STATE const [showImageModal, setShowImageModal] = useState(false);
+L718 STATE const [showEditModal, setShowEditModal] = useState(false);
+L719 STATE const [showSubModal, setShowSubModal] = useState(false);
+L720 STATE const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
+L721 STATE const [toastMessage, setToastMessage] = useState('');
+L722 STATE const [showWeightModal, setShowWeightModal] = useState(false);
+L723 STATE const [showFreezeModal, setShowFreezeModal] = useState(false);
+L724 STATE const [freezeReason, setFreezeReason] = useState('');
+L725 STATE const [freezeMode, setFreezeMode] = useState('timed'); // timed | indefinite
+L726 STATE const [freezeDays, setFreezeDays] = useState('7');
+L727 STATE const [freezeError, setFreezeError] = useState('');
+L728 STATE const [freezing, setFreezing] = useState(false);
+L731 STATE const [showDeleteModal, setShowDeleteModal] = useState(false);
+L732 STATE const [purgeFinancials, setPurgeFinancials] = useState(false);
+L733 STATE const [deletingClient, setDeletingClient] = useState(false);
+L734 STATE const [selectedSubToEdit, setSelectedSubToEdit] = useState(null);
+L735 STATE const [selectedSubToVoid, setSelectedSubToVoid] = useState(null);
+L736 STATE const [voidingSub, setVoidingSub] = useState(false);
+L738 EFFECT
+L740 TIMER const timer = setTimeout(() => setToastMessage(''), 4000);
+L746 API window.electronAPI.clients.getById
+L762 API window.electronAPI.packages.getAll
+L766 EFFECT
+L772 ROLE if (!isOwner || !client) return;
+L775 API window.electronAPI.clients.delete
+L803 API window.electronAPI.subscriptions.delete
+L842 API window.electronAPI.getPathForFile
+L843 API window.electronAPI.getPathForFile
+L847 API window.electronAPI.clients.uploadPhoto
+L880 API window.electronAPI.clients.deletePhoto
+L901 API window.electronAPI.subscriptions.freeze
+L916 API window.electronAPI.subscriptions.unfreeze
+L929 API window.electronAPI.print.receipt
+L1010 ROLE {isOwner && (
+L1444 API window.electronAPI.bodyProgress.delete
+L1774 EXPORT export default ClientProfile;
+--- HANDLER RANGES ---

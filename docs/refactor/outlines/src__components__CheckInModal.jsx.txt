@@ -1,0 +1,11 @@
+FILE .baseline/src/components/CheckInModal.jsx  LOC 127
+L1 IMPORT import React, { useState } from 'react';
+L2 IMPORT import { Search, X, CheckCircle, AlertTriangle, Snowflake, HelpCircle, User } from 'lucide-react';
+L3 IMPORT import { formatDateDDMMYYYY } from '../utils/dateFormat';
+L5 COMPONENT CheckInModal
+L6 STATE const [query, setQuery] = useState('');
+L7 STATE const [result, setResult] = useState(null);
+L8 STATE const [loading, setLoading] = useState(false);
+L17 API window.electronAPI.subscriptions.checkIn
+L126 EXPORT export default CheckInModal;
+--- HANDLER RANGES ---

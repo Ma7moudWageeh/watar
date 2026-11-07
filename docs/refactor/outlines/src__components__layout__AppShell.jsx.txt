@@ -1,0 +1,14 @@
+FILE .baseline/src/components/layout/AppShell.jsx  LOC 43
+L1 IMPORT import React, { useState, useEffect } from 'react';
+L2 IMPORT import { Outlet } from 'react-router-dom';
+L3 IMPORT import Sidebar from './Sidebar';
+L4 IMPORT import TopNav from './TopNav';
+L5 IMPORT import WhatsNewModal from '../modals/WhatsNewModal';
+L6 IMPORT import packageJson from '../../../package.json';
+L8 COMPONENT AppShell
+L9 STATE const [showWhatsNew, setShowWhatsNew] = useState(false);
+L12 EFFECT
+L13 STORAGE const lastSeenVersion = localStorage.getItem('alpha_gym_last_seen_version');
+L20 STORAGE localStorage.setItem('alpha_gym_last_seen_version', currentAppVersion);
+L42 EXPORT export default AppShell;
+--- HANDLER RANGES ---

@@ -1,0 +1,26 @@
+FILE .baseline/electron/ipc/alerts.ipc.js  LOC 306
+L1 IMPORT const { ipcMain } = require('electron');
+L2 IMPORT const db = require('../db');
+L10 IPC alerts:getExpiringSoon
+L15 SQL const subscriptions = db.prepare(`
+L50 IPC alerts:getExpired
+L58 SQL const subscriptions = db.prepare(`
+L92 FUNCTION getAllAlertsData
+L101 SQL const expiringSoon = db.prepare(`
+L137 SQL const expiredToday = db.prepare(`
+L172 SQL const birthdays = db.prepare(`
+L200 IPC alerts:getCounts
+L210 SQL const expiringCountRow = db.prepare(`
+L228 SQL const expiredTodayCountRow = db.prepare(`
+L246 SQL const birthdayCountRow = db.prepare(`
+L266 IPC alerts:getAll
+L274 IPC notifications:getAll
+L282 IPC notifications:getTodayBirthdays
+L290 SQL const rows = db.prepare(`
+--- HANDLER RANGES ---
+L10-L49 alerts:getExpiringSoon (40 lines)
+L50-L199 alerts:getExpired (150 lines)
+L200-L265 alerts:getCounts (66 lines)
+L266-L273 alerts:getAll (8 lines)
+L274-L281 notifications:getAll (8 lines)
+L282-L306 notifications:getTodayBirthdays (25 lines)

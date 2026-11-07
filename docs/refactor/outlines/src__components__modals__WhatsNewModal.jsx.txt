@@ -1,0 +1,7 @@
+FILE .baseline/src/components/modals/WhatsNewModal.jsx  LOC 113
+L2 IMPORT import { Sparkles, X, CheckCircle2 } from 'lucide-react';
+L3 IMPORT import { CHANGELOG_DATA } from '../../utils/changelog';
+L5 FUNCTION formatChangelogItem
+L38 FUNCTION WhatsNewModal
+L38 EXPORT export default function WhatsNewModal({ isOpen, onClose, currentVersion = "1.0.15" }) {
+--- HANDLER RANGES ---

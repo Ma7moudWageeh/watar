@@ -1,0 +1,9 @@
+FILE .baseline/src/components/DateInput.jsx  LOC 66
+L1 IMPORT import React, { useState, useEffect } from 'react';
+L2 IMPORT import { formatDateDDMMYYYY, parseInputDate } from '../utils/dateFormat';
+L4 FUNCTION formatWhileTyping
+L15 FUNCTION DateInput
+L15 EXPORT export default function DateInput({ value = '', onChange, className = '', ...rest }) {
+L16 STATE const [display, setDisplay] = useState(() => formatDateDDMMYYYY(value));
+L18 EFFECT
+--- HANDLER RANGES ---

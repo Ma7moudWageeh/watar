@@ -1,0 +1,91 @@
+FILE .baseline/electron/ipc/clients.ipc.js  LOC 998
+L1 IMPORT const { ipcMain, dialog, app } = require('electron');
+L2 IMPORT const db = require('../db');
+L3 IMPORT const path = require('path');
+L4 IMPORT const fs = require('fs');
+L6 FUNCTION generateNextClientCode
+L8 SQL const rows = dbInstance.prepare(`
+L29 SQL while (dbInstance.prepare('SELECT 1 FROM clients WHERE client_code = ?').get(nextCode)) {
+L37 FUNCTION mimeFromExt
+L46 FUNCTION resolvePhotoPath
+L63 FUNCTION photoToDataUrl
+L83 FUNCTION computeClientStatus
+L86 SQL const frozen = db.prepare(
+L100 SQL const active = db.prepare(`
+L121 SQL const lastExpired = db.prepare(`
+L153 IPC clients:getAll
+L188 SQL clients = db.prepare(query).all(...params);
+L194 SQL clients = db.prepare(fallbackQuery).all(...params);
+L267 SQL const totalCountRow = db.prepare('SELECT COUNT(*) as count FROM clients').get();
+L292 SQL const rawClients = db.prepare('SELECT * FROM clients ORDER BY id DESC').all();
+L316 IPC clients:getStats
+L325 SQL clients = db.prepare('SELECT id, status, is_frozen FROM clients').all();
+L328 SQL clients = db.prepare('SELECT id, status FROM clients').all();
+L330 SQL clients = db.prepare('SELECT id FROM clients').all();
+L383 IPC clients:getById
+L386 SQL const client = db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
+L403 SQL let activeSubscription = db.prepare(`
+L429 SQL activeSubscription = db.prepare(`
+L446 SQL activeSubscription = db.prepare(`
+L455 SQL const subscriptionHistory = db.prepare(`
+L468 SQL const bodyProgress = db.prepare('SELECT * FROM body_progress WHERE client_id = ? ORDER BY logged_at 
+L470 SQL const payments = db.prepare(`
+L498 IPC clients:getPayments
+L500 SQL const payments = db.prepare(`
+L514 IPC clients:create
+L523 SQL if (db.prepare('SELECT 1 FROM clients WHERE client_code = ?').get(clientCode)) {
+L532 SQL const plan = db.prepare('SELECT * FROM packages WHERE id = ?').get(planId)
+L533 SQL || db.prepare('SELECT * FROM plans WHERE id = ?').get(planId);
+L561 SQL const clientInsert = db.prepare(`
+L594 SQL const subInsert = db.prepare(`
+L615 SQL db.prepare(`
+L621 SQL db.prepare(`
+L630 SQL const newClient = db.prepare('SELECT * FROM clients WHERE id = ?').get(clientId);
+L649 SQL const clientInsert = db.prepare(`
+L678 SQL const newClient = db.prepare('SELECT * FROM clients WHERE id = ?').get(clientId);
+L694 IPC clients:update
+L718 SQL db.prepare(`UPDATE clients SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+L725 IPC clients:delete
+L731 ROLE if (userRole && userRole !== 'owner') {
+L739 SQL db.prepare(`DELETE FROM transactions WHERE client_id = ?`).run(targetId);
+L743 SQL db.prepare(`DELETE FROM payments WHERE client_id = ?`).run(targetId);
+L748 SQL db.prepare(`UPDATE transactions SET client_id = NULL WHERE client_id = ?`).run(targetId);
+L751 SQL db.prepare(`UPDATE payments SET client_id = NULL WHERE client_id = ?`).run(targetId);
+L757 SQL db.prepare(`DELETE FROM checkins WHERE client_id = ?`).run(targetId);
+L760 SQL db.prepare(`DELETE FROM attendance WHERE client_id = ?`).run(targetId);
+L763 SQL db.prepare(`DELETE FROM body_progress WHERE client_id = ?`).run(targetId);
+L766 SQL db.prepare(`DELETE FROM alerts WHERE client_id = ?`).run(targetId);
+L771 SQL db.prepare(`DELETE FROM subscriptions WHERE client_id = ?`).run(targetId);
+L776 SQL const existingClient = db.prepare('SELECT profile_photo FROM clients WHERE id = ?').get(targetId);
+L784 SQL db.prepare(`DELETE FROM clients WHERE id = ?`).run(targetId);
+L797 IPC clients:uploadPhoto
+L824 SQL const existingClient = db.prepare('SELECT profile_photo FROM clients WHERE id = ?').get(clientId);
+L836 SQL db.prepare('UPDATE clients SET profile_photo = ? WHERE id = ?').run(destPath, clientId);
+L850 ARROW handleDeletePhoto
+L854 SQL const client = db.prepare('SELECT profile_photo FROM clients WHERE id = ?').get(id);
+L859 SQL db.prepare('UPDATE clients SET profile_photo = NULL WHERE id = ?').run(id);
+L863 IPC clients:deletePhoto
+L871 IPC clients:removePhoto
+L881 IPC clients:getTodayBirthdays
+L883 SQL const rows = db.prepare(`
+L921 IPC clients:settleDebt
+L928 SQL const clientRow = db.prepare('SELECT id, remaining_debt FROM clients WHERE id = ?').get(clientId);
+L940 SQL const unpaidSubs = db.prepare(`
+L955 SQL db.prepare(`
+L966 SQL db.prepare(`
+L977 SQL db.prepare(`
+L982 SQL db.prepare(`
+L991 SQL const updatedClient = db.prepare('SELECT remaining_debt FROM clients WHERE id = ?').get(clientId);
+--- HANDLER RANGES ---
+L153-L315 clients:getAll (163 lines)
+L316-L382 clients:getStats (67 lines)
+L383-L497 clients:getById (115 lines)
+L498-L513 clients:getPayments (16 lines)
+L514-L693 clients:create (180 lines)
+L694-L724 clients:update (31 lines)
+L725-L796 clients:delete (72 lines)
+L797-L862 clients:uploadPhoto (66 lines)
+L863-L870 clients:deletePhoto (8 lines)
+L871-L880 clients:removePhoto (10 lines)
+L881-L920 clients:getTodayBirthdays (40 lines)
+L921-L998 clients:settleDebt (78 lines)

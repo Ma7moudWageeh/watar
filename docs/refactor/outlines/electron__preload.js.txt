@@ -1,0 +1,3 @@
+FILE .baseline/electron/preload.js  LOC 167
+L1 IMPORT const { contextBridge, ipcRenderer, webUtils } = require('electron');
+--- HANDLER RANGES ---

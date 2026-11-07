@@ -1,0 +1,10 @@
+FILE .baseline/src/components/modals/SettleDebtModal.jsx  LOC 120
+L1 IMPORT import React, { useState } from 'react';
+L2 IMPORT import { X, AlertCircle } from 'lucide-react';
+L5 STATE const [amount, setAmount] = useState(client.remaining_debt ? String(client.remaining_debt)
+L6 STATE const [notes, setNotes] = useState('');
+L7 STATE const [error, setError] = useState('');
+L8 STATE const [saving, setSaving] = useState(false);
+L26 API window.electronAPI.settleDebt
+L119 EXPORT export default SettleDebtModal;
+--- HANDLER RANGES ---

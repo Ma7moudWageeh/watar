@@ -1,0 +1,5 @@
+FILE .baseline/electron/ipc/shell.ipc.js  LOC 16
+L1 IMPORT const { ipcMain, shell } = require('electron');
+L9 IPC shell:openExternal
+--- HANDLER RANGES ---
+L9-L16 shell:openExternal (8 lines)
