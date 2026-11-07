@@ -2039,7 +2039,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node scripts/verify/steps/phase1-core.cjs` prints `OK phase1-core`; `G-FAST`.
   - Commit: `refactor(stage1): 1.1 add core clock, events, startup gates, roles`
 
-- [ ] **1.2 [A] `withTransaction`**
+- [x] **1.2 [A] `withTransaction`**
   - Create: `electron/core/db/transaction.js`:
     ```js
     'use strict';
