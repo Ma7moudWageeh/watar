@@ -2087,7 +2087,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:01`, `G-MAIN:02`.
   - Commit: `refactor(stage1): 1.7 migration 003 single owner`
 
-- [ ] **1.8 [M] Migration 004: ensureSchemaIntegrity**
+- [x] **1.8 [M] Migration 004: ensureSchemaIntegrity**
   - Same recipe, pipeline step 4. File: `004-schema-integrity.js`. Keep the try/catch per `ALTER TABLE` exactly.
   - Verify: `G-MAIN:00`, `G-MAIN:01` (schema text including added columns must match).
   - Commit: `refactor(stage1): 1.8 migration 004 schema integrity`
