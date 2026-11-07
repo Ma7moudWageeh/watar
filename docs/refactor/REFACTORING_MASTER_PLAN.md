@@ -1777,7 +1777,7 @@ Phase overview:
   - Verify: output is `OK outlines <N>` with N at least 40; `node scripts/verify/exists.cjs docs/refactor/outlines/electron__ipc__backup.ipc.js.txt docs/refactor/outlines/src__pages__Settings.jsx.txt`
   - Commit: `refactor(stage1): 0.9 add refactor tools and baseline outlines`
 
-- [ ] **0.10 [A] Harness core**
+- [x] **0.10 [A] Harness core**
   - Create: `scripts/verify/harness/fakeElectron.cjs`, `scripts/verify/harness/normalize.cjs`, `scripts/verify/harness/boot.cjs` (4.4), `scripts/verify/run-scenario.cjs` (4.5).
   - Note: `run-scenario.cjs` already seeds `Math.random` and `crypto.randomInt` (deterministic verification codes) and `boot.cjs` already provides `h.record` and `h.readText`. Copy the code exactly.
   - Verify: `node --check scripts/verify/harness/fakeElectron.cjs`, `node --check scripts/verify/harness/normalize.cjs`, `node --check scripts/verify/harness/boot.cjs`, `node --check scripts/verify/run-scenario.cjs`
