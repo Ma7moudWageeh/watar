@@ -1760,7 +1760,7 @@ Phase overview:
   - Verify: `node scripts/verify/exists.cjs .agents/rules/refactoring-guardrails.md docs/refactor/PROGRESS.md`
   - Commit: `refactor(stage1): 0.6 add guardrails, progress ledger, gitignore entries`
 
-- [ ] **0.7 [A] Electron-as-Node runner**
+- [x] **0.7 [A] Electron-as-Node runner**
   - Create: `scripts/run-in-electron-node.cjs` (4.1), `scripts/verify/electron-node-smoke.cjs` (4.2).
   - Verify: `node scripts/run-in-electron-node.cjs scripts/verify/electron-node-smoke.cjs` prints `OK electron-node <version>`. If it fails with an ABI or "cannot find module" error: STOP and tell the user to run the project's existing rebuild (`npm run postinstall`) manually, then retry.
   - Commit: `refactor(stage1): 0.7 add electron-as-node runner`
