@@ -2102,7 +2102,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:01`, `G-MAIN:00`.
   - Commit: `refactor(stage1): 1.10 migration 006 subscriptions v2`
 
-- [ ] **1.11 [M] Migration 007: sanitizeClientCodes**
+- [x] **1.11 [M] Migration 007: sanitizeClientCodes**
   - Same recipe, pipeline step 7. File: `007-client-codes.js`. If the original function is also called elsewhere (F4 call sites), keep an exported function in the new file and import it at every call site.
   - Verify: `G-MAIN:01`, `G-MAIN:04`.
   - Commit: `refactor(stage1): 1.11 migration 007 client codes`
