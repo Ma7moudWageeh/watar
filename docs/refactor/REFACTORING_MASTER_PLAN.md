@@ -1930,7 +1930,7 @@ Phase overview:
   - Create: `10-print.scenario.cjs`. Build a client and subscription, then call `print:receipt` with payloads shaped exactly as the renderer builds them: fully paid; with remaining debt; Arabic name; long names; missing optional fields; zero amount. The harness records `win*.new`, `loadFile`/`loadURL` arguments, `executeJavaScript` arguments and `print` options, so the generated receipt HTML/JS is compared byte for byte.
   - Commit: `refactor(stage1): 0.28 scenario 10-print`
 
-- [ ] **0.29 [A] Scenario 11-backup-local**
+- [x] **0.29 [A] Scenario 11-backup-local**
   - Read: `backup.ipc.js` L538-L740 (outline), F9, F10.
   - Create: `11-backup-local.scenario.cjs`. Cases (each as owner and as reception): `backup:create`; `backup:getAutoBackupsList`; `backup:getBackupPath`; `backup:getBackupInfo`; `backup:openBackupFolder`; `backup:exportFull` (queue a save path with `h.dialogs({ save: [h.tmpPath('full.zip')] })`; also canceled dialog); modify data via `h.sql`, then `backup:restore` of the created backup and `backup:restoreFull` of the exported zip (queue open dialog); verify data rolled back with `clients:getAll` (the handler may swap the db file: wrap dumps after restore in try/catch and record the error text). `h.tree` after each backup action.
   - Commit: `refactor(stage1): 0.29 scenario 11-backup-local`
