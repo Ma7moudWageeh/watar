@@ -1945,7 +1945,7 @@ Phase overview:
   - Create: `13-backup-data-io.scenario.cjs`. Cases: `system:openExternal` (valid and invalid URL); `backup:exportClientsCsv` and `backup:exportFinancialsCsv` (queue save path, then `h.record('csv', h.readText(path))` to compare file contents; also canceled dialog; as reception); `backup:exportJson` (read file content); `backup:importJson` (the exported file after changing data; a malformed JSON file; a JSON missing tables; as reception); `backup:factoryReset` LAST (as reception first, then as owner) followed by `h.dump` in try/catch and `clients:getAll`.
   - Commit: `refactor(stage1): 0.31 scenario 13-backup-data-io`
 
-- [ ] **0.32 [A] Scenario 14-updater-events (I7, I11)**
+- [x] **0.32 [A] Scenario 14-updater-events (I7, I11)**
   - Read: `updater.ipc.js` (all), `.baseline/electron/main.js` L60-L100.
   - Create: `14-updater-events.scenario.cjs`. Call `updater:check`, `updater:download`, `updater:quitAndInstall` via `h.call`. Then emit with `h.emitUpdater`: `'checking-for-update'`; `'update-available', { version: '9.9.9', releaseNotes: 'notes' }`; `'update-not-available'`; `'download-progress', { percent: 42.5 }`; `'update-downloaded'`; `'error', new Error('boom')`. The `callLog` then contains the six `win1.webContents.send` entries with their payloads (event names in 2.4), compared against baseline.
   - Commit: `refactor(stage1): 0.32 scenario 14-updater-events`
