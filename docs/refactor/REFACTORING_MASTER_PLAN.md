@@ -1836,7 +1836,7 @@ Phase overview:
 
 ### Recon (FACTS). Antigravity reads the baseline and writes ground truth into `docs/refactor/FACTS.md`. Later steps rely on it. Write facts only (file, function, line, exact strings). No opinions, no code changes.
 
-- [ ] **0.15 [V] FACTS F1 to F3 (module wiring)**
+- [x] **0.15 [V] FACTS F1 to F3 (module wiring)**
   - Create: `docs/refactor/FACTS.md` with headings `## F1`, `## F2`, ... `## F17` (each initially containing the word TODO; F1 to F11 are filled in Phase 0, F12 to F15 in Step 10.1, F16 in Step 5.1, F17 in Step 6.1), and `scripts/verify/facts-complete.cjs`:
     ```js
     'use strict';
