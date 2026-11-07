@@ -2059,7 +2059,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `node scripts/run-in-electron-node.cjs scripts/verify/steps/phase1-tx.cjs` prints `OK phase1-tx`; `G-FAST`.
   - Commit: `refactor(stage1): 1.2 add withTransaction`
 
-- [ ] **1.3 [A] Schema DDL module**
+- [x] **1.3 [A] Schema DDL module**
   - Read: `.baseline/electron/schema.js` (all CREATE TABLE statements, including the inline `checkins` DDL).
   - Create: `electron/core/db/schema/tables.js` exporting `TABLE_STATEMENTS`: an array of the original SQL strings in the original execution order, copied character for character (template literals stay template literals). Also export `STATEMENT_NAMES` (array of table names, same order).
   - Verify: `node --check electron/core/db/schema/tables.js`; `G-FAST`.
