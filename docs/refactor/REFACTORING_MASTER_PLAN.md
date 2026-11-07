@@ -2205,7 +2205,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Do: `git tag phase-1-done`.
   - Commit: none.
 
-- [ ] **1.24 [H] Human smoke after Phase 1**
+- [x] **1.24 [H] Human smoke after Phase 1**
   - Print Appendix B (sections B1 and B2 only). Wait for `CONTINUE`.
 
 ---
