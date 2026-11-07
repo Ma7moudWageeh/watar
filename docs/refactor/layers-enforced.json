@@ -1,5 +1,5 @@
 {
-  "backendExempt": [],
+  "backendExempt": ["electron/services/subscriptionSync.service.js"],
   "ipcEnforced": [],
   "frontendEnforce": false,
   "frontendExempt": [],

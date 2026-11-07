@@ -2112,7 +2112,7 @@ Rule for `[M]` steps in this phase: the moved function body is copied character 
   - Verify: `G-MAIN:00`, `G-MAIN:03`.
   - Commit: `refactor(stage1): 1.12 migration 008 seed packages`
 
-- [ ] **1.13 [M] `syncAllSubscriptionStatuses` to a service (SQL exempt for now)**
+- [x] **1.13 [M] `syncAllSubscriptionStatuses` to a service (SQL exempt for now)**
   - Read: F4 (function and every call site).
   - Create: `electron/services/subscriptionSync.service.js` exporting `syncAllSubscriptionStatuses(db)` with the original body verbatim.
   - Modify: original location keeps a thin function with the same name that calls the service function (so every existing call site stays valid); add `"electron/services/subscriptionSync.service.js"` to `backendExempt` in `docs/refactor/layers-enforced.json` (removed in Step 6.25).
