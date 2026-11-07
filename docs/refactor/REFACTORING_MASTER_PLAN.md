@@ -1824,7 +1824,7 @@ Phase overview:
   - Verify: `node scripts/verify/frozen-hashes.cjs` prints `OK frozen-hashes 11`; `node scripts/run-in-electron-node.cjs scripts/verify/ipc-contract.cjs` prints `OK ipc-contract 82 channels`.
   - Commit: `refactor(stage1): 0.12 add IPC contract and frozen hashes`
 
-- [ ] **0.13 [A] Layer checker, long-dash checker, config**
+- [x] **0.13 [A] Layer checker, long-dash checker, config**
   - Create: `scripts/verify/layers.cjs`, `docs/refactor/layers-enforced.json` (4.7), `scripts/verify/no-long-dash.cjs` (4.2).
   - Verify: `node scripts/verify/layers.cjs` prints `OK layers`; `node scripts/verify/no-long-dash.cjs` prints `OK no-long-dash`.
   - Commit: `refactor(stage1): 0.13 add layer and long-dash checkers`

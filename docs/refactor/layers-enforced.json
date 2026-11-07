@@ -1,0 +1,7 @@
+{
+  "backendExempt": [],
+  "ipcEnforced": [],
+  "frontendEnforce": false,
+  "frontendExempt": [],
+  "locExempt": ["src/utils/changelog.js"]
+}
