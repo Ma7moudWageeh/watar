@@ -62,3 +62,4 @@
 1.24 human-ok 2026-11-08
 2.1 add-domain-permissions 2026-11-08
 2.2 mark-shell-and-updater-compliant 2026-11-08
+2.3 add-bodyprogress-repo-and-service 2026-11-08

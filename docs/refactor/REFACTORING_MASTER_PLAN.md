@@ -2232,7 +2232,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
   - Commit: `refactor(stage1): 2.2 mark shell and updater ipc as compliant`
 
 ### bodyProgress (50 LOC, 3 channels)
-- [ ] **2.3 [A] bodyProgress repository and service**
+- [x] **2.3 [A] bodyProgress repository and service**
   - Read: `.baseline/electron/ipc/bodyProgress.ipc.js` (all).
   - Create: `electron/repositories/bodyProgress.repo.js` (R-REPO; methods for the 3 handlers' SQL, for example `listByClient`, `insert`, `remove`), `electron/services/bodyProgress.service.js` (R-SERVICE; methods `getByClient`, `add`, `delete`).
   - Verify: `node scripts/verify/shape.cjs electron/repositories/bodyProgress.repo.js createBodyProgressRepository <methods>`; `node scripts/verify/shape.cjs electron/services/bodyProgress.service.js createBodyProgressService getByClient,add,delete`; `G-FAST`.
