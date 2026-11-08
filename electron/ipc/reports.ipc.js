@@ -49,32 +49,7 @@ ipcMain.handle('reports:getDashboardMetrics', async (event, { timeframe = 'month
 });
 
 ipcMain.handle('reports:getClientDistribution', async () => {
-  try {
-    const totalClientsRow = db.prepare("SELECT COUNT(*) as count FROM clients").get();
-    const totalClients = totalClientsRow.count || 1; // avoid divide by zero
-
-    const activeRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'active'").get();
-    const frozenRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'frozen'").get();
-    const expiredRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'expired'").get();
-
-    const activeCount = activeRow.count;
-    const frozenCount = frozenRow.count;
-    const expiredCount = expiredRow.count;
-    const inactiveCount = Math.max(0, totalClients - (activeCount + frozenCount));
-
-    return {
-      success: true,
-      distribution: {
-        totalClients,
-        active: { count: activeCount, percentage: ((activeCount / totalClients) * 100).toFixed(1) },
-        frozen: { count: frozenCount, percentage: ((frozenCount / totalClients) * 100).toFixed(1) },
-        expired: { count: expiredCount, percentage: ((expiredCount / totalClients) * 100).toFixed(1) },
-        inactive: { count: inactiveCount, percentage: ((inactiveCount / totalClients) * 100).toFixed(1) }
-      }
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.reports.getClientDistribution();
 });
 
 ipcMain.handle('reports:getHistoricalMonthlyData', async (event, { selectedMonth } = {}) => {

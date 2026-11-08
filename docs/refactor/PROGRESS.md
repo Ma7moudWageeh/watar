@@ -112,3 +112,4 @@
 4.12 add-reports-service 2026-11-08
 4.13 wire-reports-getsummary 2026-11-08
 4.14 wire-reports-getdashboardmetrics 2026-11-08
+4.15 wire-reports-getclientdistribution 2026-11-08
