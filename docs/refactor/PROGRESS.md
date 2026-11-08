@@ -177,3 +177,4 @@
 8.1 facts-f9-f11-backup-map-verified 2026-11-08
 8.2 add-electron-platform-adapter 2026-11-08
 8.3 add-backup-paths 2026-11-08
+8.4 add-telegram-http 2026-11-08
