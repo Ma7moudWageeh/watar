@@ -108,32 +108,29 @@ function createTelegramConfigService({
 
   async function confirmVerificationCode(inputCode) {
     try {
-      const cleanCode = (inputCode || '').trim();
+      const cleanCode = inputCode ? String(inputCode).trim() : '';
       if (!cleanCode) {
-        return { success: false, error: 'Please enter the verification code received on Telegram.' };
+        return { success: false, error: 'Please enter the 6-digit verification code.' };
       }
 
-      if (!pendingVerification.code || !pendingVerification.chatId) {
-        return { success: false, error: 'No verification process is active. Please request a new code.' };
-      }
-
-      if (Date.now() > pendingVerification.expiresAt) {
-        pendingVerification = { chatId: null, code: null, expiresAt: 0 };
-        return { success: false, error: 'Verification code has expired. Please request a new code.' };
+      if (!pendingVerification.code || Date.now() >= pendingVerification.expiresAt) {
+        return { success: false, error: 'Invalid or expired verification code. Please request a new code.' };
       }
 
       if (cleanCode !== pendingVerification.code) {
-        return { success: false, error: 'Incorrect verification code. Please check and try again.' };
+        return { success: false, error: 'Invalid verification code. Please check and try again.' };
       }
 
       const verifiedChatId = pendingVerification.chatId;
-      if (repos.backupData && typeof repos.backupData.setTelegramVerified === 'function') {
-        repos.backupData.setTelegramVerified(true, verifiedChatId);
+      if (repos.backupData && typeof repos.backupData.setSetting === 'function') {
+        repos.backupData.setSetting('telegram_chat_id', verifiedChatId);
+        repos.backupData.setSetting('telegram_verified', '1');
+        repos.backupData.setSetting('telegram_backup_enabled', '1');
       }
 
       pendingVerification = { chatId: null, code: null, expiresAt: 0 };
 
-      return { success: true, message: 'Telegram destination verified and linked successfully!' };
+      return { success: true, chatId: verifiedChatId };
     } catch (err) {
       console.error('[backup:confirmVerificationCode] Error:', err);
       return { success: false, error: err.message };
@@ -142,17 +139,22 @@ function createTelegramConfigService({
 
   async function disconnectTelegram() {
     try {
-      if (repos.backupData && typeof repos.backupData.disconnectTelegram === 'function') {
-        repos.backupData.disconnectTelegram();
+      if (repos.backupData && typeof repos.backupData.setSetting === 'function') {
+        repos.backupData.setSetting('telegram_verified', '0');
+        repos.backupData.setSetting('telegram_backup_enabled', '0');
       }
 
       pendingVerification = { chatId: null, code: null, expiresAt: 0 };
 
-      return { success: true, message: 'Telegram cloud backups disconnected successfully.' };
+      return { success: true };
     } catch (err) {
       console.error('[backup:disconnectTelegram] Error:', err);
       return { success: false, error: err.message };
     }
+  }
+
+  function getPendingVerification() {
+    return { ...pendingVerification };
   }
 
   async function testTelegram(data = {}) {
@@ -228,7 +230,8 @@ function createTelegramConfigService({
     sendVerificationCode,
     confirmVerificationCode,
     disconnectTelegram,
-    testTelegram
+    testTelegram,
+    getPendingVerification
   };
 }
 

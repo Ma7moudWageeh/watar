@@ -586,62 +586,9 @@ ipcMain.handle('backup:saveTelegramConfig', async (_event, config = {}) => {
 });
 
 ipcMain.handle('backup:sendVerificationCode', async (_event, chatId) => {
-  try {
-    const cleanChatId = chatId ? String(chatId).trim() : '';
-    if (!cleanChatId) {
-      return { success: false, error: 'Please enter your Account Link Code (Chat ID) first.' };
-    }
-
-    // Generate random 6-digit numeric OTP
-    const generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Cache verification for 5 minutes
-    pendingVerification = {
-      chatId: cleanChatId,
-      code: generatedCode,
-      expiresAt: Date.now() + 5 * 60 * 1000
-    };
-
-    const messageText = [
-      `🔐 *Gym Pro Desktop Verification*`,
-      ``,
-      `Your 6-digit confirmation code is:`,
-      `*${generatedCode}*`,
-      ``,
-      `_Enter this code in your Gym Pro Settings to verify your backup destination. This code expires in 5 minutes._`
-    ].join('\n');
-
-    const response = await fetch(`https://api.telegram.org/bot${OFFICIAL_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        chat_id: cleanChatId,
-        text: messageText,
-        parse_mode: 'Markdown'
-      })
-    });
-
-    const result = await response.json();
-    if (!result.ok) {
-      if (result.error_code === 400 && result.description && result.description.toLowerCase().includes('chat not found')) {
-        return {
-          success: false,
-          error: "Unable to send code: Please open @AlphaSupportingBot on Telegram and tap 'Start' first."
-        };
-      }
-      if (result.error_code === 401) {
-        return { success: false, error: 'Invalid Bot Token. Please verify credentials.' };
-      }
-      return { success: false, error: result.description || 'Failed to dispatch verification code.' };
-    }
-
-    return { success: true };
-  } catch (err) {
-    console.error('[backup:sendVerificationCode] Error:', err);
-    return { success: false, error: err.message || 'Network error while contacting Telegram.' };
-  }
+  const res = await getContainer().services.telegramConfig.sendVerificationCode(chatId);
+  pendingVerification = getContainer().services.telegramConfig.getPendingVerification();
+  return res;
 });
 
 ipcMain.handle('backup:confirmVerificationCode', async (_event, inputCode) => {
