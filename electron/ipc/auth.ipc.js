@@ -39,25 +39,7 @@ ipcMain.handle('auth:getUsers', async () => {
 });
 
 ipcMain.handle('auth:createAdmin', async (event, { fullName, username, password, requestingRole }) => {
-  try {
-    if (requestingRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can create staff accounts.' };
-    }
-
-    const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
-    if (existing) {
-      return { error: `Username "${username}" is already taken.` };
-    }
-
-    const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
-    const info = db.prepare(
-      "INSERT INTO users (full_name, username, password, role) VALUES (?, ?, ?, 'reception')"
-    ).run(fullName, username, passwordHash);
-
-    return { success: true, id: info.lastInsertRowid };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.createAdmin({ fullName, username, password, requestingRole });
 });
 
 ipcMain.handle('auth:deleteUser', async (event, { id, requestingRole }) => {
