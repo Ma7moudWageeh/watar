@@ -541,30 +541,7 @@ ipcMain.handle('backup:exportFull', async (event, args = {}) => {
 });
 
 ipcMain.handle('backup:restoreFull', async (event, args = {}) => {
-  try {
-    const { userRole, filePath } = (args && typeof args === 'object') ? args : {};
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can restore backups.' };
-    }
-
-    let targetPath = filePath;
-    if (!targetPath) {
-      const { canceled, filePaths } = await dialog.showOpenDialog({
-        title: 'Select Full Backup Package to Restore',
-        properties: ['openFile'],
-        filters: [{ name: 'Backup Archives (*.zip, *.agbackup)', extensions: ['zip', 'agbackup'] }]
-      });
-
-      if (canceled || !filePaths || filePaths.length === 0) return { canceled: true };
-      targetPath = filePaths[0];
-    }
-
-    const result = await restoreBackupArchive(targetPath);
-    return result;
-  } catch (err) {
-    console.error('[backup:restoreFull] Error:', err);
-    return { error: err.message };
-  }
+  return getContainer().services.zipBackup.restoreFull(args);
 });
 
 // Backward-compatible aliases

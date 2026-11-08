@@ -193,3 +193,4 @@
 8.17 wire-backup-create 2026-11-08
 8.18 wire-backup-restore 2026-11-08
 8.19 wire-backup-exportfull 2026-11-08
+8.20 wire-backup-restorefull 2026-11-08
