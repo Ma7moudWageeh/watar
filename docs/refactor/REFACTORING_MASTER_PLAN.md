@@ -2389,7 +2389,7 @@ Wiring (one handler per step, R-WIRE; container registration in 5.9; each Verify
 - [x] **5.19 [W]** `clients:removePhoto`. Commit: `refactor(stage1): 5.19 wire clients removePhoto`
 - [x] **5.20 [W]** `clients:settleDebt`. Verify: `G-MAIN:04`, `G-MAIN:05`. Commit: `refactor(stage1): 5.20 wire clients settleDebt`
 - [x] **5.21 [R] Clean `clients.ipc.js`** (R-CLEAN; remove the helpers of L1-L152 that moved), add to `ipcEnforced`. Target under 120 lines. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 5.21 clean clients ipc`
-- [ ] **5.22 [V] Phase 5 exit.** `git tag phase-5-done`. Commit: none.
+- [x] **5.22 [V] Phase 5 exit.** `git tag phase-5-done`. Commit: none.
 
 ---
 
