@@ -105,3 +105,4 @@
 4.5 wire-alerts-getexpired 2026-11-08
 4.6 wire-alerts-getcounts 2026-11-08
 4.7 wire-alerts-getall 2026-11-08
+4.8 wire-notifications-getall 2026-11-08

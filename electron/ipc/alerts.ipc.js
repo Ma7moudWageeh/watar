@@ -133,11 +133,7 @@ ipcMain.handle('alerts:getAll', async () => {
 });
 
 ipcMain.handle('notifications:getAll', async () => {
-  try {
-    return getAllAlertsData();
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.alerts.notificationsGetAll();
 });
 
 ipcMain.handle('notifications:getTodayBirthdays', async () => {
