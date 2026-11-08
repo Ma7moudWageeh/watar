@@ -128,3 +128,4 @@
 5.10 wire-clients-getbyid 2026-11-08
 5.11 wire-clients-getpayments 2026-11-08
 5.12 wire-clients-getstats 2026-11-08
+5.13 wire-clients-gettodaybirthdays 2026-11-08

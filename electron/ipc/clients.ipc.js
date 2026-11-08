@@ -532,46 +532,8 @@ ipcMain.handle('clients:removePhoto', async (event, args) => {
   }
 });
 
-// Birthday query — returns all clients whose date_of_birth month+day matches today.
-// Uses Node-side filtering via isBirthdayToday logic to avoid timezone mismatches.
 ipcMain.handle('clients:getTodayBirthdays', async () => {
-  try {
-    const rows = db.prepare(`
-      SELECT id, client_code, name, phone, date_of_birth, profile_photo
-      FROM clients
-      WHERE date_of_birth IS NOT NULL AND date_of_birth != ''
-      ORDER BY name ASC
-    `).all();
-
-    const now = new Date();
-    const todayMonth = now.getMonth() + 1;
-    const todayDay   = now.getDate();
-
-    const birthdays = rows.filter((row) => {
-      try {
-        let normalized = String(row.date_of_birth).trim();
-        // Handle DD/MM/YYYY format
-        const ddmmyyyy = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-        if (ddmmyyyy) {
-          normalized = `${ddmmyyyy[3]}-${ddmmyyyy[2].padStart(2, '0')}-${ddmmyyyy[1].padStart(2, '0')}`;
-        }
-        const parsed = new Date(normalized);
-        if (isNaN(parsed.getTime())) return false;
-        return (parsed.getMonth() + 1) === todayMonth && parsed.getDate() === todayDay;
-      } catch {
-        return false;
-      }
-    }).map((row) => ({
-      ...row,
-      client_id:   row.id,
-      client_name: row.name,
-      client_phone: row.phone,
-    }));
-
-    return { success: true, birthdays };
-  } catch (err) {
-    return { success: false, error: err.message, birthdays: [] };
-  }
+  return getContainer().services.clients.getTodayBirthdays();
 });
 
 ipcMain.handle('clients:settleDebt', async (event, { clientId, amount, notes }) => {
