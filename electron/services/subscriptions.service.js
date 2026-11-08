@@ -4,7 +4,9 @@ const { withTransaction } = require('../core/db/transaction');
 const {
   calculateSubscriptionPeriod,
   calculateRenewalPeriod,
-  determineInitialStatus
+  determineInitialStatus,
+  validateFreezeEligibility,
+  calculateFreeze
 } = require('../domain/subscriptionRules');
 const { calculateSubscriptionPricing } = require('../domain/money');
 const { syncAllSubscriptionStatuses } = require('./subscriptionSync.service');
@@ -226,9 +228,75 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function freeze(args = {}) {
+    try {
+      const {
+        subscription_id,
+        subscriptionId,
+        clientId,
+        reason,
+        mode = 'indefinite',
+        freeze_days
+      } = args;
+
+      const subId = subscription_id || subscriptionId;
+      const sub = repos.subscriptions.getById(subId);
+      if (!sub) return { error: 'Subscription not found' };
+
+      const eligibility = validateFreezeEligibility(sub.status);
+      if (!eligibility.allowed) {
+        return { error: eligibility.error };
+      }
+
+      const targetClientId = clientId || sub.client_id;
+      const today = getTodayStr();
+      const freezeReason = reason || null;
+
+      const freezeData = calculateFreeze({
+        mode,
+        freezeDays: freeze_days,
+        freezeDate: today,
+        currentEndDate: sub.end_date
+      });
+
+      const result = withTransaction(db, () => {
+        repos.subscriptions.updateSubscriptionFreeze(subId, {
+          freezeDate: freezeData.freezeDate,
+          frozenOn: freezeData.freezeDate,
+          freezeReason,
+          freezeMode: freezeData.freezeMode,
+          freezeEndDate: freezeData.freezeEndDate
+        });
+
+        repos.subscriptions.updateClientOnFreeze(targetClientId);
+
+        if (freezeData.freezeMode === 'timed') {
+          return {
+            frozen_on: today,
+            freeze_mode: 'timed',
+            freeze_end_date: freezeData.freezeEndDate,
+            end_date: sub.end_date
+          };
+        }
+        return {
+          frozen_on: today,
+          freeze_mode: 'indefinite',
+          end_date: sub.end_date
+        };
+      });
+
+      runSync();
+
+      return { success: true, ...result };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     create,
-    renew
+    renew,
+    freeze
   };
 }
 
