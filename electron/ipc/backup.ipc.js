@@ -615,68 +615,8 @@ ipcMain.handle('system:openExternal', async (_event, url) => {
   }
 });
 
-ipcMain.handle('backup:exportClientsCsv', async (event, { userRole }) => {
-  try {
-    if (userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can export data.' };
-    }
-
-    const today = new Date().toISOString().split('T')[0];
-    const defaultFilename = `clients-export-${today}.csv`;
-
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: 'Export Clients to CSV',
-      defaultPath: defaultFilename,
-      filters: [{ name: 'CSV File', extensions: ['csv'] }]
-    });
-
-    if (canceled || !filePath) return { canceled: true };
-
-    const clients = db.prepare(`
-      SELECT 
-        c.client_code,
-        c.name,
-        c.phone,
-        c.emergency_contact,
-        c.national_id,
-        c.gender,
-        c.date_of_birth,
-        c.weight_kg,
-        c.registered_at,
-        (SELECT s.status FROM subscriptions s WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as status,
-        (SELECT p.title FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as active_package,
-        (SELECT s.end_date FROM subscriptions s WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as expiry_date
-      FROM clients c
-      ORDER BY c.id ASC
-    `).all();
-
-    const headers = ['Client Code', 'Full Name', 'Phone', 'Emergency Contact', 'National ID', 'Gender', 'Date of Birth', 'Weight (kg)', 'Status', 'Package', 'Expiry Date', 'Registered At'];
-    const rows = [headers.join(',')];
-
-    for (const c of clients) {
-      const row = [
-        formatCsvField(c.client_code),
-        formatCsvField(c.name),
-        formatCsvField(c.phone),
-        formatCsvField(c.emergency_contact),
-        formatCsvField(c.national_id),
-        formatCsvField(c.gender),
-        formatCsvField(c.date_of_birth),
-        formatCsvField(c.weight_kg),
-        formatCsvField(c.status || 'Inactive'),
-        formatCsvField(c.active_package || '-'),
-        formatCsvField(c.expiry_date || '-'),
-        formatCsvField(c.registered_at)
-      ];
-      rows.push(row.join(','));
-    }
-
-    fs.writeFileSync(filePath, rows.join('\n'), 'utf8');
-
-    return { success: true, filePath };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('backup:exportClientsCsv', async (event, data = {}) => {
+  return getContainer().services.exportCsv.exportClientsCsv(data);
 });
 
 ipcMain.handle('backup:exportFinancialsCsv', async (event, { userRole }) => {
