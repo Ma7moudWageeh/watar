@@ -144,3 +144,4 @@
 6.4 rules-unfreeze 2026-11-08
 6.5 rules-status 2026-11-08
 6.6 money-subscription-math 2026-11-08
+6.7 subscriptions-repo-reads 2026-11-08

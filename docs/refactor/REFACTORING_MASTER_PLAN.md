@@ -2412,7 +2412,7 @@ Domain extraction (pure, characterization via scenarios; each step adds function
 - [x] **6.6 [A] `domain/money.js` additions** (price, paid, remaining, debt delta on create/renew/update/delete). Verify: `node scripts/verify/steps/6.6.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.6 money subscription math`
 
 Persistence and orchestration:
-- [ ] **6.7 [A] subscriptions repository, reads** (`subscriptions.repo.js` and `checkins.repo.js`: history, by id, active-by-client, check-in lookups). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.7 subscriptions repo reads`
+- [x] **6.7 [A] subscriptions repository, reads** (`subscriptions.repo.js` and `checkins.repo.js`: history, by id, active-by-client, check-in lookups). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.7 subscriptions repo reads`
 - [ ] **6.8 [A] subscriptions repository, writes** (inserts, updates, status updates, client updates, payment and transaction inserts, check-in inserts, delete). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.8 subscriptions repo writes`
 - [ ] **6.9 [A] service: create** (`subscriptions.service.js` created; method `create` in `withTransaction` exactly where the baseline used a transaction; calls rules and money functions in the same order as the inline code). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.9 service create`
 - [ ] **6.10 [A] service: renew.** Commit: `refactor(stage1): 6.10 service renew`
