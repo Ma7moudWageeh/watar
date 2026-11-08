@@ -2407,7 +2407,7 @@ Scenarios: `05-subscriptions-money` and `06-subscriptions-freeze` after EVERY st
 Domain extraction (pure, characterization via scenarios; each step adds functions and a tiny assert file `scripts/verify/steps/6.N.cjs` with at least 10 asserts computed by hand from the baseline expressions):
 - [x] **6.2 [A] `domain/subscriptionRules.js`, renewal and period dates.** Functions take dates/numbers and return dates/numbers (use `utils/dateFormat` helpers if the baseline does). No clock reads. Verify: `node scripts/verify/steps/6.2.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.2 rules renewal dates`
 - [x] **6.3 [A] Same file: freeze math** (timed and indefinite: freeze end date, frozen days). Verify: `node scripts/verify/steps/6.3.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.3 rules freeze`
-- [ ] **6.4 [A] Same file: unfreeze math** (days frozen, `end_date` shift; the same formula `syncAllSubscriptionStatuses` uses). Verify: `node scripts/verify/steps/6.4.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.4 rules unfreeze`
+- [x] **6.4 [A] Same file: unfreeze math** (days frozen, `end_date` shift; the same formula `syncAllSubscriptionStatuses` uses). Verify: `node scripts/verify/steps/6.4.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.4 rules unfreeze`
 - [ ] **6.5 [A] Same file: status derivation** (active/expired/frozen/pending, expired when `end_date` is past). Verify: `node scripts/verify/steps/6.5.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.5 rules status`
 - [ ] **6.6 [A] `domain/money.js` additions** (price, paid, remaining, debt delta on create/renew/update/delete). Verify: `node scripts/verify/steps/6.6.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.6 money subscription math`
 

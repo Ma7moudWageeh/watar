@@ -109,6 +109,39 @@ function calculateFreeze({ mode = 'indefinite', freezeDays, freezeDate, currentE
   };
 }
 
+function validateUnfreezeEligibility(status) {
+  if (status !== 'frozen') {
+    return {
+      allowed: false,
+      error: 'Subscription is not frozen'
+    };
+  }
+  return { allowed: true };
+}
+
+function calculateUnfreeze({ sub, today }) {
+  const frozenOn = String(sub?.frozen_on || sub?.freeze_date || today).slice(0, 10);
+  let daysElapsed = daysBetween(frozenOn, today);
+
+  if (sub?.freeze_mode === 'timed' && sub?.freeze_end_date) {
+    const requestedDays = daysBetween(frozenOn, String(sub.freeze_end_date).slice(0, 10));
+    daysElapsed = Math.min(daysElapsed, requestedDays);
+  }
+
+  const newEndDate = addDays(sub.end_date, daysElapsed);
+  const totalFrozenDays = (Number(sub?.frozen_days) || 0) + daysElapsed;
+
+  return {
+    endDate: newEndDate,
+    end_date: newEndDate,
+    daysElapsed,
+    added_days: daysElapsed,
+    totalFrozenDays,
+    status: 'active',
+    isFrozen: 0
+  };
+}
+
 module.exports = {
   addDays,
   daysBetween,
@@ -116,5 +149,7 @@ module.exports = {
   calculateRenewalPeriod,
   calculateUpdatedPeriod,
   validateFreezeEligibility,
-  calculateFreeze
+  calculateFreeze,
+  validateUnfreezeEligibility,
+  calculateUnfreeze
 };
