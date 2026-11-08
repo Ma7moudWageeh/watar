@@ -21,46 +21,88 @@ export const fixtures = {
   },
 
   apiResults: {
-    'clients.getAll': [
-      { id: 1, client_code: 'AG-0001', name: 'Ahmed Ali', phone: '01000000001', status: 'active', remaining_debt: 0, weight_kg: 80, date_of_birth: '1995-11-07' },
-      { id: 2, client_code: 'AG-0002', name: 'Sara Hassan', phone: '01000000002', status: 'active', remaining_debt: 150, weight_kg: 60, date_of_birth: '1998-05-12' },
-      { id: 3, client_code: 'AG-0003', name: 'Mohamed Tarek', phone: '01000000003', status: 'active', remaining_debt: 0, weight_kg: 75, date_of_birth: '1992-03-20' },
-      { id: 4, client_code: 'AG-0004', name: 'Omar Khaled', phone: '01000000004', status: 'expiring', remaining_debt: 0, weight_kg: 85, date_of_birth: '1990-08-15' },
-      { id: 5, client_code: 'AG-0005', name: 'Mona Youssef', phone: '01000000005', status: 'expiring', remaining_debt: 0, weight_kg: 55, date_of_birth: '1996-12-01' },
-      { id: 6, client_code: 'AG-0006', name: 'Khaled Nabil', phone: '01000000006', status: 'expired', remaining_debt: 0, weight_kg: 90, date_of_birth: '1988-02-14' },
-      { id: 7, client_code: 'AG-0007', name: 'Nour Adel', phone: '01000000007', status: 'expired', remaining_debt: 0, weight_kg: 65, date_of_birth: '1994-07-22' },
-      { id: 8, client_code: 'AG-0008', name: 'Ibrahim Samy', phone: '01000000008', status: 'frozen', remaining_debt: 0, weight_kg: 78, date_of_birth: '1991-09-30' },
-      { id: 9, client_code: 'AG-0009', name: 'Dina Magdy', phone: '01000000009', status: 'frozen', remaining_debt: 0, weight_kg: 58, date_of_birth: '1997-10-18' }
-    ],
+    'reports.getDashboardMetrics': {
+      success: true,
+      metrics: {
+        activeMembers: 15,
+        frozenMembers: 2,
+        todayRevenue: 750,
+        monthRevenue: 15400,
+        expiringSoon: 2
+      }
+    },
+    'alerts.getCounts': {
+      success: true,
+      expiring_soon_count: 2,
+      total_alerts: 4
+    },
+    'alerts.getExpiringSoon': {
+      success: true,
+      subscriptions: [
+        { id: 1, client_id: 4, client_name: 'Omar Khaled', client_code: 'AG-0004', client_phone: '01000000004', package_title: 'Monthly Membership', end_date: '2026-11-08', days_remaining: 0, status: 'ACTIVE' },
+        { id: 2, client_id: 5, client_name: 'Mona Youssef', client_code: 'AG-0005', client_phone: '01000000005', package_title: 'Monthly Membership', end_date: '2026-11-09', days_remaining: 1, status: 'ACTIVE' }
+      ]
+    },
+    'payments.getAll': {
+      success: true,
+      payments: [
+        { id: 1, client_id: 1, client_name: 'Ahmed Ali', package_title: 'Monthly Membership', type: 'subscription', amount: 350, paid_at: '2026-11-07T10:00:00' },
+        { id: 2, client_id: 2, client_name: 'Sara Hassan', package_title: 'Quarterly Membership', type: 'subscription', amount: 900, paid_at: '2026-11-06T14:30:00' }
+      ]
+    },
+    'subscriptions.renew': {
+      success: true,
+      subscription_id: 101,
+      start_date: '2026-11-09',
+      end_date: '2026-12-08'
+    },
+    'print.receipt': {
+      success: true
+    },
+    'packages.getAll': {
+      success: true,
+      packages: [
+        { id: 1, title: 'Monthly Membership', duration_days: 30, default_price: 350, is_active: 1, description: '1 Month standard access' },
+        { id: 2, title: 'Quarterly Membership', duration_days: 90, default_price: 900, is_active: 1, description: '3 Months access' }
+      ]
+    },
+    'clients.getAll': {
+      success: true,
+      clients: [
+        { id: 1, client_code: 'AG-0001', name: 'Ahmed Ali', phone: '01000000001', status: 'ACTIVE', remaining_debt: 0, weight_kg: 80, date_of_birth: '1995-11-07' },
+        { id: 2, client_code: 'AG-0002', name: 'Sara Hassan', phone: '01000000002', status: 'ACTIVE', remaining_debt: 150, weight_kg: 60, date_of_birth: '1998-05-12' },
+        { id: 3, client_code: 'AG-0003', name: 'Mohamed Tarek', phone: '01000000003', status: 'ACTIVE', remaining_debt: 0, weight_kg: 75, date_of_birth: '1992-03-20' },
+        { id: 4, client_code: 'AG-0004', name: 'Omar Khaled', phone: '01000000004', status: 'ACTIVE', remaining_debt: 0, weight_kg: 85, date_of_birth: '1990-08-15' },
+        { id: 5, client_code: 'AG-0005', name: 'Mona Youssef', phone: '01000000005', status: 'ACTIVE', remaining_debt: 0, weight_kg: 55, date_of_birth: '1996-12-01' }
+      ]
+    },
+    'clients.getTodayBirthdays': {
+      success: true,
+      birthdays: [
+        { id: 1, name: 'Ahmed Ali', phone: '01000000001', date_of_birth: '1995-11-07' }
+      ]
+    },
     'clients.getCounts': {
-      total: 9,
-      active: 3,
+      total: 5,
+      active: 5,
       expiring: 2,
-      expired: 2,
-      frozen: 2,
+      expired: 0,
+      frozen: 0,
       debt: 1,
       totalDebtEgp: 150
     },
-    'alerts.getCounts': {
-      expiringSoon: 2,
-      expired: 2,
-      todayBirthdays: 1
+    'alerts.getExpired': {
+      success: true,
+      subscriptions: [
+        { id: 6, name: 'Khaled Nabil', phone: '01000000006', end_date: '2026-11-01', days_ago: 6 }
+      ]
     },
-    'alerts.getExpiringSoon': [
-      { id: 4, name: 'Omar Khaled', phone: '01000000004', end_date: '2026-11-10', days_remaining: 3 },
-      { id: 5, name: 'Mona Youssef', phone: '01000000005', end_date: '2026-11-12', days_remaining: 5 }
-    ],
-    'alerts.getExpired': [
-      { id: 6, name: 'Khaled Nabil', phone: '01000000006', end_date: '2026-11-01', days_ago: 6 },
-      { id: 7, name: 'Nour Adel', phone: '01000000007', end_date: '2026-10-25', days_ago: 13 }
-    ],
-    'notifications.getTodayBirthdays': [
-      { id: 1, name: 'Ahmed Ali', phone: '01000000001', date_of_birth: '1995-11-07' }
-    ],
-    'packages.getAll': [
-      { id: 1, title: 'Monthly Membership', duration_days: 30, default_price: 350, is_active: 1, description: '1 Month standard access' },
-      { id: 2, title: 'Quarterly Membership', duration_days: 90, default_price: 900, is_active: 1, description: '3 Months access' }
-    ],
+    'notifications.getTodayBirthdays': {
+      success: true,
+      birthdays: [
+        { id: 1, name: 'Ahmed Ali', phone: '01000000001', date_of_birth: '1995-11-07' }
+      ]
+    },
     'reports.getFinancialSummary': {
       totalIncome: 12500,
       totalExpenses: 3400,

@@ -259,3 +259,4 @@
 
 ## Phase 11: Dashboard Refactoring
 - [x] **11.1 [V] Dashboard map**: Documented frontend ground truth in FACTS.md (F12 AuthContext and storage keys, F13 page structure and region maps including full Dashboard breakdown, F14 Electron API call sites directory, F15 Reception Shield implementation map). Verified with `node scripts/verify/facts-complete.cjs --through=F15`.
+- [x] **11.2 [A] Dashboard diff test**: Created comprehensive differential test `src/__tests__/diff/dashboard.diff.test.jsx` covering initial render parity for owner & reception, Reception Shield invariants (no `payments.getAll`, no EGP debt totals, `col-span-full` alert table), renewal modal interaction & submission, and scroll restoration from `alpha_dashboard_view_state`. Verified with `node scripts/verify/gate.cjs ui --only=dashboard`.
