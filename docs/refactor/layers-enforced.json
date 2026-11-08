@@ -7,7 +7,8 @@
     "electron/ipc/settings.ipc.js",
     "electron/ipc/payments.ipc.js",
     "electron/ipc/expenses.ipc.js",
-    "electron/ipc/packages.ipc.js"
+    "electron/ipc/packages.ipc.js",
+    "electron/ipc/auth.ipc.js"
   ],
   "frontendEnforce": false,
   "frontendExempt": [],

@@ -1,13 +1,5 @@
 const { ipcMain } = require('electron');
-const bcrypt = require('bcryptjs');
-const db = require('../db');
 const { getContainer } = require('../bootstrap/container');
-
-const SALT_ROUNDS = 12;
-
-function getUserPinHash(user) {
-  return user.security_pin || user.master_pin || null;
-}
 
 ipcMain.handle('auth:checkOwnerExists', async () => {
   return getContainer().services.auth.checkOwnerExists();
