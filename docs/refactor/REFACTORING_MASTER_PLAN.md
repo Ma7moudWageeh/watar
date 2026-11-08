@@ -2483,7 +2483,7 @@ Telegram rules to preserve: automated backup every 24h; offline backups are queu
   - Verify: `node scripts/verify/facts-complete.cjs --through=F11`
   - Commit: `refactor(stage1): 8.1 confirm backup map`
   - CHECKPOINT: print F9 and wait for `CONTINUE`.
-- [ ] **8.2 [A] Platform adapter**
+- [x] **8.2 [A] Platform adapter**
   - Create: `electron/core/platform/electronPlatform.js` exporting `createElectronPlatform()` with methods wrapping exactly the Electron calls `backup.ipc.js` makes (`showSaveDialog`, `showOpenDialog`, `showMessageBox` if used, `openExternal`, `openPath`, `getPath`, `relaunch`/`quit` if used), each forwarding all arguments unchanged and using the same window argument the baseline passes (read F9). `require('electron')` is allowed here.
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 8.2 add electron platform adapter`
