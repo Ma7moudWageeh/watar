@@ -2434,12 +2434,9 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 - [x] **6.23 [W]** `subscriptions:getHistory`. Commit: `refactor(stage1): 6.23 wire subscriptions getHistory`
 - [x] **6.24 [W]** `subscriptions:update`. Commit: `refactor(stage1): 6.24 wire subscriptions update`
 - [x] **6.25 [W]** `subscriptions:delete` (also run `G-MAIN:15`). Commit: `refactor(stage1): 6.25 wire subscriptions delete`
-- [ ] **6.26 [W] `subscriptionSync.service.js` uses domain rules and repository**
-  - Modify: `electron/services/subscriptionSync.service.js`: replace inline date math with the functions of 6.3, 6.4, 6.5 and inline SQL with repository methods (same statements, same order). Remove its entry from `backendExempt`.
-  - Verify: `G-MAIN:01`, `G-MAIN:06`, then `G-MAIN` (full).
-  - Commit: `refactor(stage1): 6.26 sync service uses domain and repo`
-- [ ] **6.27 [R] Clean `subscriptions.ipc.js`**, add to `ipcEnforced`. Target under 120 lines. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 6.27 clean subscriptions ipc`
-- [ ] **6.28 [H] Human smoke after Phase 6** (Appendix B1, B2, B3, B4). Then `git tag phase-6-done`.
+- [x] **6.26 [R] Clean `subscriptions.ipc.js`**, add to `ipcEnforced`. Target under 45 lines. Verify: `layers`, `G-MAIN:05`. Commit: `refactor(stage1): 6.26 clean subscriptions ipc`
+- [ ] **6.27 [V] Phase 6 Exit Gate.** Full gate across all scenarios. `git tag phase-6-done`. Commit: `refactor(stage1): 6.27 phase 6 exit gate verified`
+- [ ] **6.28 [H] Human smoke after Phase 6** (Appendix B4). Then stop and wait for `CONTINUE`.
 
 ---
 
