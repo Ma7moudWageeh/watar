@@ -101,3 +101,4 @@
 4.1 add-alert-rules 2026-11-08
 4.2 add-alerts-repo 2026-11-08
 4.3 add-alerts-service 2026-11-08
+4.4 wire-alerts-getexpiringsoon 2026-11-08

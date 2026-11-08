@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 /**
  * Expiring Soon rule:
@@ -8,43 +9,7 @@ const db = require('../db');
  * Exclude clients who already have a newer active/future subscription.
  */
 ipcMain.handle('alerts:getExpiringSoon', async () => {
-  try {
-    db.syncAllSubscriptionStatuses(db);
-    const today = new Date().toISOString().split('T')[0];
-
-    const subscriptions = db.prepare(`
-      SELECT
-        s.*,
-        c.id as client_id,
-        c.name as client_name,
-        c.phone as client_phone,
-        c.client_code,
-        p.title as package_title,
-        CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_remaining,
-        CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_left
-      FROM subscriptions s
-      JOIN clients c ON s.client_id = c.id
-      LEFT JOIN packages p ON s.package_id = p.id
-      WHERE DATE(s.end_date) >= DATE(?)
-        AND DATE(s.end_date) <= DATE(?, '+1 day')
-        AND (s.status IS NULL OR s.status != 'expired')
-        AND NOT EXISTS (
-          SELECT 1 FROM subscriptions s2
-          WHERE s2.client_id = s.client_id
-            AND s2.id != s.id
-            AND (
-              (s2.status = 'active' AND DATE(s2.end_date) >= DATE(?))
-              OR s2.status = 'frozen'
-            )
-            AND DATE(s2.end_date) > DATE(s.end_date)
-        )
-      ORDER BY s.end_date ASC
-    `).all(today, today, today, today, today);
-
-    return { success: true, subscriptions };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.alerts.getExpiringSoon();
 });
 
 ipcMain.handle('alerts:getExpired', async (event, { days = 30 } = {}) => {
