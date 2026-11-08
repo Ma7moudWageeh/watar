@@ -2433,7 +2433,7 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 - [x] **6.22 [W]** `checkin:create`. Commit: `refactor(stage1): 6.22 wire checkin create`
 - [x] **6.23 [W]** `subscriptions:getHistory`. Commit: `refactor(stage1): 6.23 wire subscriptions getHistory`
 - [x] **6.24 [W]** `subscriptions:update`. Commit: `refactor(stage1): 6.24 wire subscriptions update`
-- [ ] **6.25 [W]** `subscriptions:delete` (also run `G-MAIN:15`). Commit: `refactor(stage1): 6.25 wire subscriptions delete`
+- [x] **6.25 [W]** `subscriptions:delete` (also run `G-MAIN:15`). Commit: `refactor(stage1): 6.25 wire subscriptions delete`
 - [ ] **6.26 [W] `subscriptionSync.service.js` uses domain rules and repository**
   - Modify: `electron/services/subscriptionSync.service.js`: replace inline date math with the functions of 6.3, 6.4, 6.5 and inline SQL with repository methods (same statements, same order). Remove its entry from `backendExempt`.
   - Verify: `G-MAIN:01`, `G-MAIN:06`, then `G-MAIN` (full).
