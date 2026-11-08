@@ -10,7 +10,8 @@
     "electron/ipc/packages.ipc.js",
     "electron/ipc/auth.ipc.js",
     "electron/ipc/alerts.ipc.js",
-    "electron/ipc/reports.ipc.js"
+    "electron/ipc/reports.ipc.js",
+    "electron/ipc/clients.ipc.js"
   ],
   "frontendEnforce": false,
   "frontendExempt": [],

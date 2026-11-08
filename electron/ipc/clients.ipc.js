@@ -1,155 +1,7 @@
-const { ipcMain, dialog, app } = require('electron');
+'use strict';
+
+const { ipcMain } = require('electron');
 const { getContainer } = require('../bootstrap/container');
-const db = require('../db');
-const path = require('path');
-const fs = require('fs');
-
-function generateNextClientCode(dbInstance = db) {
-  // Retrieve the highest existing client_code or max numeric value
-  const rows = dbInstance.prepare(`
-    SELECT client_code 
-    FROM clients 
-    WHERE client_code IS NOT NULL AND client_code != ''
-  `).all();
-
-  let maxNumber = 0;
-  for (const row of rows) {
-    const numbers = String(row.client_code).match(/\d+/g);
-    if (numbers) {
-      const parsed = parseInt(numbers[numbers.length - 1], 10);
-      if (!isNaN(parsed) && parsed > maxNumber) {
-        maxNumber = parsed;
-      }
-    }
-  }
-
-  // Generate next sequential code with safety check
-  let nextNum = maxNumber + 1;
-  let nextCode = `AG-${String(nextNum).padStart(4, '0')}`;
-
-  while (dbInstance.prepare('SELECT 1 FROM clients WHERE client_code = ?').get(nextCode)) {
-    nextNum++;
-    nextCode = `AG-${String(nextNum).padStart(4, '0')}`;
-  }
-
-  return nextCode;
-}
-
-function mimeFromExt(ext) {
-  const e = (ext || '').toLowerCase().replace('.', '');
-  if (e === 'jpg' || e === 'jpeg') return 'image/jpeg';
-  if (e === 'png') return 'image/png';
-  if (e === 'webp') return 'image/webp';
-  if (e === 'gif') return 'image/gif';
-  return 'image/jpeg';
-}
-
-function resolvePhotoPath(stored) {
-  if (!stored) return null;
-  try {
-    if (fs.existsSync(stored)) return stored;
-    const userData = app.getPath('userData');
-    const asAbsolute = path.isAbsolute(stored)
-      ? stored
-      : path.join(userData, stored);
-    if (fs.existsSync(asAbsolute)) return asAbsolute;
-    const byBasename = path.join(userData, 'client-photos', path.basename(stored));
-    if (fs.existsSync(byBasename)) return byBasename;
-  } catch (e) {
-    return null;
-  }
-  return null;
-}
-
-function photoToDataUrl(storedPath) {
-  const filePath = resolvePhotoPath(storedPath);
-  if (!filePath) return null;
-  try {
-    const ext = path.extname(filePath);
-    const base64 = fs.readFileSync(filePath).toString('base64');
-    return `data:${mimeFromExt(ext)};base64,${base64}`;
-  } catch (e) {
-    return null;
-  }
-}
-
-/**
- * Profile-level status:
- * - frozen if any subscription is frozen
- * - active if any subscription is active with end_date >= today
- * - expired strictly if past end_date AND within last 30 days (days_since_expiry <= 30)
- * - inactive if past end_date AND > 30 days
- * - null/no_plan if no subscriptions
- */
-function computeClientStatus(clientId) {
-  const today = new Date().toISOString().split('T')[0];
-
-  const frozen = db.prepare(
-    "SELECT id, end_date, freeze_reason FROM subscriptions WHERE client_id = ? AND status = 'frozen' ORDER BY id DESC LIMIT 1"
-  ).get(clientId);
-  if (frozen) {
-    return {
-      sub_status: 'frozen',
-      computed_status: 'FROZEN',
-      latest_end_date: frozen.end_date,
-      days_left: null,
-      days_since_expiry: null,
-      freeze_reason: frozen.freeze_reason || null,
-    };
-  }
-
-  const active = db.prepare(`
-    SELECT id, end_date,
-      CAST(julianday(DATE(end_date)) - julianday(DATE(?)) AS INT) as days_left
-    FROM subscriptions
-    WHERE client_id = ?
-      AND (status = 'active' OR DATE(end_date) >= DATE(?))
-      AND DATE(end_date) >= DATE(?)
-    ORDER BY end_date DESC LIMIT 1
-  `).get(today, clientId, today, today);
-
-  if (active) {
-    return {
-      sub_status: 'active',
-      computed_status: 'ACTIVE',
-      latest_end_date: active.end_date,
-      days_left: active.days_left,
-      days_since_expiry: null,
-      freeze_reason: null,
-    };
-  }
-
-  const lastExpired = db.prepare(`
-    SELECT id, end_date,
-      CAST(julianday(DATE(?)) - julianday(DATE(end_date)) AS INT) as days_since_expiry,
-      CAST(julianday(DATE(end_date)) - julianday(DATE(?)) AS INT) as days_left
-    FROM subscriptions
-    WHERE client_id = ? AND end_date IS NOT NULL
-    ORDER BY end_date DESC LIMIT 1
-  `).get(today, today, clientId);
-
-  if (lastExpired) {
-    const daysSince = lastExpired.days_since_expiry !== null ? lastExpired.days_since_expiry : 0;
-    const isWithin30 = daysSince >= 0 && daysSince <= 30;
-    return {
-      sub_status: isWithin30 ? 'expired' : 'inactive',
-      computed_status: isWithin30 ? 'EXPIRED' : 'INACTIVE',
-      latest_end_date: lastExpired.end_date,
-      days_left: lastExpired.days_left,
-      days_since_expiry: daysSince,
-      freeze_reason: null,
-    };
-  }
-
-  return {
-    sub_status: null,
-    computed_status: 'NO_PLAN',
-    latest_end_date: null,
-    days_left: null,
-    days_since_expiry: null,
-    freeze_reason: null,
-  };
-}
 
 ipcMain.handle('clients:getAll', async (event, args = {}) => {
   return getContainer().services.clients.getAll(args);
@@ -183,19 +35,6 @@ ipcMain.handle('clients:uploadPhoto', async (event, args) => {
   return getContainer().services.clients.uploadPhoto(args);
 });
 
-const handleDeletePhoto = (clientId) => {
-  const id = typeof clientId === 'object' ? (clientId.client_id || clientId.clientId || clientId.id) : clientId;
-  if (!id) return { error: 'Missing client ID' };
-
-  const client = db.prepare('SELECT profile_photo FROM clients WHERE id = ?').get(id);
-  const resolved = resolvePhotoPath(client?.profile_photo);
-  if (resolved && fs.existsSync(resolved)) {
-    try { fs.unlinkSync(resolved); } catch (e) { /* ignore */ }
-  }
-  db.prepare('UPDATE clients SET profile_photo = NULL WHERE id = ?').run(id);
-  return { success: true };
-};
-
 ipcMain.handle('clients:deletePhoto', async (event, clientId) => {
   return getContainer().services.clients.deletePhoto(clientId);
 });
@@ -211,4 +50,3 @@ ipcMain.handle('clients:getTodayBirthdays', async () => {
 ipcMain.handle('clients:settleDebt', async (event, args) => {
   return getContainer().services.clients.settleDebt(args);
 });
-
