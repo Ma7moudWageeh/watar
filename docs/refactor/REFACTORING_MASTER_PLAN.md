@@ -2414,14 +2414,14 @@ Domain extraction (pure, characterization via scenarios; each step adds function
 Persistence and orchestration:
 - [x] **6.7 [A] subscriptions repository, reads** (`subscriptions.repo.js` and `checkins.repo.js`: history, by id, active-by-client, check-in lookups). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.7 subscriptions repo reads`
 - [x] **6.8 [A] subscriptions repository, writes** (inserts, updates, status updates, client updates, payment and transaction inserts, check-in inserts, delete). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.8 subscriptions repo writes`
-- [ ] **6.9 [A] service: create** (`subscriptions.service.js` created; method `create` in `withTransaction` exactly where the baseline used a transaction; calls rules and money functions in the same order as the inline code). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.9 service create`
-- [ ] **6.10 [A] service: renew.** Commit: `refactor(stage1): 6.10 service renew`
-- [ ] **6.11 [A] service: freeze.** Commit: `refactor(stage1): 6.11 service freeze`
-- [ ] **6.12 [A] service: unfreeze.** Commit: `refactor(stage1): 6.12 service unfreeze`
-- [ ] **6.13 [A] service: update, part 1 (validation and calculation of L467-L600).** Move validation and computed values into `updateCompute` inside the service (no SQL). Commit: `refactor(stage1): 6.13 service update compute`
-- [ ] **6.14 [A] service: update, part 2 (persistence of L600-L713)** completing `update`. Commit: `refactor(stage1): 6.14 service update persist`
-- [ ] **6.15 [A] service: delete** (owner check via `canDeleteSubscription`, exact denial shape; the debt/payment reversal logic verbatim, in a transaction if the baseline used one). Commit: `refactor(stage1): 6.15 service delete`
-- [ ] **6.16 [A] service: checkIn, checkin:create, getHistory.** Commit: `refactor(stage1): 6.16 service checkin history`
+- [x] **6.9 [A] checkins repository** (`checkins.repo.js`: `insertCheckin`). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.9 checkins repo`
+- [x] **6.10 [A] service: create** (`subscriptions.service.js` created; method `create` in `withTransaction` exactly where the baseline used a transaction; calls rules and money functions in the same order as the inline code). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.10 subscriptions service create`
+- [ ] **6.11 [A] service: renew.** Commit: `refactor(stage1): 6.11 subscriptions service renew`
+- [ ] **6.12 [A] service: freeze.** Commit: `refactor(stage1): 6.12 subscriptions service freeze`
+- [ ] **6.13 [A] service: unfreeze.** Commit: `refactor(stage1): 6.13 subscriptions service unfreeze`
+- [ ] **6.14 [A] service: check-in operations** (`checkIn`, `createCheckin`). Commit: `refactor(stage1): 6.14 subscriptions service checkin`
+- [ ] **6.15 [A] service: update and history** (`update`, `getHistory`). Commit: `refactor(stage1): 6.15 subscriptions service update and history`
+- [ ] **6.16 [A] service: delete** (`deleteSubscription`, enforcing `canDeleteSubscription(role)`). Commit: `refactor(stage1): 6.16 subscriptions service delete`
   - Verify for 6.10 to 6.16 (all `[A]`): shape check on `subscriptions.service.js`; `G-FAST`.
 
 Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for each: `G-MAIN:05` and `G-MAIN:06`):

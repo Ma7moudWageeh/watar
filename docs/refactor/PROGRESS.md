@@ -147,3 +147,4 @@
 6.7 subscriptions-repo-reads 2026-11-08
 6.8 subscriptions-repo-writes 2026-11-08
 6.9 checkins-repo 2026-11-08
+6.10 subscriptions-service-create 2026-11-08
