@@ -27,14 +27,5 @@ ipcMain.handle('expenses:create', async (event, { title, amount, category, descr
 });
 
 ipcMain.handle('expenses:delete', async (event, { id, userRole }) => {
-  try {
-    if (userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can delete expenses.' };
-    }
-
-    db.prepare('DELETE FROM expenses WHERE id = ?').run(id);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.expenses.delete({ id, userRole });
 });
