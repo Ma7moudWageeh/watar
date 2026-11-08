@@ -2462,7 +2462,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Create: exports `printHtml(...)` containing the off-screen `BrowserWindow` creation, load, `executeJavaScript`, print options and cleanup, verbatim (same options and same call order as the baseline; electron allowed in `printing/`).
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.5 add print window`
-- [ ] **7.6 [A] `services/receipt.service.js`**
+- [x] **7.6 [A] `services/receipt.service.js`**
   - Create: `createReceiptService({ fsAdapter })` with `printReceipt(data)` orchestrating: asset path (7.2) -> read `bill.html` and `logo.png` -> data URI -> template (7.3) -> print window (7.5); returns the exact legacy result shape. `fs` reading is allowed in services.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 7.6 add receipt service`

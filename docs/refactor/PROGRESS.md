@@ -170,3 +170,4 @@
 7.3 add-receipt-template 2026-11-08
 7.4 add-branding-provider 2026-11-08
 7.5 add-print-window 2026-11-08
+7.6 add-receipt-service 2026-11-08
