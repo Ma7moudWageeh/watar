@@ -473,13 +473,12 @@ function createClientsService(deps) {
             );
 
             try {
-              const txDate = (clock ? clock.now() : new Date()).toISOString().split('T')[0];
               repos.clients.insertTransaction(
                 clientId,
                 'INCOME',
                 paidAmount,
                 'MEMBERSHIP',
-                txDate,
+                null,
                 `New Member Subscription - Paid: ${paidAmount} EGP, Due: ${remainingAmount} EGP`
               );
             } catch (e) {}

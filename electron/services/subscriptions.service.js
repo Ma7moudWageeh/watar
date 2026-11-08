@@ -254,7 +254,7 @@ function createSubscriptionsService(deps = {}) {
       }
 
       const targetClientId = clientId || sub.client_id;
-      const today = getTodayStr();
+      const today = (clock && typeof clock.now === 'function' ? clock.now() : new Date()).toISOString().split('T')[0];
       const freezeReason = reason || null;
 
       const freezeData = calculateFreeze({
@@ -316,7 +316,7 @@ function createSubscriptionsService(deps = {}) {
       }
 
       const targetClientId = clientId || sub.client_id;
-      const today = getTodayStr();
+      const today = (clock && typeof clock.now === 'function' ? clock.now() : new Date()).toISOString().split('T')[0];
 
       const result = withTransaction(db, () => {
         let unfreezeRes;

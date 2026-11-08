@@ -268,6 +268,13 @@ function createClientsRepository(db) {
     },
 
     insertTransaction(clientId, type, amount, category, date, notes) {
+      if (date === undefined || date === null) {
+        return db.prepare(`
+          INSERT INTO transactions (
+            client_id, type, amount, category, date, notes
+          ) VALUES (?, ?, ?, ?, date('now', 'localtime'), ?)
+        `).run(clientId, type, amount, category, notes);
+      }
       return db.prepare(`
         INSERT INTO transactions (
           client_id, type, amount, category, date, notes
