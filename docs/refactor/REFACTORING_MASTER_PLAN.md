@@ -2450,7 +2450,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Create: `scripts/verify/steps/7.2.cjs` asserting for `bill.html` and `logo.png`, in both modes with fake env values, that the result equals the F8 expression evaluated by hand.
   - Verify: `node scripts/verify/steps/7.2.cjs` prints `OK 7.2`; `G-FAST`.
   - Commit: `refactor(stage1): 7.2 add resource paths`
-- [ ] **7.3 [A] `printing/receiptTemplate.js` (pure)**
+- [x] **7.3 [A] `printing/receiptTemplate.js` (pure)**
   - Create: exports `buildReceiptHtml(templateHtml, receiptData, logoDataUri)` (and any helper the baseline uses to substitute fields), code verbatim from `print.ipc.js`, no `fs`, no `electron`.
   - Verify: shape-style `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.3 add receipt template`
