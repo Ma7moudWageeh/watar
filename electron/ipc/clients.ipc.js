@@ -197,11 +197,7 @@ const handleDeletePhoto = (clientId) => {
 };
 
 ipcMain.handle('clients:deletePhoto', async (event, clientId) => {
-  try {
-    return handleDeletePhoto(clientId);
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.clients.deletePhoto(clientId);
 });
 
 ipcMain.handle('clients:removePhoto', async (event, args) => {

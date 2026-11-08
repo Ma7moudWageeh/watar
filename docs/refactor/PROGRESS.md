@@ -133,3 +133,4 @@
 5.15 wire-clients-update 2026-11-08
 5.16 wire-clients-delete 2026-11-08
 5.17 wire-clients-uploadphoto 2026-11-08
+5.18 wire-clients-deletephoto 2026-11-08
