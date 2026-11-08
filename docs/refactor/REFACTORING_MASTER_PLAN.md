@@ -2264,7 +2264,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
 - [x] **2.16 [A] packages repo and service.** Read `.baseline/electron/ipc/packages.ipc.js` (all). Service methods: `getAll`, `getById`, `create`, `update`, `toggleActive`, `delete`; owner checks via `canManagePackages` with the exact denial shape. Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 2.16 add packages repo and service`
 - [x] **2.17 [W] Wire `packages:getAll` and `packages:getById`.** Verify: `G-MAIN:03`. Commit: `refactor(stage1): 2.17 wire packages reads`
 - [x] **2.18 [W] Wire `packages:create`.** Verify: `G-MAIN:03`, `G-MAIN:15`. Commit: `refactor(stage1): 2.18 wire packages create`
-- [ ] **2.19 [W] Wire `packages:update`.** Verify: `G-MAIN:03`, `G-MAIN:15`. Commit: `refactor(stage1): 2.19 wire packages update`
+- [x] **2.19 [W] Wire `packages:update`.** Verify: `G-MAIN:03`, `G-MAIN:15`. Commit: `refactor(stage1): 2.19 wire packages update`
 - [ ] **2.20 [W] Wire `packages:toggleActive`.** Verify: `G-MAIN:03`, `G-MAIN:15`. Commit: `refactor(stage1): 2.20 wire packages toggleActive`
 - [ ] **2.21 [W] Wire `packages:delete`.** Verify: `G-MAIN:03`, `G-MAIN:15`. Commit: `refactor(stage1): 2.21 wire packages delete`
 - [ ] **2.22 [R] Clean `packages.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:03`. Commit: `refactor(stage1): 2.22 clean packages ipc`

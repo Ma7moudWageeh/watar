@@ -78,3 +78,4 @@
 2.16 add-packages-repo-and-service 2026-11-08
 2.17 wire-packages-reads 2026-11-08
 2.18 wire-packages-create 2026-11-08
+2.19 wire-packages-update 2026-11-08

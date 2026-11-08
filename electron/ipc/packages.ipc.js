@@ -15,21 +15,7 @@ ipcMain.handle('packages:create', async (event, { title, duration_days, default_
 });
 
 ipcMain.handle('packages:update', async (event, { id, title, duration_days, default_price, description, userRole }) => {
-  try {
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can update membership packages.' };
-    }
-
-    const update = db.prepare(`
-      UPDATE packages 
-      SET title = ?, duration_days = ?, default_price = ?, description = ?
-      WHERE id = ?
-    `);
-    update.run(title, duration_days, default_price, description, id);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.packages.update({ id, title, duration_days, default_price, description, userRole });
 });
 
 ipcMain.handle('packages:toggleActive', async (event, { id, userRole }) => {
