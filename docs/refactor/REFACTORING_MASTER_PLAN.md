@@ -2330,7 +2330,7 @@ Handler map: `reports:getSummary` L42-L66, `reports:getDashboardMetrics` L67-L12
 - [x] **4.14 [W] Wire `reports:getDashboardMetrics`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.14 wire reports getDashboardMetrics`
 - [x] **4.15 [W] Wire `reports:getClientDistribution`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.15 wire reports getClientDistribution`
 - [x] **4.16 [W] Wire `reports:getHistoricalMonthlyData`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.16 wire reports getHistoricalMonthlyData`
-- [ ] **4.17 [R] Clean `reports.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 4.17 clean reports ipc`
+- [x] **4.17 [R] Clean `reports.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 4.17 clean reports ipc`
 - [ ] **4.18 [V] Phase 4 exit.** `git tag phase-4-done`. Commit: none.
 
 ---
