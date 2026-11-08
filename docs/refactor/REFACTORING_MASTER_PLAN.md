@@ -2500,7 +2500,7 @@ Telegram rules to preserve: automated backup every 24h; offline backups are queu
 
 Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per step in brackets):
 - [x] **8.13 [W]** `backup:getBackupPath` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.13 wire backup getBackupPath`
-- [ ] **8.14 [W]** `backup:openBackupFolder` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.14 wire backup openBackupFolder`
+- [x] **8.14 [W]** `backup:openBackupFolder` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.14 wire backup openBackupFolder`
 - [ ] **8.15 [W]** `backup:getBackupInfo` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.15 wire backup getBackupInfo`
 - [ ] **8.16 [W]** `backup:getAutoBackupsList` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.16 wire backup getAutoBackupsList`
 - [ ] **8.17 [W]** `backup:create` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.17 wire backup create`

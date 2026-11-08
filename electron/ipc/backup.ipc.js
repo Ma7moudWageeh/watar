@@ -690,20 +690,7 @@ ipcMain.handle('backup:getBackupPath', async () => {
 });
 
 ipcMain.handle('backup:openBackupFolder', async () => {
-  try {
-    const userData = app.getPath('userData');
-    const autoBackupsDir = path.join(userData, 'auto_backups');
-    if (!fs.existsSync(autoBackupsDir)) {
-      fs.mkdirSync(autoBackupsDir, { recursive: true });
-    }
-    const openErr = await shell.openPath(autoBackupsDir);
-    if (openErr) {
-      return { success: false, error: openErr };
-    }
-    return { success: true, path: autoBackupsDir };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.backupPaths.openBackupFolder();
 });
 
 ipcMain.handle('backup:retryPendingSync', async () => {
