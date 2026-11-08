@@ -2354,7 +2354,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Create: `scripts/verify/steps/5.3.cjs` with at least 12 input/output asserts per money function, with expected values computed by hand from the baseline expressions.
   - Verify: `node scripts/verify/steps/5.3.cjs` prints `OK 5.3`; `G-FAST`.
   - Commit: `refactor(stage1): 5.3 add client code and money domain`
-- [ ] **5.4 [A] clients repository, reads**
+- [x] **5.4 [A] clients repository, reads**
   - Create: `electron/repositories/clients.repo.js` (R-REPO) with the SQL of `getAll`, `getStats`, `getById`, `getPayments`, `getTodayBirthdays` and shared lookups.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.4 clients repo reads`
