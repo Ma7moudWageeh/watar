@@ -578,23 +578,7 @@ ipcMain.handle('backup:getBackupInfo', async (_event, filePath) => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 ipcMain.handle('backup:getTelegramConfig', async () => {
-  try {
-    const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN ('telegram_chat_id', 'telegram_backup_enabled', 'telegram_last_sent_date', 'telegram_verified', 'telegram_pending_sync')`).all();
-    const configMap = {};
-    for (const r of rows) configMap[r.key] = r.value;
-    return {
-      success: true,
-      chatId: configMap['telegram_chat_id'] || '',
-      enabled: configMap['telegram_backup_enabled'] === '1',
-      verified: configMap['telegram_verified'] === '1',
-      pendingSync: configMap['telegram_pending_sync'] === '1',
-      lastSentDate: configMap['telegram_last_sent_date'] || null,
-      officialBotUsername: OFFICIAL_BOT_USERNAME
-    };
-  } catch (err) {
-    console.error('[backup:getTelegramConfig] Error:', err);
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.telegramConfig.getTelegramConfig();
 });
 
 ipcMain.handle('backup:saveTelegramConfig', async (_event, config = {}) => {

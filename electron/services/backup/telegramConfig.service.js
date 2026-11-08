@@ -39,7 +39,7 @@ function createTelegramConfigService({
         success: true,
         chatId: configMap.telegram_chat_id || '',
         enabled: configMap.telegram_backup_enabled === '1',
-        isVerified: configMap.telegram_verified === '1',
+        verified: configMap.telegram_verified === '1',
         pendingSync: configMap.telegram_pending_sync === '1',
         lastSentDate: configMap.telegram_last_sent_date || null,
         officialBotUsername: OFFICIAL_BOT_USERNAME
