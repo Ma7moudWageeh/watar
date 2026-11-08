@@ -518,19 +518,8 @@ async function syncPendingTelegramBackup() {
   }
 }
 
-// Trigger daily snapshot silently 5 seconds after startup
-setTimeout(() => {
-  runAutoDailyBackup().then(() => {
-    syncPendingTelegramBackup().catch(() => {});
-  });
-}, 5000);
-
-// Background interval every 20 minutes to enforce 24-hour cycle and retry pending syncs
-setInterval(() => {
-  runAutoDailyBackup().then(() => {
-    syncPendingTelegramBackup().catch(() => {});
-  });
-}, 20 * 60 * 1000);
+// Background scheduler: enforces 24-hour cycle and retries pending syncs
+getContainer().services.backupScheduler.start();
 
 // ══════════════════════════════════════════════════════════════════════════════
 // IPC HANDLERS

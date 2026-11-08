@@ -207,3 +207,4 @@
 8.31 wire-backup-exportjson 2026-11-08
 8.32 wire-backup-importjson 2026-11-08
 8.33 wire-backup-factoryreset 2026-11-08
+8.34 scheduler-wiring 2026-11-08
