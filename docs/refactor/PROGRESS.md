@@ -135,3 +135,4 @@
 5.17 wire-clients-uploadphoto 2026-11-08
 5.18 wire-clients-deletephoto 2026-11-08
 5.19 wire-clients-removephoto 2026-11-08
+5.20 wire-clients-settledebt 2026-11-08
