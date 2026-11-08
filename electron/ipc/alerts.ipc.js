@@ -137,26 +137,6 @@ ipcMain.handle('notifications:getAll', async () => {
 });
 
 ipcMain.handle('notifications:getTodayBirthdays', async () => {
-  try {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const mmdd = `${month}-${day}`;
-    const ddmm = `${day}/${month}`;
-
-    const rows = db.prepare(`
-      SELECT id, id as client_id, name, name as client_name, phone, phone as client_phone, date_of_birth, profile_photo, client_code 
-      FROM clients 
-      WHERE strftime('%m-%d', date_of_birth) = ? 
-         OR date_of_birth LIKE ?
-         OR date_of_birth LIKE ?
-      ORDER BY name ASC
-    `).all(mmdd, `%-${mmdd}%`, `${ddmm}%`);
-
-    return { success: true, birthdays: rows };
-  } catch (err) {
-    console.error('Failed to get birthdays:', err);
-    return { success: false, birthdays: [] };
-  }
+  return getContainer().services.alerts.notificationsGetTodayBirthdays();
 });
 
