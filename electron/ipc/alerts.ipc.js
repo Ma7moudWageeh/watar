@@ -129,11 +129,7 @@ ipcMain.handle('alerts:getCounts', async () => {
 });
 
 ipcMain.handle('alerts:getAll', async () => {
-  try {
-    return getAllAlertsData();
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.alerts.getAll();
 });
 
 ipcMain.handle('notifications:getAll', async () => {
