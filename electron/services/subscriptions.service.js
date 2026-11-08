@@ -3,6 +3,7 @@
 const { withTransaction } = require('../core/db/transaction');
 const {
   calculateSubscriptionPeriod,
+  calculateRenewalPeriod,
   determineInitialStatus
 } = require('../domain/subscriptionRules');
 const { calculateSubscriptionPricing } = require('../domain/money');
@@ -125,8 +126,109 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function renew(args = {}) {
+    try {
+      runSync();
+
+      const {
+        client_id,
+        package_id,
+        start_date,
+        price,
+        paid_amount,
+        note,
+        stack_after_current,
+        stackAfterCurrent
+      } = args;
+
+      const pkg = repos.subscriptions.getPackageById(package_id) || repos.subscriptions.getPlanById(package_id);
+      if (!pkg) return { error: 'Package not found' };
+
+      const durationDays = pkg.duration_days || 30;
+      const pricing = calculateSubscriptionPricing({
+        price,
+        defaultPrice: pkg.default_price || pkg.price || 0,
+        paid_amount
+      });
+      const subPrice = pricing.price;
+      const amountPaid = pricing.paidAmount;
+      const remainingAmount = pricing.remainingAmount;
+      const today = getTodayStr();
+
+      const latestSub = repos.subscriptions.getLatestByClient(client_id);
+      const shouldStack = (stack_after_current !== undefined
+        ? Boolean(stack_after_current)
+        : (stackAfterCurrent !== undefined ? Boolean(stackAfterCurrent) : true));
+
+      const { startDate: startDateStr, endDate: endDateStr } = calculateRenewalPeriod({
+        latestSubEndDate: latestSub ? latestSub.end_date : null,
+        requestedStartDate: start_date,
+        durationDays,
+        today,
+        shouldStack
+      });
+
+      const subId = withTransaction(db, () => {
+        if (startDateStr <= today) {
+          repos.subscriptions.expireActiveSubscriptions(client_id);
+        }
+
+        const res = repos.subscriptions.insertSubscription({
+          clientId: client_id,
+          packageId: package_id,
+          startDate: startDateStr,
+          endDate: endDateStr,
+          durationDays,
+          price: subPrice,
+          paidAmount: amountPaid,
+          remainingAmount,
+          status: 'active'
+        });
+
+        const newSubId = res.lastInsertRowid;
+
+        repos.subscriptions.updateClientOnRenew(client_id, endDateStr);
+
+        repos.subscriptions.insertPayment({
+          clientId: client_id,
+          subscriptionId: newSubId,
+          amount: amountPaid,
+          type: 'renewal',
+          note: note || `Renewal: ${pkg.title}`
+        });
+
+        repos.subscriptions.insertTransaction({
+          clientId: client_id,
+          subscriptionId: newSubId,
+          type: 'INCOME',
+          amount: amountPaid,
+          category: 'MEMBERSHIP',
+          notes: note || `Renewal: ${pkg.title}`
+        });
+
+        return newSubId;
+      });
+
+      runSync();
+
+      return {
+        success: true,
+        subscription_id: subId,
+        start_date: startDateStr,
+        end_date: endDateStr,
+        duration_days: durationDays,
+        price: subPrice,
+        paid_amount: amountPaid,
+        remaining_amount: remainingAmount
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
-    create
+    create,
+    renew
   };
 }
 

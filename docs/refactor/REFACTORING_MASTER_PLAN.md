@@ -2416,7 +2416,7 @@ Persistence and orchestration:
 - [x] **6.8 [A] subscriptions repository, writes** (inserts, updates, status updates, client updates, payment and transaction inserts, check-in inserts, delete). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.8 subscriptions repo writes`
 - [x] **6.9 [A] checkins repository** (`checkins.repo.js`: `insertCheckin`). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.9 checkins repo`
 - [x] **6.10 [A] service: create** (`subscriptions.service.js` created; method `create` in `withTransaction` exactly where the baseline used a transaction; calls rules and money functions in the same order as the inline code). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 6.10 subscriptions service create`
-- [ ] **6.11 [A] service: renew.** Commit: `refactor(stage1): 6.11 subscriptions service renew`
+- [x] **6.11 [A] service: renew.** Commit: `refactor(stage1): 6.11 subscriptions service renew`
 - [ ] **6.12 [A] service: freeze.** Commit: `refactor(stage1): 6.12 subscriptions service freeze`
 - [ ] **6.13 [A] service: unfreeze.** Commit: `refactor(stage1): 6.13 subscriptions service unfreeze`
 - [ ] **6.14 [A] service: check-in operations** (`checkIn`, `createCheckin`). Commit: `refactor(stage1): 6.14 subscriptions service checkin`
