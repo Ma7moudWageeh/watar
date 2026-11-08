@@ -15,6 +15,8 @@ function buildContainer() {
   const { createPaymentsService } = require('../services/payments.service'); services.payments = createPaymentsService({ db, repos, clock, events });
   const { createExpensesRepository } = require('../repositories/expenses.repo'); repos.expenses = createExpensesRepository(db);
   const { createExpensesService } = require('../services/expenses.service'); services.expenses = createExpensesService({ db, repos, clock, events });
+  const { createPackagesRepository } = require('../repositories/packages.repo'); repos.packages = createPackagesRepository(db);
+  const { createPackagesService } = require('../services/packages.service'); services.packages = createPackagesService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {

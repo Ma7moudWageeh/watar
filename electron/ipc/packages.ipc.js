@@ -1,23 +1,13 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 ipcMain.handle('packages:getAll', async () => {
-  try {
-    const packages = db.prepare('SELECT * FROM packages ORDER BY is_active DESC, default_price ASC').all();
-    return { success: true, packages };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.packages.getAll();
 });
 
 ipcMain.handle('packages:getById', async (event, { id }) => {
-  try {
-    const package = db.prepare('SELECT * FROM packages WHERE id = ?').get(id);
-    if (!package) return { error: 'Package not found' };
-    return { success: true, package };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.packages.getById({ id });
 });
 
 ipcMain.handle('packages:create', async (event, { title, duration_days, default_price, description, userRole }) => {
