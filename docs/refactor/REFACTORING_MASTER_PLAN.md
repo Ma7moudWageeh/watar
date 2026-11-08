@@ -2311,7 +2311,7 @@ Handler map (baseline lines): `alerts:getExpiringSoon` L10-L49, `alerts:getExpir
   - Create: `electron/domain/alertRules.js` with the pure calculations found in the handlers (days-until-expiry, expiring-soon window, birthday matching by month and day, priority). Functions take the reference date as a parameter (`now`); no `new Date()` with no arguments (the service passes `new Date()`).
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 4.1 add alert rules`
-- [ ] **4.2 [A] alerts repository** (`alerts.repo.js`, R-REPO; SQL of all 6 handlers). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.2 add alerts repo`
+- [x] **4.2 [A] alerts repository** (`alerts.repo.js`, R-REPO; SQL of all 6 handlers). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.2 add alerts repo`
 - [ ] **4.3 [A] alerts service** (`alerts.service.js`, R-SERVICE; methods `getExpiringSoon`, `getExpired`, `getCounts`, `getAll`, `notificationsGetAll`, `notificationsGetTodayBirthdays`; uses `alertRules`). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.3 add alerts service`
 - [ ] **4.4 [W] Wire `alerts:getExpiringSoon`** (container registration included). Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.4 wire alerts getExpiringSoon`
 - [ ] **4.5 [W] Wire `alerts:getExpired`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.5 wire alerts getExpired`
