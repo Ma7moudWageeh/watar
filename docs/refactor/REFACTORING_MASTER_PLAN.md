@@ -2377,7 +2377,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
 
 Wiring (one handler per step, R-WIRE; container registration in 5.9; each Verify is `G-MAIN:04` unless noted):
 - [x] **5.9 [W]** `clients:getAll`. Commit: `refactor(stage1): 5.9 wire clients getAll`
-- [ ] **5.10 [W]** `clients:getById`. Commit: `refactor(stage1): 5.10 wire clients getById`
+- [x] **5.10 [W]** `clients:getById`. Commit: `refactor(stage1): 5.10 wire clients getById`
 - [ ] **5.11 [W]** `clients:getPayments`. Commit: `refactor(stage1): 5.11 wire clients getPayments`
 - [ ] **5.12 [W]** `clients:getStats`. Commit: `refactor(stage1): 5.12 wire clients getStats`
 - [ ] **5.13 [W]** `clients:getTodayBirthdays`. Commit: `refactor(stage1): 5.13 wire clients getTodayBirthdays`
