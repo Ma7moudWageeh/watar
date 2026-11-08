@@ -631,33 +631,6 @@ ipcMain.handle('backup:importJson', async (event, data = {}) => {
   return getContainer().services.jsonData.importJson(data);
 });
 
-ipcMain.handle('backup:factoryReset', async (event, { userRole, confirmationPhrase }) => {
-  try {
-    if (userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can reset application data.' };
-    }
-    if (confirmationPhrase !== 'DELETE ALL DATA') {
-      return { error: 'Confirmation phrase does not match. Type DELETE ALL DATA exactly.' };
-    }
-
-    const resetTxn = db.transaction(() => {
-      db.prepare('DELETE FROM payments').run();
-      db.prepare('DELETE FROM body_progress').run();
-      db.prepare('DELETE FROM subscriptions').run();
-      db.prepare('DELETE FROM expenses').run();
-      db.prepare('DELETE FROM alerts').run();
-      db.prepare('DELETE FROM clients').run();
-      db.prepare("DELETE FROM users WHERE role != 'owner'").run();
-      db.prepare('DELETE FROM packages').run();
-      const insertPkg = db.prepare('INSERT INTO packages (title, duration_days, default_price) VALUES (?, ?, ?)');
-      insertPkg.run('1 Month', 30, 200);
-      insertPkg.run('3 Months', 90, 500);
-      insertPkg.run('Annual', 365, 1500);
-    });
-
-    resetTxn();
-    return { success: true, message: 'All application data has been reset. Owner account retained.' };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('backup:factoryReset', async (event, data = {}) => {
+  return getContainer().services.factoryReset.factoryReset(data);
 });

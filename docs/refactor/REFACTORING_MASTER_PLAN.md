@@ -2519,7 +2519,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 - [x] **8.30 [W]** `backup:exportFinancialsCsv` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.30 wire backup exportFinancialsCsv`
 - [x] **8.31 [W]** `backup:exportJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.31 wire backup exportJson`
 - [x] **8.32 [W]** `backup:importJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.32 wire backup importJson`
-- [ ] **8.33 [W]** `backup:factoryReset` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.33 wire backup factoryReset`
+- [x] **8.33 [W]** `backup:factoryReset` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.33 wire backup factoryReset`
 - [ ] **8.34 [W] Scheduler and boot-time hooks**
   - Modify: `backup.ipc.js` (and `main.js` only if F11 shows a timer there): replace the module-level timer/auto-backup start by `backupScheduler.start(...)` at the SAME position and with the same intervals and initial delays.
   - Verify: `G-MAIN:12` (includes `12b-auto-backup-boot`), `G-MAIN:11`.
