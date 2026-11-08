@@ -18,33 +18,7 @@ ipcMain.handle('auth:setupOwner', async (event, { fullName, username, password, 
 });
 
 ipcMain.handle('auth:login', async (event, { username, password }) => {
-  try {
-    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-    if (!user) {
-      return { error: 'Invalid username or password.' };
-    }
-
-    const isValid = bcrypt.compareSync(password, user.password);
-    if (!isValid) {
-      return { error: 'Invalid username or password.' };
-    }
-
-    const rawRole = (user.role || '').toLowerCase();
-    const isPrimaryOwner = Number(user.id) === 1;
-    const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
-
-    return {
-      success: true,
-      user: {
-        id: user.id,
-        fullName: user.full_name,
-        username: user.username,
-        role: normalizedRole
-      }
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.login({ username, password });
 });
 
 ipcMain.handle('auth:verifyPin', async (event, { pin }) => {
