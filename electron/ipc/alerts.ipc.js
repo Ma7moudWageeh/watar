@@ -125,69 +125,7 @@ function getAllAlertsData() {
 }
 
 ipcMain.handle('alerts:getCounts', async () => {
-  try {
-    db.syncAllSubscriptionStatuses(db);
-    const today = new Date().toISOString().split('T')[0];
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const mmdd = `${month}-${day}`;
-    const ddmm = `${day}/${month}`;
-
-    const expiringCountRow = db.prepare(`
-      SELECT COUNT(*) as count
-      FROM subscriptions s
-      WHERE DATE(s.end_date) >= DATE(?)
-        AND DATE(s.end_date) <= DATE(?, '+1 day')
-        AND (s.status IS NULL OR s.status != 'expired')
-        AND NOT EXISTS (
-          SELECT 1 FROM subscriptions s2
-          WHERE s2.client_id = s.client_id
-            AND s2.id != s.id
-            AND (
-              (s2.status = 'active' AND DATE(s2.end_date) >= DATE(?))
-              OR s2.status = 'frozen'
-            )
-            AND DATE(s2.end_date) > DATE(s.end_date)
-        )
-    `).get(today, today, today);
-
-    const expiredTodayCountRow = db.prepare(`
-      SELECT COUNT(*) as count
-      FROM subscriptions s
-      JOIN clients c ON s.client_id = c.id
-      WHERE (s.status = 'expired' OR DATE(s.end_date) <= DATE(?))
-        AND DATE(s.end_date) = DATE(?)
-        AND NOT EXISTS (
-          SELECT 1 FROM subscriptions s2
-          WHERE s2.client_id = s.client_id
-            AND s2.id != s.id
-            AND (
-              (s2.status = 'active' AND DATE(s2.end_date) > DATE(?))
-              OR s2.status = 'frozen'
-            )
-            AND DATE(s2.end_date) > DATE(s.end_date)
-        )
-    `).get(today, today);
-
-    const birthdayCountRow = db.prepare(`
-      SELECT COUNT(*) as count
-      FROM clients
-      WHERE strftime('%m-%d', date_of_birth) = ?
-         OR date_of_birth LIKE ?
-         OR date_of_birth LIKE ?
-    `).get(mmdd, `%-${mmdd}%`, `${ddmm}%`);
-
-    return {
-      success: true,
-      expiring_soon_count: expiringCountRow.count,
-      expired_today_count: expiredTodayCountRow.count,
-      birthday_count: birthdayCountRow.count,
-      total_alerts: expiringCountRow.count + expiredTodayCountRow.count + birthdayCountRow.count
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.alerts.getCounts();
 });
 
 ipcMain.handle('alerts:getAll', async () => {

@@ -2315,7 +2315,7 @@ Handler map (baseline lines): `alerts:getExpiringSoon` L10-L49, `alerts:getExpir
 - [x] **4.3 [A] alerts service** (`alerts.service.js`, R-SERVICE; methods `getExpiringSoon`, `getExpired`, `getCounts`, `getAll`, `notificationsGetAll`, `notificationsGetTodayBirthdays`; uses `alertRules`). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.3 add alerts service`
 - [x] **4.4 [W] Wire `alerts:getExpiringSoon`** (container registration included). Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.4 wire alerts getExpiringSoon`
 - [x] **4.5 [W] Wire `alerts:getExpired`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.5 wire alerts getExpired`
-- [ ] **4.6 [W] Wire `alerts:getCounts`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.6 wire alerts getCounts`
+- [x] **4.6 [W] Wire `alerts:getCounts`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.6 wire alerts getCounts`
 - [ ] **4.7 [W] Wire `alerts:getAll`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.7 wire alerts getAll`
 - [ ] **4.8 [W] Wire `notifications:getAll`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.8 wire notifications getAll`
 - [ ] **4.9 [W] Wire `notifications:getTodayBirthdays`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.9 wire notifications birthdays`
