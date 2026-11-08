@@ -34,6 +34,7 @@ app.whenReady().then(async () => {
   if (!gate.ok) { app.quit(); return; }
 
   createWindow();
+  require('./core/events').emit('app:launched');
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

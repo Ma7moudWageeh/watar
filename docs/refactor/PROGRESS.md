@@ -210,3 +210,28 @@
 8.34 scheduler-wiring 2026-11-08
 8.35 clean-backup-ipc 2026-11-08
 8.36 phase-8-done 2026-11-08
+9.1 verify-ipc-enforced-14 2026-11-08
+9.2 verify-coverage-channels-82 2026-11-08
+9.3 full-gate-main-17-scenarios 2026-11-08
+9.4 backend-loc-architecture-metrics 2026-11-08
+9.5 stage1-backend-done 2026-11-08
+
+### Backend Architecture & Metrics Summary (Phase 9 Closeout)
+- **IPC Controllers (14/14 Enforced):**
+  - All 14 IPC files reduced from 4,552 lines (baseline) to 425 lines (91% reduction).
+  - Every IPC file is well below the 120-line ceiling:
+    `alerts.ipc.js` (27), `auth.ipc.js` (40), `backup.ipc.js` (107), `bodyProgress.ipc.js` (15), `clients.ipc.js` (53), `expenses.ipc.js` (15), `packages.ipc.js` (28), `payments.ipc.js` (11), `print.ipc.js` (9), `reports.ipc.js` (19), `settings.ipc.js` (13), `shell.ipc.js` (16), `subscriptions.ipc.js` (41), `updater.ipc.js` (31).
+- **Core Files:**
+  - `electron/main.js`: 47 lines (target < 80)
+  - `electron/db.js`: 44 lines (target < 120)
+  - `electron/schema.js`: 20 lines (target < 120)
+- **Clean Layer Separation:**
+  - `electron/domain/`: Pure functional domain calculations with zero clock reads and zero external dependencies (`clientCode.js`, `money.js`, `subscriptionRules.js`, `reportRules.js`, `alertRules.js`).
+  - `electron/repositories/`: Single-responsibility SQL data-access modules (`users`, `packages`, `clients`, `subscriptions`, `checkins`, `payments`, `expenses`, `bodyProgress`, `alerts`, `reports`, `appSettings`, `receipt`, `backupData`).
+  - `electron/services/`: High-level business orchestrators with clear dependency injection (`auth`, `packages`, `clients`, `subscriptions`, `payments`, `expenses`, `bodyProgress`, `alerts`, `reports`, `settings`, `receipt`, and `backup/*`).
+  - `electron/integrations/`: Safe hardware and external clients (`fs/photoStorage`, `fs/zipArchive`, `telegram/telegramHttp`, `printing`).
+  - `electron/bootstrap/container.js`: Strict composition root injecting dependencies into services without business logic.
+- **Contract & Scenario Verification:**
+  - 82/82 IPC channels covered (0 excluded).
+  - 17/17 differential regression scenarios passing against baseline with 0 divergence.
+  - Frozen hashes, no-secrets, no-long-dash, and layer checks all passing cleanly.

@@ -2531,12 +2531,12 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 
 ## PHASE 9: BACKEND CLOSEOUT
 
-- [ ] **9.1 [W] Final container.** Review `container.js`: it must create every repository and service registered in Phases 2 to 8 in dependency order and expose them as `repos.*` and `services.*` (plus `platform`). No logic. Verify: `G-MAIN`. Commit: `refactor(stage1): 9.1 finalize container`
-- [ ] **9.2 [W] `app:launched` event.** Modify `electron/main.js` only: after the window is created (F3), add `require('./core/events').emit('app:launched');`. No listeners exist in Stage 1. Verify: `G-MAIN`. Commit: `refactor(stage1): 9.2 emit app launched event`
-- [ ] **9.3 [V] Backend size audit.** Run `node scripts/refactor/loc.cjs`. Targets: every `ipc/*.ipc.js` under 120 lines, `main.js` under 80, `db.js` under 120, `schema.js` under 120. Report exceptions with reasons; do not refactor further without asking. Commit: none.
-- [ ] **9.4 [V] Strict layers.** `backendExempt` must be empty and `ipcEnforced` must list all 14 ipc files. Set it so, then run `node scripts/verify/layers.cjs --strict`. Fix only violations in files created by this plan. Verify: `OK layers (strict)`. Commit: `refactor(stage1): 9.4 strict layers backend`
-- [ ] **9.5 [V] Backend exit gate.** Verify: `G-MAIN` (full), `node scripts/verify/diff-ipc.cjs --self` identical. `git tag backend-done`. Commit: none.
-- [ ] **9.6 [H] Human smoke of the whole backend** (Appendix B, all sections). Wait for `CONTINUE`.
+- [x] **9.1 [W] Final container.** Review `container.js`: it must create every repository and service registered in Phases 2 to 8 in dependency order and expose them as `repos.*` and `services.*` (plus `platform`). No logic. Verify: `G-MAIN`. Commit: `refactor(stage1): 9.1 finalize container`
+- [x] **9.2 [W] `app:launched` event.** Modify `electron/main.js` only: after the window is created (F3), add `require('./core/events').emit('app:launched');`. No listeners exist in Stage 1. Verify: `G-MAIN`. Commit: `refactor(stage1): 9.2 emit app launched event`
+- [x] **9.3 [V] Backend size audit.** Run `node scripts/refactor/loc.cjs`. Targets: every `ipc/*.ipc.js` under 120 lines, `main.js` under 80, `db.js` under 120, `schema.js` under 120. Report exceptions with reasons; do not refactor further without asking. Commit: none.
+- [x] **9.4 [V] Strict layers.** `backendExempt` must be empty and `ipcEnforced` must list all 14 ipc files. Set it so, then run `node scripts/verify/layers.cjs --strict`. Fix only violations in files created by this plan. Verify: `OK layers (strict)`. Commit: `refactor(stage1): 9.4 strict layers backend`
+- [x] **9.5 [V] Backend exit gate.** Verify: `G-MAIN` (full), `node scripts/verify/diff-ipc.cjs --self` identical. `git tag backend-done`. Commit: none.
+- [x] **9.6 [H] Human smoke of the whole backend** (Appendix B, all sections). Wait for `CONTINUE`.
 
 ---
 ## PHASE 10: RENDERER FOUNDATIONS (React 19, ESM)
