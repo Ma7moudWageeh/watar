@@ -4,7 +4,8 @@
     "electron/ipc/shell.ipc.js",
     "electron/ipc/updater.ipc.js",
     "electron/ipc/bodyProgress.ipc.js",
-    "electron/ipc/settings.ipc.js"
+    "electron/ipc/settings.ipc.js",
+    "electron/ipc/payments.ipc.js"
   ],
   "frontendEnforce": false,
   "frontendExempt": [],
