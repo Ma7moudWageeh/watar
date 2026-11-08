@@ -43,18 +43,5 @@ ipcMain.handle('auth:createAdmin', async (event, { fullName, username, password,
 });
 
 ipcMain.handle('auth:deleteUser', async (event, { id, requestingRole }) => {
-  try {
-    if (requestingRole !== 'owner') {
-      return { error: 'Unauthorized.' };
-    }
-    const user = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id);
-    if (!user) return { error: 'User not found.' };
-    if (Number(id) === 1 || (user.role === 'owner' && Number(user.id) === 1)) {
-      return { error: 'Cannot delete the owner account.' };
-    }
-    db.prepare('DELETE FROM users WHERE id = ?').run(id);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.deleteUser({ id, requestingRole });
 });
