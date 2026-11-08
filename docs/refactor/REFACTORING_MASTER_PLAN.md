@@ -2661,7 +2661,7 @@ Known API call sites (baseline): `reports.getDashboardMetrics` L67, `alerts.getC
 - [x] **11.3 [W] Dashboard API calls through the facade** (L67-L73, L308), remove from `frontendExempt`. Verify: `G-UI:dashboard`. Commit: `refactor(stage1): 11.3 dashboard uses facade`
 - [x] **11.4 [M] `features/dashboard/utils/dashboardMetrics.js`** (all pure KPI and sum calculations). Commit: `refactor(stage1): 11.4 dashboard metrics util`
 - [x] **11.5 [M] `features/dashboard/hooks/useDashboardData.js`** (the load effect with its states; the payments fetch stays conditional on `isOwner`). Commit: `refactor(stage1): 11.5 useDashboardData`
-- [ ] **11.6 [M] `hooks/useScrollRestoration.js`** (the scroll save/restore effect using `dashboardScrollY`, key string unchanged). Commit: `refactor(stage1): 11.6 useScrollRestoration`
+- [x] **11.6 [M] `hooks/useScrollRestoration.js`** (the scroll save/restore effect using `dashboardScrollY`, key string unchanged). Commit: `refactor(stage1): 11.6 useScrollRestoration`
 - [ ] **11.7 [M] Component `QuickCheckIn`** (modal region). Commit: `refactor(stage1): 11.7 dashboard QuickCheckIn`
 - [ ] **11.8 [M] Component `MetricCards`** (KPI card row; receives `isOwner` and the values as props; the hidden cards for reception stay hidden by the same conditions). Commit: `refactor(stage1): 11.8 dashboard MetricCards`
 - [ ] **11.9 [M] Component `ExpiringTable`** (keeps the `col-span-full` class logic for reception). Commit: `refactor(stage1): 11.9 dashboard ExpiringTable`
