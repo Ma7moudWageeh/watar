@@ -36,9 +36,92 @@ function createAuthService(deps) {
     }
   }
 
+  async function login({ username, password } = {}) {
+    try {
+      const user = repos.users.findByUsername(username);
+      if (!user) {
+        return { error: 'Invalid username or password.' };
+      }
+
+      const isValid = bcrypt.compareSync(password, user.password);
+      if (!isValid) {
+        return { error: 'Invalid username or password.' };
+      }
+
+      const rawRole = (user.role || '').toLowerCase();
+      const isPrimaryOwner = Number(user.id) === 1;
+      const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
+
+      return {
+        success: true,
+        user: {
+          id: user.id,
+          fullName: user.full_name,
+          username: user.username,
+          role: normalizedRole
+        }
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function verifyPin({ pin } = {}) {
+    try {
+      const owner = repos.users.getFirstOwner();
+      if (!owner) {
+        return { error: 'Owner not found.' };
+      }
+
+      const pinHash = getUserPinHash(owner);
+      if (!pinHash) {
+        return { error: 'Security PIN not configured.' };
+      }
+
+      const isValid = bcrypt.compareSync(pin, pinHash);
+      if (!isValid) {
+        return { error: 'Invalid PIN.' };
+      }
+
+      return { success: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function verifyCredentialsPin({ username, pin } = {}) {
+    try {
+      if (!username || !pin) {
+        return { error: 'Username and Security PIN are required.' };
+      }
+
+      const user = repos.users.findCredentialsByUsername(username);
+      if (!user) {
+        return { error: 'Invalid username or Security PIN.' };
+      }
+
+      const pinHash = getUserPinHash(user);
+      if (!pinHash) {
+        return { error: 'Security PIN not configured for this account.' };
+      }
+
+      const isValid = bcrypt.compareSync(pin, pinHash);
+      if (!isValid) {
+        return { error: 'Invalid username or Security PIN.' };
+      }
+
+      return { success: true, userId: user.id, username: user.username };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     checkOwnerExists,
-    setupOwner
+    setupOwner,
+    login,
+    verifyPin,
+    verifyCredentialsPin
   };
 }
 

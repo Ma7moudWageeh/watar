@@ -86,3 +86,4 @@
 3.1 add-users-repo 2026-11-08
 3.2 auth-service-owner-setup 2026-11-08
 3.3 wire-auth-owner-handlers 2026-11-08
+3.4 auth-service-login-and-pins 2026-11-08
