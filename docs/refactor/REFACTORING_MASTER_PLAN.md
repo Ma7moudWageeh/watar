@@ -2291,7 +2291,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
 - [x] **3.6 [W] Wire `auth:verifyPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.6 wire auth verifyPin`
 - [x] **3.7 [W] Wire `auth:verifyCredentialsPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.7 wire auth verifyCredentialsPin`
 - [x] **3.8 [A] auth service: resetPassword, getUsers** (L122-L174). Verify: `G-FAST`. Commit: `refactor(stage1): 3.8 auth service reset and list`
-- [ ] **3.9 [W] Wire `auth:resetPassword`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.9 wire auth resetPassword`
+- [x] **3.9 [W] Wire `auth:resetPassword`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.9 wire auth resetPassword`
 - [ ] **3.10 [W] Wire `auth:getUsers`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.10 wire auth getUsers`
 - [ ] **3.11 [A] auth service: createAdmin, deleteUser** (L175-L213). Owner checks use `canManageUsers`. The rule "every account with `id != 1` is `reception`" stays exactly where the baseline applies it (create path); use `ROLES.RECEPTION` only if the baseline wrote the literal `'reception'` (same value). Verify: `G-FAST`. Commit: `refactor(stage1): 3.11 auth service staff management`
 - [ ] **3.12 [W] Wire `auth:createAdmin`.** Verify: `G-MAIN:02`, `G-MAIN:15`. Commit: `refactor(stage1): 3.12 wire auth createAdmin`

@@ -30,41 +30,7 @@ ipcMain.handle('auth:verifyCredentialsPin', async (event, { username, pin }) => 
 });
 
 ipcMain.handle('auth:resetPassword', async (event, { username, newPassword, pin }) => {
-  try {
-    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-    if (!user) {
-      return { error: 'User not found.' };
-    }
-
-    const pinHash = getUserPinHash(user);
-    if (!pinHash) {
-      return { error: 'Security PIN not configured for this account.' };
-    }
-
-    const isValidPin = bcrypt.compareSync(pin, pinHash);
-    if (!isValidPin) {
-      return { error: 'Invalid PIN.' };
-    }
-
-    const passwordHash = bcrypt.hashSync(newPassword, SALT_ROUNDS);
-    db.prepare('UPDATE users SET password = ? WHERE username = ?').run(passwordHash, username);
-
-    const rawRole = (user.role || '').toLowerCase();
-    const isPrimaryOwner = Number(user.id) === 1;
-    const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
-
-    return {
-      success: true,
-      user: {
-        id: user.id,
-        fullName: user.full_name,
-        username: user.username,
-        role: normalizedRole
-      }
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.resetPassword({ username, newPassword, pin });
 });
 
 // Staff Management
