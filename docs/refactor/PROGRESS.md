@@ -235,3 +235,24 @@
   - 82/82 IPC channels covered (0 excluded).
   - 17/17 differential regression scenarios passing against baseline with 0 divergence.
   - Frozen hashes, no-secrets, no-long-dash, and layer checks all passing cleanly.
+10.1 frontend-test-harness-smoke 2026-11-08
+10.2 extract-pure-ui-utilities 2026-11-08
+10.3 build-modular-api-facade 2026-11-08
+10.4 api-facade-contract-verification 2026-11-08
+10.5 full-gate-main-and-vitest-verified 2026-11-08
+10.6 phase-10-done 2026-11-08
+
+### Phase 10 (Renderer Foundations) Summary
+- **Frontend Test Harness:**
+  - Vitest + jsdom + @testing-library configured in `vitest.config.js` and `src/__tests__/setup.js`.
+  - Differential testing engine (`diffKit.jsx` & `fixtures.js`) verifying normalized HTML DOM snapshots, API calls, and storage across baseline vs current.
+  - Smoke tests for Login and SetupWizard passing with 0 DOM divergences.
+- **Pure UI Utilities:**
+  - `src/utils/currency.js`: `formatCurrency`, `formatEgp` (locale-aware currency formatting).
+  - `src/utils/statusBadges.jsx`: `getStatusBadge`, `StatusBadge` (exact badge styling and animations).
+  - `src/utils/clientFilter.js`: `matchesClientSearch`, `isClientBirthdayToday`, `filterAndSortClients`.
+  - Comprehensive unit test suite covering pure utilities passing cleanly.
+- **Modular API Facade (`src/services/api/`):**
+  - 16 modular facade files: `authApi`, `packagesApi`, `clientsApi`, `subscriptionsApi`, `checkinApi`, `paymentsApi`, `bodyProgressApi`, `expensesApi`, `alertsApi`, `notificationsApi`, `reportsApi`, `backupApi`, `printApi`, `updaterApi`, `settingsApi`, `systemApi`.
+  - `src/services/api/index.js` re-exporting all APIs.
+  - Verified 91 facade methods and 69 frontend call-site paths mapped cleanly to backend IPC channels without shape divergence.
