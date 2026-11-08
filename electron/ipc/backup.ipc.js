@@ -566,7 +566,7 @@ ipcMain.handle('backup:openBackupFolder', async () => {
 });
 
 ipcMain.handle('backup:retryPendingSync', async () => {
-  return await syncPendingTelegramBackup();
+  return getContainer().services.telegramQueue.retryPendingSync();
 });
 
 ipcMain.handle('backup:getBackupInfo', async (_event, filePath) => {
