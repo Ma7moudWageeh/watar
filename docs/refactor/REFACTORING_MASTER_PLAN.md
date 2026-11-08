@@ -2285,7 +2285,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
   - Create: `electron/services/auth.service.js` (R-SERVICE) with `checkOwnerExists` (L11) and `setupOwner` (L20) copied verbatim (they use bcrypt; keep it).
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 3.2 auth service owner setup`
-- [ ] **3.3 [W] Wire `auth:checkOwnerExists`, `auth:setupOwner`** (container registration first). Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.3 wire auth owner handlers`
+- [x] **3.3 [W] Wire `auth:checkOwnerExists`, `auth:setupOwner`** (container registration first). Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.3 wire auth owner handlers`
 - [ ] **3.4 [A] auth service: login, verifyPin, verifyCredentialsPin** (L42-L121). Append methods to `auth.service.js`. Keep the exact returned user object shape and all string messages. Verify: `G-FAST`. Commit: `refactor(stage1): 3.4 auth service login and pins`
 - [ ] **3.5 [W] Wire `auth:login`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.5 wire auth login`
 - [ ] **3.6 [W] Wire `auth:verifyPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.6 wire auth verifyPin`

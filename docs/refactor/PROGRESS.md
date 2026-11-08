@@ -85,3 +85,4 @@
 2.23 phase-2-done 2026-11-08
 3.1 add-users-repo 2026-11-08
 3.2 auth-service-owner-setup 2026-11-08
+3.3 wire-auth-owner-handlers 2026-11-08

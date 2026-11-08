@@ -1,6 +1,7 @@
 const { ipcMain } = require('electron');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 const SALT_ROUNDS = 12;
 
@@ -9,34 +10,11 @@ function getUserPinHash(user) {
 }
 
 ipcMain.handle('auth:checkOwnerExists', async () => {
-  try {
-    const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
-    return { exists: row.count > 0 };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.checkOwnerExists();
 });
 
 ipcMain.handle('auth:setupOwner', async (event, { fullName, username, password, masterPin }) => {
-  try {
-    const row = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner'").get();
-    if (row.count > 0) {
-      return { error: 'Owner already exists.' };
-    }
-
-    const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
-    const pinHash = bcrypt.hashSync(masterPin, SALT_ROUNDS);
-
-    const insert = db.prepare(`
-      INSERT INTO users (full_name, username, password, role, master_pin, security_pin)
-      VALUES (?, ?, ?, 'owner', ?, ?)
-    `);
-
-    insert.run(fullName, username, passwordHash, pinHash, pinHash);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.setupOwner({ fullName, username, password, masterPin });
 });
 
 ipcMain.handle('auth:login', async (event, { username, password }) => {
