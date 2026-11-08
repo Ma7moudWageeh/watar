@@ -155,3 +155,4 @@
 6.15 subscriptions-service-update-and-history 2026-11-08
 6.16 subscriptions-service-delete 2026-11-08
 6.17 wire-subscriptions-create 2026-11-08
+6.18 wire-subscriptions-renew 2026-11-08

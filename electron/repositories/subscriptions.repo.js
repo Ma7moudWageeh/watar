@@ -98,7 +98,7 @@ function createSubscriptionsRepository(db) {
         remainingAmount,
         status = 'active'
       } = data;
-      const chosenPlanId = planId || packageId;
+      const chosenPlanId = planId !== undefined ? planId : null;
       return db.prepare(`
         INSERT INTO subscriptions (
           client_id, package_id, plan_id, start_date, end_date, duration_days,
