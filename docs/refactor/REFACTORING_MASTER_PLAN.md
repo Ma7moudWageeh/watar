@@ -2517,7 +2517,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 - [x] **8.28 [W]** `system:openExternal` [`G-MAIN:13`]. Commit: `refactor(stage1): 8.28 wire system openExternal`
 - [x] **8.29 [W]** `backup:exportClientsCsv` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.29 wire backup exportClientsCsv`
 - [x] **8.30 [W]** `backup:exportFinancialsCsv` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.30 wire backup exportFinancialsCsv`
-- [ ] **8.31 [W]** `backup:exportJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.31 wire backup exportJson`
+- [x] **8.31 [W]** `backup:exportJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.31 wire backup exportJson`
 - [ ] **8.32 [W]** `backup:importJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.32 wire backup importJson`
 - [ ] **8.33 [W]** `backup:factoryReset` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.33 wire backup factoryReset`
 - [ ] **8.34 [W] Scheduler and boot-time hooks**

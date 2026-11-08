@@ -623,38 +623,8 @@ ipcMain.handle('backup:exportFinancialsCsv', async (event, data = {}) => {
   return getContainer().services.exportCsv.exportFinancialsCsv(data);
 });
 
-ipcMain.handle('backup:exportJson', async (event, { userRole }) => {
-  try {
-    if (userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can export JSON data.' };
-    }
-
-    const today = new Date().toISOString().split('T')[0];
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: 'Export Data (JSON)',
-      defaultPath: `gym-pro-export-${today}.json`,
-      filters: [{ name: 'JSON File', extensions: ['json'] }]
-    });
-
-    if (canceled || !filePath) return { canceled: true };
-
-    const payload = {
-      schemaVersion: 1,
-      exportedAt: new Date().toISOString(),
-      packages: db.prepare('SELECT * FROM packages').all(),
-      clients: db.prepare('SELECT * FROM clients').all(),
-      subscriptions: db.prepare('SELECT * FROM subscriptions').all(),
-      payments: db.prepare('SELECT * FROM payments').all(),
-      expenses: db.prepare('SELECT * FROM expenses').all(),
-      body_progress: db.prepare('SELECT * FROM body_progress').all(),
-      users: db.prepare('SELECT id, full_name, username, role, created_at FROM users').all(),
-    };
-
-    fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
-    return { success: true, filePath };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('backup:exportJson', async (event, data = {}) => {
+  return getContainer().services.jsonData.exportJson(data);
 });
 
 ipcMain.handle('backup:importJson', async (event, { userRole }) => {
