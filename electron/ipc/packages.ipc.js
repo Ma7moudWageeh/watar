@@ -11,20 +11,7 @@ ipcMain.handle('packages:getById', async (event, { id }) => {
 });
 
 ipcMain.handle('packages:create', async (event, { title, duration_days, default_price, description, userRole }) => {
-  try {
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can create membership packages.' };
-    }
-
-    const insert = db.prepare(`
-      INSERT INTO packages (title, duration_days, default_price, description, is_active)
-      VALUES (?, ?, ?, ?, 1)
-    `);
-    const info = insert.run(title, duration_days, default_price, description);
-    return { success: true, id: info.lastInsertRowid };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.packages.create({ title, duration_days, default_price, description, userRole });
 });
 
 ipcMain.handle('packages:update', async (event, { id, title, duration_days, default_price, description, userRole }) => {
