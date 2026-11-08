@@ -8,6 +8,15 @@ import DateInput from '../components/DateInput';
 
 import { WhatsAppSingleButton } from '../components/common/WhatsAppButton';
 import { reportsApi, alertsApi, paymentsApi, packagesApi, clientsApi, subscriptionsApi, printApi } from '../services/api';
+import {
+  calculateDebtsSummary,
+  timeLeftLabel,
+  filterValidExpiringClients,
+  getVisibleCardsCount,
+  getGridColsClass,
+  computeRenewalDates,
+  computeSubscriptionPricing
+} from '../features/dashboard/utils/dashboardMetrics';
 
 const DASHBOARD_VIEW_STATE_KEY = 'alpha_dashboard_view_state';
 
@@ -94,10 +103,9 @@ const Dashboard = () => {
     }
     if (pkgRes?.success) setPackages(pkgRes.packages.filter(p => p.is_active === 1));
 
-    const allClients = Array.isArray(clientsRes) ? clientsRes : (clientsRes?.clients || []);
-    const withDebts = allClients.filter(c => Number(c.remaining_debt || 0) > 0);
-    setDebtsCount(withDebts.length);
-    setDebtsTotal(isOwner ? withDebts.reduce((sum, c) => sum + Number(c.remaining_debt || 0), 0) : 0);
+    const { debtsCount: calculatedDebtsCount, debtsTotal: calculatedDebtsTotal } = calculateDebtsSummary(clientsRes, isOwner);
+    setDebtsCount(calculatedDebtsCount);
+    setDebtsTotal(calculatedDebtsTotal);
 
     if (bdayRes?.success && Array.isArray(bdayRes.birthdays)) {
       setTodayBirthdays(bdayRes.birthdays);
@@ -261,21 +269,16 @@ const Dashboard = () => {
 
   const todayStr = getTodayStr();
   const currentEndDate = renewClient?.end_date || renewClient?.subscription_end || renewClient?.latest_end_date;
-  const hasActivePlan = Boolean(currentEndDate && currentEndDate >= todayStr);
-
   const selectedPkg = packages.find(p => p.id.toString() === subFormData.package_id?.toString());
   const planDuration = selectedPkg ? selectedPkg.duration_days : 30;
 
-  const computedStartDate = (() => {
-    if (hasActivePlan && stackAfterCurrent) {
-      return addDays(currentEndDate, 1);
-    }
-    return subFormData.start_date || todayStr;
-  })();
-
-  const computedEndDate = (() => {
-    return addDays(computedStartDate, planDuration - 1);
-  })();
+  const { hasActivePlan, computedStartDate, computedEndDate } = computeRenewalDates({
+    currentEndDate,
+    planDuration,
+    stackAfterCurrent,
+    startDate: subFormData.start_date,
+    todayStr
+  });
 
   const handleSubSubmit = async (e, shouldPrint = false) => {
     if (e) e.preventDefault();
@@ -288,11 +291,10 @@ const Dashboard = () => {
 
     const pkgTitle = selectedPkg ? selectedPkg.title : 'Subscription';
 
-    const cleanPrice = Number(parseFloat(subFormData.price || 0).toFixed(2));
-    const cleanPaid = Number(parseFloat(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : cleanPrice).toFixed(2));
-    const planPrice = Math.max(0, cleanPrice);
-    const paidAmount = Math.max(0, cleanPaid);
-    const remainingAmount = Math.max(0, Number((planPrice - paidAmount).toFixed(2)));
+    const { planPrice, paidAmount, remainingAmount } = computeSubscriptionPricing({
+      price: subFormData.price,
+      paidAmount: subFormData.paid_amount
+    });
 
     const chosenStartDate = hasActivePlan && stackAfterCurrent ? computedStartDate : subFormData.start_date;
 
@@ -336,34 +338,16 @@ const Dashboard = () => {
     }
   };
 
+  const validExpiringClients = filterValidExpiringClients(expiringList);
 
-  const timeLeftLabel = (daysRemaining) => {
-    const days = Number(daysRemaining);
-    if (days === 0) return 'TODAY';
-    if (days === 1) return '1 DAY';
-    return `${days} DAYS`;
-  };
-
-  const validExpiringClients = (expiringList || []).filter((sub) => {
-    const endDate = sub.end_date || sub.subscription_end || sub.latest_end_date;
-    const daysRemaining = calculateDaysRemaining(endDate);
-    if (daysRemaining === null || daysRemaining < 0) return false;
-    const status = getClientEffectiveStatus(sub);
-    return status === 'ACTIVE' && daysRemaining <= 1;
+  const visibleCardsCount = getVisibleCardsCount({
+    isOwner,
+    frozenMembers: metrics.frozenMembers,
+    debtsCount,
+    birthdaysCount: todayBirthdays.length
   });
 
-  const visibleCardsCount = (isOwner ? 1 : 0)
-    + (metrics.frozenMembers > 0 ? 1 : 0)
-    + (debtsCount > 0 ? 1 : 0)
-    + (todayBirthdays.length > 0 ? 1 : 0);
-
-  const gridColsClass = visibleCardsCount <= 1
-    ? 'grid-cols-1 max-w-md'
-    : visibleCardsCount === 2
-    ? 'grid-cols-1 sm:grid-cols-2'
-    : visibleCardsCount === 3
-    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+  const gridColsClass = getGridColsClass(visibleCardsCount);
 
   return (
     <div className="space-y-6">

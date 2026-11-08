@@ -122,10 +122,11 @@ describe('Dashboard Differential & Behavior Tests', () => {
             alpha_dashboard_view_state: viewState,
           },
           api: makeApi(fixtures.apiResults),
+          scenario: async () => {
+            // Wait for scroll restoration timer (50ms) + rAF inside component lifecycle
+            await wait(120);
+          },
         });
-
-        // Allow scroll restoration timer (50ms) and requestAnimationFrame to fire
-        await wait(120);
 
         expect(scrollToSpy).toHaveBeenCalledWith(
           expect.objectContaining({ top: 350, behavior: 'instant' })
