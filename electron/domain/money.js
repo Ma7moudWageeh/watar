@@ -53,10 +53,78 @@ function calculateNetProfit(revenue, expenses) {
   return Number(revenue || 0) - Number(expenses || 0);
 }
 
+function normalizeMoney(val) {
+  if (val === undefined || val === null || val === '') return 0;
+  const num = Number(parseFloat(val).toFixed(2));
+  return isNaN(num) ? 0 : Math.max(0, num);
+}
+
+function calculateSubscriptionPricing(opts = {}) {
+  const {
+    price,
+    planPrice,
+    defaultPrice,
+    currentPrice,
+    paidAmount,
+    paid_amount,
+    currentPaid
+  } = opts;
+
+  let rawPrice = 0;
+  if (price !== undefined && price !== '') {
+    rawPrice = price;
+  } else if (planPrice !== undefined && planPrice !== '') {
+    rawPrice = planPrice;
+  } else if (defaultPrice !== undefined && defaultPrice !== '') {
+    rawPrice = defaultPrice;
+  } else if (currentPrice !== undefined && currentPrice !== '') {
+    rawPrice = currentPrice;
+  }
+  const subPrice = normalizeMoney(rawPrice);
+
+  let rawPaid;
+  if (paidAmount !== undefined && paidAmount !== '') {
+    rawPaid = paidAmount;
+  } else if (paid_amount !== undefined && paid_amount !== '') {
+    rawPaid = paid_amount;
+  } else if (currentPaid !== undefined && currentPaid !== '') {
+    rawPaid = currentPaid;
+  } else {
+    rawPaid = subPrice;
+  }
+  const amountPaid = normalizeMoney(rawPaid);
+
+  const remainingAmount = Math.max(0, Number((subPrice - amountPaid).toFixed(2)));
+
+  return {
+    price: subPrice,
+    subPrice,
+    paidAmount: amountPaid,
+    amountPaid,
+    remainingAmount
+  };
+}
+
+function calculateSubscriptionDebtDelta({ oldRemaining = 0, newRemaining = 0 } = {}) {
+  const oldVal = Number(oldRemaining) || 0;
+  const newVal = Number(newRemaining) || 0;
+  return Number((newVal - oldVal).toFixed(2));
+}
+
+function calculateAggregateDebt(subscriptions) {
+  if (!Array.isArray(subscriptions)) return 0;
+  const sum = subscriptions.reduce((acc, sub) => acc + (Number(sub?.remaining_amount) || 0), 0);
+  return Math.max(0, Number(sum.toFixed(2)));
+}
+
 module.exports = {
   calculatePlanPricing,
   parseSettlementAmount,
   allocateDebtSettlement,
   calculateTotalRemainingDebt,
-  calculateNetProfit
+  calculateNetProfit,
+  normalizeMoney,
+  calculateSubscriptionPricing,
+  calculateSubscriptionDebtDelta,
+  calculateAggregateDebt
 };

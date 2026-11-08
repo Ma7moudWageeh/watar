@@ -2409,7 +2409,7 @@ Domain extraction (pure, characterization via scenarios; each step adds function
 - [x] **6.3 [A] Same file: freeze math** (timed and indefinite: freeze end date, frozen days). Verify: `node scripts/verify/steps/6.3.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.3 rules freeze`
 - [x] **6.4 [A] Same file: unfreeze math** (days frozen, `end_date` shift; the same formula `syncAllSubscriptionStatuses` uses). Verify: `node scripts/verify/steps/6.4.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.4 rules unfreeze`
 - [x] **6.5 [A] Same file: status derivation** (active/expired/frozen/pending, expired when `end_date` is past). Verify: `node scripts/verify/steps/6.5.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.5 rules status`
-- [ ] **6.6 [A] `domain/money.js` additions** (price, paid, remaining, debt delta on create/renew/update/delete). Verify: `node scripts/verify/steps/6.6.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.6 money subscription math`
+- [x] **6.6 [A] `domain/money.js` additions** (price, paid, remaining, debt delta on create/renew/update/delete). Verify: `node scripts/verify/steps/6.6.cjs`; `G-FAST`. Commit: `refactor(stage1): 6.6 money subscription math`
 
 Persistence and orchestration:
 - [ ] **6.7 [A] subscriptions repository, reads** (`subscriptions.repo.js` and `checkins.repo.js`: history, by id, active-by-client, check-in lookups). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 6.7 subscriptions repo reads`
