@@ -2467,7 +2467,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 7.6 add receipt service`
 - [x] **7.7 [W] Wire `print:receipt`** (container registration included). Verify: `G-MAIN:10`. Commit: `refactor(stage1): 7.7 wire print receipt`
-- [ ] **7.8 [R] Clean `print.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 7.8 clean print ipc`
+- [x] **7.8 [R] Clean `print.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 7.8 clean print ipc`
 - [ ] **7.9 [V] Phase 7 exit.** Confirm `node scripts/verify/frozen-hashes.cjs` still passes (assets unchanged). `git tag phase-7-done`. Commit: none.
 
 ---
