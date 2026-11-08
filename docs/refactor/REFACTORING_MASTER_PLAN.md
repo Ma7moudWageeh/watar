@@ -2306,7 +2306,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
 ### 4A. alerts.ipc.js (306 LOC; 4 `alerts:*` + 2 `notifications:*`)
 Handler map (baseline lines): `alerts:getExpiringSoon` L10-L49, `alerts:getExpired` L50-L199, `alerts:getCounts` L200-L265, `alerts:getAll` L266-L273, `notifications:getAll` L274-L281, `notifications:getTodayBirthdays` L282-L306. Scenario: `08-alerts-reports`.
 
-- [ ] **4.1 [A] alertRules (pure)**
+- [x] **4.1 [A] alertRules (pure)**
   - Read: `.baseline/electron/ipc/alerts.ipc.js` L1-L306.
   - Create: `electron/domain/alertRules.js` with the pure calculations found in the handlers (days-until-expiry, expiring-soon window, birthday matching by month and day, priority). Functions take the reference date as a parameter (`now`); no `new Date()` with no arguments (the service passes `new Date()`).
   - Verify: `node --check`; `G-FAST`.
