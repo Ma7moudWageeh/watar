@@ -26,30 +26,7 @@ ipcMain.handle('auth:verifyPin', async (event, { pin }) => {
 });
 
 ipcMain.handle('auth:verifyCredentialsPin', async (event, { username, pin }) => {
-  try {
-    if (!username || !pin) {
-      return { error: 'Username and Security PIN are required.' };
-    }
-
-    const user = db.prepare('SELECT id, username, security_pin, master_pin FROM users WHERE username = ?').get(username);
-    if (!user) {
-      return { error: 'Invalid username or Security PIN.' };
-    }
-
-    const pinHash = getUserPinHash(user);
-    if (!pinHash) {
-      return { error: 'Security PIN not configured for this account.' };
-    }
-
-    const isValid = bcrypt.compareSync(pin, pinHash);
-    if (!isValid) {
-      return { error: 'Invalid username or Security PIN.' };
-    }
-
-    return { success: true, userId: user.id, username: user.username };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.verifyCredentialsPin({ username, pin });
 });
 
 ipcMain.handle('auth:resetPassword', async (event, { username, newPassword, pin }) => {

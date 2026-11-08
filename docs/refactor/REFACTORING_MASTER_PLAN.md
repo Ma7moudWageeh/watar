@@ -2289,7 +2289,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
 - [x] **3.4 [A] auth service: login, verifyPin, verifyCredentialsPin** (L42-L121). Append methods to `auth.service.js`. Keep the exact returned user object shape and all string messages. Verify: `G-FAST`. Commit: `refactor(stage1): 3.4 auth service login and pins`
 - [x] **3.5 [W] Wire `auth:login`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.5 wire auth login`
 - [x] **3.6 [W] Wire `auth:verifyPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.6 wire auth verifyPin`
-- [ ] **3.7 [W] Wire `auth:verifyCredentialsPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.7 wire auth verifyCredentialsPin`
+- [x] **3.7 [W] Wire `auth:verifyCredentialsPin`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.7 wire auth verifyCredentialsPin`
 - [ ] **3.8 [A] auth service: resetPassword, getUsers** (L122-L174). Verify: `G-FAST`. Commit: `refactor(stage1): 3.8 auth service reset and list`
 - [ ] **3.9 [W] Wire `auth:resetPassword`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.9 wire auth resetPassword`
 - [ ] **3.10 [W] Wire `auth:getUsers`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.10 wire auth getUsers`
