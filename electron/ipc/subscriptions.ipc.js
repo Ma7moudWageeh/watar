@@ -23,86 +23,8 @@ ipcMain.handle('subscriptions:renew', async (event, args = {}) => {
   return getContainer().services.subscriptions.renew(args);
 });
 
-ipcMain.handle('subscriptions:freeze', async (event, { subscription_id, subscriptionId, clientId, reason, mode = 'indefinite', freeze_days }) => {
-  try {
-    const subId = subscription_id || subscriptionId;
-    const sub = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(subId);
-    if (!sub) return { error: 'Subscription not found' };
-    if (sub.status !== 'active') return { error: `Cannot freeze subscription with status '${sub.status}'` };
-
-    const targetClientId = clientId || sub.client_id;
-    const today = new Date().toISOString().split('T')[0];
-    const freezeMode = mode === 'timed' ? 'timed' : 'indefinite';
-    const freezeReason = reason || null;
-
-    const runFreeze = db.transaction(() => {
-      if (freezeMode === 'timed') {
-        const days = parseInt(freeze_days, 10);
-        if (!days || days < 1) {
-          throw new Error('Freeze days must be a positive number for timed freeze.');
-        }
-
-        const freezeEndDate = addDays(today, days);
-
-        db.prepare(`
-          UPDATE subscriptions
-          SET status = 'frozen',
-              is_frozen = 1,
-              freeze_date = ?,
-              frozen_on = ?,
-              freeze_reason = ?,
-              freeze_mode = 'timed',
-              freeze_end_date = ?
-          WHERE id = ?
-        `).run(today, today, freezeReason, freezeEndDate, subId);
-
-        db.prepare(`
-          UPDATE clients
-          SET status = 'frozen',
-              is_frozen = 1
-          WHERE id = ?
-        `).run(targetClientId);
-
-        return {
-          frozen_on: today,
-          freeze_mode: 'timed',
-          freeze_end_date: freezeEndDate,
-          end_date: sub.end_date,
-        };
-      } else {
-        db.prepare(`
-          UPDATE subscriptions
-          SET status = 'frozen',
-              is_frozen = 1,
-              freeze_date = ?,
-              frozen_on = ?,
-              freeze_reason = ?,
-              freeze_mode = 'indefinite',
-              freeze_end_date = NULL
-          WHERE id = ?
-        `).run(today, today, freezeReason, subId);
-
-        db.prepare(`
-          UPDATE clients
-          SET status = 'frozen',
-              is_frozen = 1
-          WHERE id = ?
-        `).run(targetClientId);
-
-        return {
-          frozen_on: today,
-          freeze_mode: 'indefinite',
-          end_date: sub.end_date,
-        };
-      }
-    });
-
-    const result = runFreeze();
-    db.syncAllSubscriptionStatuses(db);
-    return { success: true, ...result };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('subscriptions:freeze', async (event, args = {}) => {
+  return getContainer().services.subscriptions.freeze(args);
 });
 
 function daysBetween(fromDateStr, toDateStr) {

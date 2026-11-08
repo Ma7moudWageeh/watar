@@ -2427,7 +2427,7 @@ Persistence and orchestration:
 Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for each: `G-MAIN:05` and `G-MAIN:06`):
 - [x] **6.17 [W]** `subscriptions:create`. Commit: `refactor(stage1): 6.17 wire subscriptions create`
 - [x] **6.18 [W]** `subscriptions:renew`. Commit: `refactor(stage1): 6.18 wire subscriptions renew`
-- [ ] **6.19 [W]** `subscriptions:freeze`. Commit: `refactor(stage1): 6.19 wire subscriptions freeze`
+- [x] **6.19 [W]** `subscriptions:freeze`. Commit: `refactor(stage1): 6.19 wire subscriptions freeze`
 - [ ] **6.20 [W]** `subscriptions:unfreeze`. Commit: `refactor(stage1): 6.20 wire subscriptions unfreeze`
 - [ ] **6.21 [W]** `subscriptions:checkIn`. Commit: `refactor(stage1): 6.21 wire subscriptions checkIn`
 - [ ] **6.22 [W]** `checkin:create`. Commit: `refactor(stage1): 6.22 wire checkin create`
