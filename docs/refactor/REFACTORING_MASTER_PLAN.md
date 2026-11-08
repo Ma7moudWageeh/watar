@@ -2508,7 +2508,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 - [x] **8.19 [W]** `backup:exportFull` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.19 wire backup exportFull`
 - [x] **8.20 [W]** `backup:restoreFull` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.20 wire backup restoreFull`
 - [x] **8.21 [W]** `backup:getTelegramConfig` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.21 wire backup getTelegramConfig`
-- [ ] **8.22 [W]** `backup:saveTelegramConfig` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.22 wire backup saveTelegramConfig`
+- [x] **8.22 [W]** `backup:saveTelegramConfig` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.22 wire backup saveTelegramConfig`
 - [ ] **8.23 [W]** `backup:testTelegram` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.23 wire backup testTelegram`
 - [ ] **8.24 [W]** `backup:sendVerificationCode` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.24 wire backup sendVerificationCode`
 - [ ] **8.25 [W]** `backup:confirmVerificationCode` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.25 wire backup confirmVerificationCode`

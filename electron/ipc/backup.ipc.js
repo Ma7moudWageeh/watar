@@ -582,19 +582,7 @@ ipcMain.handle('backup:getTelegramConfig', async () => {
 });
 
 ipcMain.handle('backup:saveTelegramConfig', async (_event, config = {}) => {
-  try {
-    const { chatId, enabled } = config;
-    const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
-    const saveAll = db.transaction(() => {
-      if (chatId !== undefined) upsert.run('telegram_chat_id', String(chatId).trim());
-      if (enabled !== undefined) upsert.run('telegram_backup_enabled', enabled ? '1' : '0');
-    });
-    saveAll();
-    return { success: true };
-  } catch (err) {
-    console.error('[backup:saveTelegramConfig] Error:', err);
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.telegramConfig.saveTelegramConfig(config);
 });
 
 ipcMain.handle('backup:sendVerificationCode', async (_event, chatId) => {

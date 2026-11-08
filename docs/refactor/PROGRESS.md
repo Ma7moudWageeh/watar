@@ -195,3 +195,4 @@
 8.19 wire-backup-exportfull 2026-11-08
 8.20 wire-backup-restorefull 2026-11-08
 8.21 wire-backup-gettelegramconfig 2026-11-08
+8.22 wire-backup-savetelegramconfig 2026-11-08
