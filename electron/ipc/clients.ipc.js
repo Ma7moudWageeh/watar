@@ -156,70 +156,7 @@ ipcMain.handle('clients:getAll', async (event, args = {}) => {
 });
 
 ipcMain.handle('clients:getStats', async () => {
-  try {
-    db.syncAllSubscriptionStatuses(db);
-  } catch (syncErr) {
-    console.error('[clients:getStats] Status sync warning:', syncErr.message);
-  }
-  try {
-    let clients = [];
-    try {
-      clients = db.prepare('SELECT id, status, is_frozen FROM clients').all();
-    } catch (e1) {
-      try {
-        clients = db.prepare('SELECT id, status FROM clients').all();
-      } catch (e2) {
-        clients = db.prepare('SELECT id FROM clients').all();
-      }
-    }
-    let active = 0;
-    let frozen = 0;
-    let expired = 0;
-
-    for (const c of clients) {
-      let statusInfo = { sub_status: c.status || 'active', computed_status: 'ACTIVE' };
-      try {
-        statusInfo = computeClientStatus(c.id);
-      } catch (e) {}
-      const isFrozen = Boolean(
-        statusInfo.sub_status === 'frozen' ||
-        statusInfo.computed_status === 'FROZEN' ||
-        String(c.status || '').toLowerCase() === 'frozen' ||
-        c.is_frozen === 1
-      );
-      if (isFrozen) {
-        frozen++;
-      } else if (statusInfo.computed_status === 'ACTIVE') {
-        active++;
-      } else if (statusInfo.computed_status === 'EXPIRED') {
-        expired++;
-      }
-    }
-
-    return {
-      success: true,
-      total: clients.length,
-      active,
-      frozen,
-      expired,
-      counts: {
-        all: clients.length,
-        active,
-        frozen,
-        expired,
-      }
-    };
-  } catch (err) {
-    console.error('[clients:getStats] Error calculating stats:', err.message);
-    return {
-      success: true,
-      total: 0,
-      active: 0,
-      frozen: 0,
-      expired: 0,
-      counts: { all: 0, active: 0, frozen: 0, expired: 0 }
-    };
-  }
+  return getContainer().services.clients.getStats();
 });
 
 ipcMain.handle('clients:getById', async (event, args) => {
