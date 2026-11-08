@@ -2494,7 +2494,7 @@ Telegram rules to preserve: automated backup every 24h; offline backups are queu
 - [x] **8.7 [A] `services/backup/telegramConfig.service.js`** (`getTelegramConfig`, `saveTelegramConfig`, `sendVerificationCode`, `confirmVerificationCode`, `disconnectTelegram`, `testTelegram`). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.7 add telegram config service`
 - [x] **8.8 [A] `services/backup/telegramQueue.service.js`** (offline detection, pending queue, single-newest rule, `retryPendingSync`; logic verbatim from F10). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.8 add telegram queue service`
 - [x] **8.9 [A] `services/backup/autoBackup.service.js` and `backupScheduler.js`** (24h logic, timers F11; after a Telegram dispatch the scheduler calls `events.emit(EVENTS.BACKUP_DISPATCHED)`: new, no listeners, no behavior change). Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 8.9 add auto backup and scheduler`
-- [ ] **8.10 [A] `services/backup/exportCsv.service.js`** (clients and financials CSV, escaping and BOM handling verbatim). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.10 add csv export service`
+- [x] **8.10 [A] `services/backup/exportCsv.service.js`** (clients and financials CSV, escaping and BOM handling verbatim). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.10 add csv export service`
 - [ ] **8.11 [A] `services/backup/jsonData.service.js`** (`exportJson`, `importJson` L1135-L1326 in a transaction exactly as the baseline). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.11 add json data service`
 - [ ] **8.12 [A] `services/backup/factoryReset.service.js`.** Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.12 add factory reset service`
 

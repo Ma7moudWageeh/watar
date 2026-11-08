@@ -38,58 +38,44 @@ function createBackupDataRepository(db) {
       c.client_code,
       c.name,
       c.phone,
+      c.emergency_contact,
+      c.national_id,
       c.gender,
       c.date_of_birth,
-      c.height_cm,
       c.weight_kg,
-      c.area,
-      c.other_sports,
-      c.health_conditions,
-      c.notes,
-      c.remaining_debt,
-      c.status,
-      c.start_date,
-      c.end_date,
-      c.created_at,
-      p.title as current_package_title,
-      s.price as current_subscription_price,
-      s.status as current_subscription_status
+      c.registered_at,
+      (SELECT s.status FROM subscriptions s WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as status,
+      (SELECT p.title FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as active_package,
+      (SELECT s.end_date FROM subscriptions s WHERE s.client_id = c.id ORDER BY s.id DESC LIMIT 1) as expiry_date
     FROM clients c
-    LEFT JOIN subscriptions s ON c.id = s.client_id AND s.status IN ('active', 'frozen')
-    LEFT JOIN packages p ON s.package_id = p.id
-    GROUP BY c.id
     ORDER BY c.id ASC
   `);
 
   const stmtPaymentsCsv = db.prepare(`
     SELECT 
       'INCOME' as record_type,
-      p.id as record_id,
-      p.amount,
-      p.type as method,
-      p.note,
-      p.paid_at as transaction_date,
-      c.name as client_name,
-      c.client_code,
-      '' as expense_category
+      p.paid_at as date,
+      c.name as party_name,
+      c.client_code as ref_code,
+      COALESCE(pkg.title, p.type) as category_or_package,
+      p.note as description,
+      p.amount
     FROM payments p
     LEFT JOIN clients c ON p.client_id = c.id
-    ORDER BY p.paid_at DESC
+    LEFT JOIN subscriptions s ON p.subscription_id = s.id
+    LEFT JOIN packages pkg ON s.package_id = pkg.id
   `);
 
   const stmtExpensesCsv = db.prepare(`
     SELECT 
       'EXPENSE' as record_type,
-      e.id as record_id,
-      e.amount,
-      '' as method,
-      e.description as note,
-      e.expense_date as transaction_date,
-      '' as client_name,
-      '' as client_code,
-      e.category as expense_category
-    FROM expenses e
-    ORDER BY e.expense_date DESC
+      expense_date as date,
+      'Vendor / Operational' as party_name,
+      '-' as ref_code,
+      COALESCE(category, 'Miscellaneous') as category_or_package,
+      title || COALESCE(' - ' || description, '') as description,
+      -amount as amount
+    FROM expenses
   `);
 
   // JSON export queries
