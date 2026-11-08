@@ -75,3 +75,4 @@
 2.13 wire-expenses-read-and-create 2026-11-08
 2.14 wire-expenses-delete 2026-11-08
 2.15 clean-expenses-ipc 2026-11-08
+2.16 add-packages-repo-and-service 2026-11-08
