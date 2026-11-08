@@ -537,31 +537,7 @@ setInterval(() => {
 // ══════════════════════════════════════════════════════════════════════════════
 
 ipcMain.handle('backup:exportFull', async (event, args = {}) => {
-  try {
-    const { userRole } = (args && typeof args === 'object') ? args : {};
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can export full backups.' };
-    }
-
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-    const defaultFilename = `AlphaGym_Backup_${dateStr}_${timeStr}.zip`;
-
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: 'Export Full System Backup Package',
-      defaultPath: defaultFilename,
-      filters: [{ name: 'Zip Archives (*.zip)', extensions: ['zip'] }]
-    });
-
-    if (canceled || !filePath) return { canceled: true };
-
-    const result = await createBackupArchive(filePath);
-    return result;
-  } catch (err) {
-    console.error('[backup:exportFull] Error:', err);
-    return { error: err.message };
-  }
+  return getContainer().services.zipBackup.exportFull(args);
 });
 
 ipcMain.handle('backup:restoreFull', async (event, args = {}) => {
