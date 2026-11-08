@@ -188,3 +188,4 @@
 8.12 add-factory-reset-service 2026-11-08
 8.13 wire-backup-getbackuppath 2026-11-08
 8.14 wire-backup-openbackupfolder 2026-11-08
+8.15 wire-backup-getbackupinfo 2026-11-08

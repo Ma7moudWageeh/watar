@@ -697,21 +697,8 @@ ipcMain.handle('backup:retryPendingSync', async () => {
   return await syncPendingTelegramBackup();
 });
 
-ipcMain.handle('backup:getBackupInfo', async (event, filePath) => {
-  try {
-    if (!filePath || !fs.existsSync(filePath)) {
-      return { error: 'File not found.' };
-    }
-    const zip = new AdmZip(filePath);
-    const manifestEntry = zip.getEntry('manifest.json');
-    if (manifestEntry) {
-      const manifest = JSON.parse(manifestEntry.getData().toString('utf8'));
-      return { success: true, manifest };
-    }
-    return { success: true, manifest: null };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('backup:getBackupInfo', async (_event, filePath) => {
+  return getContainer().services.zipBackup.getBackupInfo(filePath);
 });
 
 // ──────────────────────────────────────────────────────────────────────────────
