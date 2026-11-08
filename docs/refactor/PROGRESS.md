@@ -126,3 +126,4 @@
 5.8 clients-service-delete-photos-debt 2026-11-08
 5.9 wire-clients-getall 2026-11-08
 5.10 wire-clients-getbyid 2026-11-08
+5.11 wire-clients-getpayments 2026-11-08

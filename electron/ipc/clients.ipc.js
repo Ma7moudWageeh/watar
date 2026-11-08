@@ -226,20 +226,8 @@ ipcMain.handle('clients:getById', async (event, args) => {
   return getContainer().services.clients.getById(args);
 });
 
-ipcMain.handle('clients:getPayments', async (event, { client_id }) => {
-  try {
-    const payments = db.prepare(`
-      SELECT p.*, pkg.title as package_title
-      FROM payments p
-      LEFT JOIN subscriptions s ON p.subscription_id = s.id
-      LEFT JOIN packages pkg ON s.package_id = pkg.id
-      WHERE p.client_id = ?
-      ORDER BY p.paid_at DESC
-    `).all(client_id);
-    return { success: true, payments };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('clients:getPayments', async (event, args) => {
+  return getContainer().services.clients.getPayments(args);
 });
 
 ipcMain.handle('clients:create', async (event, data = {}) => {
