@@ -116,12 +116,64 @@ function createAuthService(deps) {
     }
   }
 
+  async function resetPassword({ username, newPassword, pin } = {}) {
+    try {
+      const user = repos.users.findByUsername(username);
+      if (!user) {
+        return { error: 'User not found.' };
+      }
+
+      const pinHash = getUserPinHash(user);
+      if (!pinHash) {
+        return { error: 'Security PIN not configured for this account.' };
+      }
+
+      const isValidPin = bcrypt.compareSync(pin, pinHash);
+      if (!isValidPin) {
+        return { error: 'Invalid PIN.' };
+      }
+
+      const passwordHash = bcrypt.hashSync(newPassword, SALT_ROUNDS);
+      repos.users.updatePassword(passwordHash, username);
+
+      const rawRole = (user.role || '').toLowerCase();
+      const isPrimaryOwner = Number(user.id) === 1;
+      const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
+
+      return {
+        success: true,
+        user: {
+          id: user.id,
+          fullName: user.full_name,
+          username: user.username,
+          role: normalizedRole
+        }
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function getUsers() {
+    try {
+      const users = repos.users.listAll().map(u => ({
+        ...u,
+        role: ((u.role || '').toLowerCase() === 'owner' && Number(u.id) === 1) ? 'owner' : 'reception'
+      }));
+      return { success: true, users };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     checkOwnerExists,
     setupOwner,
     login,
     verifyPin,
-    verifyCredentialsPin
+    verifyCredentialsPin,
+    resetPassword,
+    getUsers
   };
 }
 

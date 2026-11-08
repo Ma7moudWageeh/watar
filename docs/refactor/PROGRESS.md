@@ -90,3 +90,4 @@
 3.5 wire-auth-login 2026-11-08
 3.6 wire-auth-verifypin 2026-11-08
 3.7 wire-auth-verifycredentialspin 2026-11-08
+3.8 auth-service-reset-and-list 2026-11-08
