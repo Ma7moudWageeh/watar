@@ -2370,7 +2370,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Modify: append `create` (L514-L693; keep transaction use via `withTransaction`) and `update`.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.7 clients service create update`
-- [ ] **5.8 [A] clients service, delete, photos, settleDebt**
+- [x] **5.8 [A] clients service, delete, photos, settleDebt**
   - Modify: append `delete` (owner check via `canDeleteClient`, exact denial shape), `uploadPhoto`, `deletePhoto`, `removePhoto`, `settleDebt`.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.8 clients service delete photos debt`

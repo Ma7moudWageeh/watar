@@ -3,7 +3,8 @@
 const { createPhotoStorage } = require('../integrations/fs/photoStorage');
 const { withTransaction } = require('../core/db/transaction');
 const { generateSequentialCode } = require('../domain/clientCode');
-const { calculatePlanPricing } = require('../domain/money');
+const { calculatePlanPricing, parseSettlementAmount, allocateDebtSettlement } = require('../domain/money');
+const { canDeleteClient } = require('../domain/permissions');
 
 function createClientsService(deps) {
   const { db, repos, clock, photoStorage: injectedPhotoStorage } = deps;
@@ -570,6 +571,189 @@ function createClientsService(deps) {
     }
   }
 
+  async function deleteClient(args = {}) {
+    try {
+      const { clientId, id, purgeFinancials, userRole } = (args && typeof args === 'object') ? args : { id: args };
+      const targetId = clientId || id;
+      if (!targetId) return { success: false, error: 'Client ID is required' };
+
+      if (!canDeleteClient(userRole)) {
+        return { success: false, error: 'Unauthorized: Only owners can delete clients.' };
+      }
+
+      return withTransaction(db, () => {
+        if (purgeFinancials) {
+          try {
+            repos.clients.deleteTransactions(targetId);
+          } catch (e) {}
+          try {
+            repos.clients.deletePayments(targetId);
+          } catch (e) {}
+        } else {
+          try {
+            repos.clients.anonymizeTransactions(targetId);
+          } catch (e) {}
+          try {
+            repos.clients.anonymizePayments(targetId);
+          } catch (e) {}
+        }
+
+        try {
+          repos.clients.deleteCheckins(targetId);
+        } catch (e) {}
+        try {
+          repos.clients.deleteAttendance(targetId);
+        } catch (e) {}
+        try {
+          repos.clients.deleteBodyProgress(targetId);
+        } catch (e) {}
+        try {
+          repos.clients.deleteAlerts(targetId);
+        } catch (e) {}
+        try {
+          repos.clients.deleteSubscriptions(targetId);
+        } catch (e) {}
+
+        try {
+          const existingClient = repos.clients.findPhotoById(targetId);
+          if (existingClient?.profile_photo) {
+            photos.deletePhotoFile(existingClient.profile_photo);
+          }
+        } catch (e) {}
+
+        repos.clients.deleteClient(targetId);
+
+        return { success: true };
+      });
+    } catch (err) {
+      console.error('[clients:delete] Error deleting client:', err.message);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function uploadPhoto(args) {
+    try {
+      const clientId = typeof args === 'object' ? (args?.client_id || args?.clientId || args?.id) : args;
+      if (!clientId) return { error: 'Missing client ID' };
+
+      let selectedPath = typeof args === 'object' ? args?.filePath : null;
+
+      if (!selectedPath && typeof args === 'object' && args?.fromInput) {
+        return { canceled: true };
+      }
+
+      if (!selectedPath) {
+        const dialog = deps.dialogProvider || deps.dialog;
+        if (!dialog || !dialog.showOpenDialog) {
+          return { canceled: true };
+        }
+        const { canceled, filePaths } = await dialog.showOpenDialog({
+          title: 'Select Profile Photo',
+          filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }],
+          properties: ['openFile'],
+        });
+
+        if (canceled || !filePaths.length) return { canceled: true };
+        selectedPath = filePaths[0];
+      }
+
+      const existingClient = repos.clients.findPhotoById(clientId);
+      if (existingClient?.profile_photo) {
+        photos.deletePhotoFile(existingClient.profile_photo);
+      }
+
+      const destPath = photos.savePhoto(clientId, selectedPath);
+      repos.clients.updatePhoto(clientId, destPath);
+
+      const dataUrl = photos.photoToDataUrl(destPath);
+      return {
+        success: true,
+        photoPath: dataUrl,
+        profile_photo_url: dataUrl,
+        photoUrl: dataUrl,
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function deletePhoto(clientId) {
+    try {
+      const id = typeof clientId === 'object' ? (clientId.client_id || clientId.clientId || clientId.id) : clientId;
+      if (!id) return { error: 'Missing client ID' };
+
+      const client = repos.clients.findPhotoById(id);
+      if (client?.profile_photo) {
+        photos.deletePhotoFile(client.profile_photo);
+      }
+      repos.clients.clearPhoto(id);
+      return { success: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function removePhoto(args) {
+    return deletePhoto(args);
+  }
+
+  async function settleDebt({ clientId, amount, notes } = {}) {
+    try {
+      const cleanAmount = parseSettlementAmount(amount);
+      if (!clientId || isNaN(cleanAmount) || cleanAmount <= 0) {
+        return { success: false, error: 'Settlement amount must be greater than zero' };
+      }
+
+      const clientRow = repos.clients.findRemainingDebt(clientId);
+      if (!clientRow) {
+        return { success: false, error: 'Client not found' };
+      }
+
+      const currentDebt = Number(clientRow.remaining_debt || 0);
+      if (cleanAmount > currentDebt) {
+        return { success: false, error: 'Settlement amount cannot exceed remaining balance' };
+      }
+
+      return withTransaction(db, () => {
+        const unpaidSubs = repos.clients.findUnpaidSubscriptions(clientId);
+        const { updates } = allocateDebtSettlement(unpaidSubs, cleanAmount);
+
+        for (const update of updates) {
+          repos.clients.updateSubscriptionSettlement(update.id, update.deduction);
+        }
+
+        repos.clients.recalculateClientDebt(clientId);
+
+        const txDate = (clock ? clock.now() : new Date()).toISOString().split('T')[0];
+        const noteText = notes || 'Subscription remaining balance settlement';
+
+        try {
+          repos.clients.insertTransaction(
+            clientId,
+            'INCOME',
+            cleanAmount,
+            'DEBT_SETTLEMENT',
+            txDate,
+            noteText
+          );
+        } catch (e) {}
+
+        repos.clients.insertPayment(
+          clientId,
+          null,
+          cleanAmount,
+          'debt_settlement',
+          noteText
+        );
+
+        const updatedClient = repos.clients.findRemainingDebt(clientId);
+        return { success: true, remaining_debt: Number(updatedClient?.remaining_debt || 0) };
+      });
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  }
+
   return {
     computeClientStatus,
     getAll,
@@ -578,7 +762,12 @@ function createClientsService(deps) {
     getPayments,
     getTodayBirthdays,
     create,
-    update
+    update,
+    deleteClient,
+    uploadPhoto,
+    deletePhoto,
+    removePhoto,
+    settleDebt
   };
 }
 
