@@ -80,3 +80,4 @@
 2.18 wire-packages-create 2026-11-08
 2.19 wire-packages-update 2026-11-08
 2.20 wire-packages-toggleactive 2026-11-08
+2.21 wire-packages-delete 2026-11-08
