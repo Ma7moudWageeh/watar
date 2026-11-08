@@ -2499,7 +2499,7 @@ Telegram rules to preserve: automated backup every 24h; offline backups are queu
 - [x] **8.12 [A] `services/backup/factoryReset.service.js`.** Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 8.12 add factory reset service`
 
 Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per step in brackets):
-- [ ] **8.13 [W]** `backup:getBackupPath` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.13 wire backup getBackupPath`
+- [x] **8.13 [W]** `backup:getBackupPath` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.13 wire backup getBackupPath`
 - [ ] **8.14 [W]** `backup:openBackupFolder` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.14 wire backup openBackupFolder`
 - [ ] **8.15 [W]** `backup:getBackupInfo` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.15 wire backup getBackupInfo`
 - [ ] **8.16 [W]** `backup:getAutoBackupsList` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.16 wire backup getAutoBackupsList`

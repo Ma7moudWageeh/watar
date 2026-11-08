@@ -32,7 +32,18 @@ function buildContainer() {
   const { createSubscriptionsService } = require('../services/subscriptions.service'); services.subscriptions = createSubscriptionsService({ db, repos, clock, events });
   const { createReceiptRepository } = require('../repositories/receipt.repo'); repos.receipt = createReceiptRepository(db);
   const { createReceiptService } = require('../services/receipt.service'); services.receipt = createReceiptService({ db, repos, clock, events });
-  return { db, clock, events, repos, services };
+  const { createElectronPlatform } = require('../core/platform/electronPlatform'); const platform = createElectronPlatform();
+  const { createBackupDataRepository } = require('../repositories/backupData.repo'); repos.backupData = createBackupDataRepository(db);
+  const { createBackupPaths } = require('../services/backup/backupPaths'); services.backupPaths = createBackupPaths({ platform });
+  const { createZipBackupService } = require('../services/backup/zipBackup.service'); services.zipBackup = createZipBackupService({ db, repos, platform });
+  const { createTelegramConfigService } = require('../services/backup/telegramConfig.service'); services.telegramConfig = createTelegramConfigService({ db, repos, platform });
+  const { createTelegramQueueService } = require('../services/backup/telegramQueue.service'); services.telegramQueue = createTelegramQueueService({ repos, platform });
+  const { createAutoBackupService } = require('../services/backup/autoBackup.service'); services.autoBackup = createAutoBackupService({ db, repos, platform, zipBackupService: services.zipBackup, events });
+  const { createBackupScheduler } = require('../services/backup/backupScheduler'); services.backupScheduler = createBackupScheduler({ autoBackupService: services.autoBackup, telegramQueueService: services.telegramQueue, events });
+  const { createExportCsvService } = require('../services/backup/exportCsv.service'); services.exportCsv = createExportCsvService({ repos, platform });
+  const { createJsonDataService } = require('../services/backup/jsonData.service'); services.jsonData = createJsonDataService({ repos, platform });
+  const { createFactoryResetService } = require('../services/backup/factoryReset.service'); services.factoryReset = createFactoryResetService({ repos });
+  return { db, clock, events, repos, services, platform };
 }
 function getContainer() {
   if (!instance) instance = buildContainer();

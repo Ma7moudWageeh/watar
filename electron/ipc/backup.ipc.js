@@ -1,4 +1,5 @@
 ﻿const { ipcMain, dialog, app, shell } = require('electron');
+const { getContainer } = require('../bootstrap/container');
 const fs = require('fs');
 const path = require('path');
 
@@ -685,16 +686,7 @@ ipcMain.handle('backup:getAutoBackupsList', async () => {
 });
 
 ipcMain.handle('backup:getBackupPath', async () => {
-  try {
-    const userData = app.getPath('userData');
-    const autoBackupsDir = path.join(userData, 'auto_backups');
-    if (!fs.existsSync(autoBackupsDir)) {
-      fs.mkdirSync(autoBackupsDir, { recursive: true });
-    }
-    return { success: true, path: autoBackupsDir };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.backupPaths.getBackupPath();
 });
 
 ipcMain.handle('backup:openBackupFolder', async () => {
