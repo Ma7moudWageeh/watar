@@ -27,6 +27,9 @@ function buildContainer() {
   try { dialog = require('electron').dialog; } catch (e) {}
   const { createClientsRepository } = require('../repositories/clients.repo'); repos.clients = createClientsRepository(db);
   const { createClientsService } = require('../services/clients.service'); services.clients = createClientsService({ db, repos, clock, events, dialog });
+  const { createSubscriptionsRepository } = require('../repositories/subscriptions.repo'); repos.subscriptions = createSubscriptionsRepository(db);
+  const { createCheckinsRepository } = require('../repositories/checkins.repo'); repos.checkins = createCheckinsRepository(db);
+  const { createSubscriptionsService } = require('../services/subscriptions.service'); services.subscriptions = createSubscriptionsService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {

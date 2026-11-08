@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 function getLocalDateStr(d = new Date()) {
   const year = d.getFullYear();
@@ -15,103 +16,7 @@ function addDays(dateStr, days) {
 }
 
 ipcMain.handle('subscriptions:create', async (event, args = {}) => {
-  try {
-    const {
-      client_id,
-      package_id,
-      plan_id,
-      start_date,
-      price,
-      planPrice,
-      paid_amount,
-      paidAmount,
-      note,
-    } = args;
-
-    const chosenPkgId = package_id || plan_id;
-    const pkg = db.prepare('SELECT * FROM packages WHERE id = ?').get(chosenPkgId)
-      || db.prepare('SELECT * FROM plans WHERE id = ?').get(chosenPkgId);
-    if (!pkg) return { error: 'Package not found' };
-
-    const durationDays = pkg.duration_days || 30;
-    const rawPrice = price ?? planPrice ?? pkg.default_price ?? pkg.price ?? 0;
-    const cleanPrice = Number(parseFloat(rawPrice !== '' && rawPrice !== undefined ? rawPrice : 0).toFixed(2));
-    const subPrice = Math.max(0, cleanPrice);
-
-    const rawPaid = (paid_amount !== undefined && paid_amount !== '')
-      ? paid_amount
-      : ((paidAmount !== undefined && paidAmount !== '') ? paidAmount : subPrice);
-    const cleanPaid = Number(parseFloat(rawPaid).toFixed(2));
-    const amountPaid = Math.max(0, cleanPaid);
-    const remainingAmount = Math.max(0, Number((subPrice - amountPaid).toFixed(2)));
-    const today = getLocalDateStr();
-
-    const startDate = start_date || today;
-    const endDate = addDays(startDate, durationDays - 1);
-    const initialStatus = endDate < today ? 'expired' : 'active';
-
-    const subInfo = db.transaction(() => {
-      // Only expire old active subs that have already started (keep future stacked intact)
-      if (startDate <= today) {
-        db.prepare("UPDATE subscriptions SET status = 'expired' WHERE client_id = ? AND status = 'active'").run(client_id);
-      }
-
-      const res = db.prepare(`
-        INSERT INTO subscriptions (client_id, package_id, plan_id, start_date, end_date, duration_days, price, paid_amount, remaining_amount, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(client_id, chosenPkgId, chosenPkgId, startDate, endDate, durationDays, subPrice, amountPaid, remainingAmount, initialStatus);
-
-      const subId = res.lastInsertRowid;
-
-      db.prepare(`
-        UPDATE clients 
-        SET start_date = ?, end_date = ?, status = 'active',
-            remaining_debt = (
-              SELECT COALESCE(SUM(remaining_amount), 0) 
-              FROM subscriptions 
-              WHERE client_id = ?
-            )
-        WHERE id = ?
-      `).run(startDate, endDate, client_id, client_id);
-
-      db.prepare(`
-        INSERT INTO payments (client_id, subscription_id, amount, type, note)
-        VALUES (?, ?, ?, 'subscription', ?)
-      `).run(client_id, subId, amountPaid, note || `Subscription: ${pkg.title}`);
-
-      try {
-        db.prepare(`
-          INSERT INTO transactions (client_id, subscription_id, type, amount, category, date, notes)
-          VALUES (?, ?, 'INCOME', ?, 'MEMBERSHIP', date('now', 'localtime'), ?)
-        `).run(client_id, subId, amountPaid, note || `Subscription: ${pkg.title}`);
-      } catch (e) {
-        try {
-          db.prepare(`
-            INSERT INTO transactions (client_id, type, amount, category, date, notes)
-            VALUES (?, 'INCOME', ?, 'MEMBERSHIP', date('now', 'localtime'), ?)
-          `).run(client_id, amountPaid, note || `Subscription: ${pkg.title}`);
-        } catch (e2) {}
-      }
-
-      return subId;
-    })();
-
-    db.syncAllSubscriptionStatuses(db);
-
-    return {
-      success: true,
-      subscription_id: subInfo,
-      start_date: startDate,
-      end_date: endDate,
-      duration_days: durationDays,
-      price: subPrice,
-      paid_amount: amountPaid,
-      remaining_amount: remainingAmount,
-      status: initialStatus
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.subscriptions.create(args);
 });
 
 ipcMain.handle('subscriptions:renew', async (event, { client_id, package_id, start_date, price, paid_amount, note, stack_after_current, stackAfterCurrent }) => {
