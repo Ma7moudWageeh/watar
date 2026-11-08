@@ -2349,7 +2349,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Create: `electron/integrations/fs/photoStorage.js` exporting `createPhotoStorage({ userDataDir })` with the file helpers F16 lists (copy/save photo, delete photo, resolve path), code verbatim, `fs` and `path` allowed here.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.2 add photo storage`
-- [ ] **5.3 [A] `domain/clientCode.js` and `domain/money.js`**
+- [x] **5.3 [A] `domain/clientCode.js` and `domain/money.js`**
   - Create: pure functions found in the handlers (client-code formatting if present; debt total, remaining balance, partial payment, over-payment clamp). Move math verbatim; floating-point expressions stay as written (no rounding changes).
   - Create: `scripts/verify/steps/5.3.cjs` with at least 12 input/output asserts per money function, with expected values computed by hand from the baseline expressions.
   - Verify: `node scripts/verify/steps/5.3.cjs` prints `OK 5.3`; `G-FAST`.
