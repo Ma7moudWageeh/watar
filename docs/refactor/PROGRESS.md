@@ -131,3 +131,4 @@
 5.13 wire-clients-gettodaybirthdays 2026-11-08
 5.14 wire-clients-create 2026-11-08
 5.15 wire-clients-update 2026-11-08
+5.16 wire-clients-delete 2026-11-08
