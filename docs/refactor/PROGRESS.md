@@ -166,3 +166,4 @@
 6.26 clean-subscriptions-ipc 2026-11-08
 6.27 phase-6-done 2026-11-08
 7.1 confirm-print-facts 2026-11-08
+7.2 add-resource-paths 2026-11-08

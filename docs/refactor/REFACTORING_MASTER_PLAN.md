@@ -2445,7 +2445,7 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated HTML/JS and file paths). `bill/bill.html` and `bill/logo.png` must remain byte-identical (frozen hashes).
 
 - [x] **7.1 [V] Re-read F8 and `print.ipc.js`.** Do: confirm F8 lists the exact path expressions. Fix F8 if wrong. Verify: `node scripts/verify/facts-complete.cjs --through=F11`. Commit: `refactor(stage1): 7.1 confirm print facts`
-- [ ] **7.2 [A] `core/resourcePaths.js`**
+- [x] **7.2 [A] `core/resourcePaths.js`**
   - Create: `electron/core/resourcePaths.js` exporting `getBillAssetPath(fileName, env)` where `env = { isPackaged, resourcesPath, appPath }` defaults to the real values (`app.isPackaged`, `process.resourcesPath`, `app.getAppPath()`). It returns EXACTLY what the baseline expression in F8 returns, for dev and packaged modes.
   - Create: `scripts/verify/steps/7.2.cjs` asserting for `bill.html` and `logo.png`, in both modes with fake env values, that the result equals the F8 expression evaluated by hand.
   - Verify: `node scripts/verify/steps/7.2.cjs` prints `OK 7.2`; `G-FAST`.
