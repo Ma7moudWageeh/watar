@@ -2397,7 +2397,7 @@ Wiring (one handler per step, R-WIRE; container registration in 5.9; each Verify
 
 Scenarios: `05-subscriptions-money` and `06-subscriptions-freeze` after EVERY step in this phase (`G-MAIN:05`, `G-MAIN:06`), plus `15-rbac-reception` for delete. These scenarios are the characterization tests for the money and date math (I9). Handler map: `subscriptions:create` L17-L116, `subscriptions:renew` L117-L224, `subscriptions:freeze` L225-L317, `subscriptions:unfreeze` L318-L347, `subscriptions:checkIn` L348-L428, `checkin:create` L429-L443, `subscriptions:getHistory` L444-L466, `subscriptions:update` L467-L713, `subscriptions:delete` L714-L840 (owner check L723).
 
-- [ ] **6.1 [V] SUBS-MAP (FACTS F17)**
+- [x] **6.1 [V] SUBS-MAP (FACTS F17)**
   - Read: outline, then the whole baseline file in 3 passes (L1-L350, L350-L700, L700-L840).
   - Do: fill `## F17`: for each handler list inputs, every SQL statement (table, read/write), every calculation (renewal date, price/paid/remaining, freeze days, shifted end date), side effects on `clients` (`remaining_debt`, `start_date`, `end_date`, `status`), writes to `payments`/`transactions`/`checkins`, use of `db.transaction`, and calls of `syncAllSubscriptionStatuses`.
   - Verify: `node scripts/verify/facts-complete.cjs --only=F17`

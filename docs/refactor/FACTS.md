@@ -794,4 +794,273 @@ Pure math extracted to `electron/domain/money.js`:
 ---
 
 ## F17
-TODO
+
+### Baseline Overview (`.baseline/electron/ipc/subscriptions.ipc.js`, 840 LOC)
+
+Top-level imports and pure helpers:
+- `ipcMain` from `'electron'`
+- `db` from `'../db'`
+- `getLocalDateStr(d = new Date())`: formats Date to local `YYYY-MM-DD` string (uses `d.getFullYear()`, `d.getMonth() + 1`, `d.getDate()`).
+- `addDays(dateStr, days)`: parses date as UTC (`Date.UTC(y, m - 1, d + days)`), returns `YYYY-MM-DD`.
+- `daysBetween(fromDateStr, toDateStr)`: calculates `Math.max(1, Math.floor((to - from) / 86400000))`.
+- `applyUnfreeze(sub)`: calls `db.unfreezeSubscriptionRecord(db, sub, new Date().toISOString().split('T')[0])`.
+
+### Handler Summary Table
+
+| Handler | Lines | Inputs | Tables Read | Tables Written | `db.transaction` | `syncAllSubscriptionStatuses` | Notes |
+|---|---|---|---|---|---|---|---|
+| `subscriptions:create` | L17-L116 | `args = { client_id, package_id, plan_id, start_date, price, planPrice, paid_amount, paidAmount, note }` | `packages`, `plans` | `subscriptions`, `clients`, `payments`, `transactions` | YES (`db.transaction`) | YES (after tx) | Creates new subscription, updates client start/end/status/debt, logs payment and transaction (`INCOME` / `MEMBERSHIP`). |
+| `subscriptions:renew` | L117-L224 | `{ client_id, package_id, start_date, price, paid_amount, note, stack_after_current, stackAfterCurrent }` | `packages`, `subscriptions` | `subscriptions`, `clients`, `payments`, `transactions` | YES (`db.transaction`) | YES (before + after tx) | Stacks after active plan if requested, updates client end_date/status/debt, logs payment and transaction. |
+| `subscriptions:freeze` | L225-L305 | `{ subscription_id, subscriptionId, clientId, reason, mode, freeze_days }` | `subscriptions` | `subscriptions`, `clients` | YES (`runFreeze`) | YES (after tx) | Freezes active sub (timed or indefinite), sets client status/is_frozen to frozen. |
+| `subscriptions:unfreeze` | L318-L347 | `{ subscription_id, subscriptionId, clientId }` | `subscriptions` | `subscriptions`, `clients` | YES (`runUnfreeze`) | YES (after tx) | Unfreezes sub, shifts end_date by frozen days, sets client status to active and updates client end_date. |
+| `subscriptions:checkIn` | L348-L428 | `{ query }` | `clients`, `subscriptions`, `packages` | `checkins` | No | YES (at start) | Queries client by code/phone/name. Checks frozen sub, then active sub. If valid, logs checkin row. If expired, returns EXPIRED. |
+| `checkin:create` | L429-L443 | `{ clientId, notes }` | None | `checkins` | No | YES (after insert) | Direct checkin entry insertion. |
+| `subscriptions:getHistory` | L444-L466 | `{ client_id }` | `subscriptions`, `packages` | None | No | YES (at start) | Fetches full subscription history with computed status. |
+| `subscriptions:update` | L467-L713 | `args = { subscriptionId, subscription_id, id, clientId, client_id, package_id, plan_id, planId, price, paidAmount, paid_amount, startDate, start_date, endDate, end_date, note, userRole, role }` | `subscriptions`, `packages`, `plans`, `payments`, `transactions` | `subscriptions`, `payments`, `transactions`, `clients` | YES (`runUpdate`) | YES (after tx) | Updates subscription fields, updates/creates payment and transaction ledger, recalculates debt and client status/dates. |
+| `subscriptions:delete` | L714-L839 | `args = { clientId, client_id, subscriptionId, subscription_id, id, userRole, role }` | `subscriptions`, `payments`, `transactions` | `transactions`, `payments`, `subscriptions`, `clients` | YES (`runVoid`) | YES (after tx) | Owner check (`effectiveRole === 'owner'`). Deletes transactions, payments, subscription, recalculates debt, rolls back client status and dates. |
+
+---
+
+### Detailed Handler Specifications
+
+#### 1. `subscriptions:create` (L17-L116)
+- **Inputs:** `args = { client_id, package_id, plan_id, start_date, price, planPrice, paid_amount, paidAmount, note }`
+- **Reads:**
+  - `packages` / `plans`: `SELECT * FROM packages WHERE id = ?` with fallback `SELECT * FROM plans WHERE id = ?`. Returns `{ error: 'Package not found' }` if missing.
+- **Calculations:**
+  - `durationDays = pkg.duration_days || 30`
+  - `rawPrice = price ?? planPrice ?? pkg.default_price ?? pkg.price ?? 0`
+  - `subPrice = Math.max(0, Number(parseFloat(rawPrice !== '' && rawPrice !== undefined ? rawPrice : 0).toFixed(2)))`
+  - `rawPaid = (paid_amount !== undefined && paid_amount !== '') ? paid_amount : ((paidAmount !== undefined && paidAmount !== '') ? paidAmount : subPrice)`
+  - `amountPaid = Math.max(0, Number(parseFloat(rawPaid).toFixed(2)))`
+  - `remainingAmount = Math.max(0, Number((subPrice - amountPaid).toFixed(2)))`
+  - `today = getLocalDateStr()`
+  - `startDate = start_date || today`
+  - `endDate = addDays(startDate, durationDays - 1)`
+  - `initialStatus = endDate < today ? 'expired' : 'active'`
+- **Transaction Boundary:** Wrapped in `db.transaction(() => { ... })()`
+- **Writes:**
+  - `subscriptions`:
+    - If `startDate <= today`: `UPDATE subscriptions SET status = 'expired' WHERE client_id = ? AND status = 'active'`
+    - `INSERT INTO subscriptions (client_id, package_id, plan_id, start_date, end_date, duration_days, price, paid_amount, remaining_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  - `clients`:
+    - `UPDATE clients SET start_date = ?, end_date = ?, status = 'active', remaining_debt = (SELECT COALESCE(SUM(remaining_amount), 0) FROM subscriptions WHERE client_id = ?) WHERE id = ?`
+  - `payments`:
+    - `INSERT INTO payments (client_id, subscription_id, amount, type, note) VALUES (?, ?, ?, 'subscription', ?)` with note `note || ('Subscription: ' + pkg.title)`
+  - `transactions`:
+    - `INSERT INTO transactions (client_id, subscription_id, type, amount, category, date, notes) VALUES (?, ?, 'INCOME', ?, 'MEMBERSHIP', date('now', 'localtime'), ?)` with fallback omitting `subscription_id`
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true, subscription_id: subId, start_date: startDate, end_date: endDate, duration_days: durationDays, price: subPrice, paid_amount: amountPaid, remaining_amount: remainingAmount, status: initialStatus }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 2. `subscriptions:renew` (L117-L224)
+- **Inputs:** `{ client_id, package_id, start_date, price, paid_amount, note, stack_after_current, stackAfterCurrent }`
+- **Initial Sync:** Calls `db.syncAllSubscriptionStatuses(db)` on entry.
+- **Reads:**
+  - `packages`: `SELECT * FROM packages WHERE id = ?`. Returns `{ error: 'Package not found' }` if missing.
+  - `subscriptions`: `SELECT id, start_date, end_date, status FROM subscriptions WHERE client_id = ? AND end_date IS NOT NULL ORDER BY end_date DESC LIMIT 1`
+- **Calculations:**
+  - `durationDays = pkg.duration_days || 30`
+  - `subPrice = Math.max(0, Number(parseFloat(price !== undefined && price !== '' ? price : (pkg.default_price || 0)).toFixed(2)))`
+  - `amountPaid = Math.max(0, Number(parseFloat(paid_amount !== undefined && paid_amount !== '' ? paid_amount : subPrice).toFixed(2)))`
+  - `remainingAmount = Math.max(0, Number((subPrice - amountPaid).toFixed(2)))`
+  - `today = getLocalDateStr()`
+  - `hasActivePlan = Boolean(latestSub && latestSub.end_date && latestSub.end_date >= today)`
+  - `shouldStack = (stack_after_current !== undefined ? Boolean(stack_after_current) : (stackAfterCurrent !== undefined ? Boolean(stackAfterCurrent) : true))`
+  - Consecutive Stacking Rule:
+    - If `hasActivePlan && shouldStack && !start_date`:
+      - `startDateStr = addDays(latestSub.end_date, 1)`
+      - `endDateStr = addDays(startDateStr, durationDays - 1)`
+    - Else:
+      - `baseDateStr = start_date || today`
+      - `startDateStr = baseDateStr`
+      - `endDateStr = addDays(baseDateStr, durationDays - 1)`
+- **Transaction Boundary:** Wrapped in `db.transaction(() => { ... })()`
+- **Writes:**
+  - `subscriptions`:
+    - If `startDateStr <= today`: `UPDATE subscriptions SET status = 'expired' WHERE client_id = ? AND status = 'active'`
+    - `INSERT INTO subscriptions (client_id, package_id, start_date, end_date, duration_days, price, paid_amount, remaining_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`
+  - `clients`:
+    - `UPDATE clients SET end_date = CASE WHEN end_date IS NULL OR end_date < ? THEN ? ELSE end_date END, status = 'active', remaining_debt = (SELECT COALESCE(SUM(remaining_amount), 0) FROM subscriptions WHERE client_id = ?) WHERE id = ?`
+  - `payments`:
+    - `INSERT INTO payments (client_id, subscription_id, amount, type, note) VALUES (?, ?, ?, 'renewal', ?)` with note `note || ('Renewal: ' + pkg.title)`
+  - `transactions`:
+    - `INSERT INTO transactions (client_id, subscription_id, type, amount, category, date, notes) VALUES (?, ?, 'INCOME', ?, 'MEMBERSHIP', date('now', 'localtime'), ?)` with fallback omitting `subscription_id`
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true, subscription_id: subId, start_date: startDateStr, end_date: endDateStr, duration_days: durationDays, price: subPrice, paid_amount: amountPaid, remaining_amount: remainingAmount }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 3. `subscriptions:freeze` (L225-L317)
+- **Inputs:** `{ subscription_id, subscriptionId, clientId, reason, mode = 'indefinite', freeze_days }`
+- **Reads:**
+  - `subscriptions`: `SELECT * FROM subscriptions WHERE id = ?`. Returns `{ error: 'Subscription not found' }` if missing.
+  - Validation: If `sub.status !== 'active'`, returns `{ error: "Cannot freeze subscription with status '" + sub.status + "'" }`.
+- **Calculations:**
+  - `targetClientId = clientId || sub.client_id`
+  - `today = new Date().toISOString().split('T')[0]`
+  - `freezeMode = mode === 'timed' ? 'timed' : 'indefinite'`
+  - If `freezeMode === 'timed'`:
+    - `days = parseInt(freeze_days, 10)`
+    - If `!days || days < 1`: throws Error `'Freeze days must be a positive number for timed freeze.'`
+    - `freezeEndDate = addDays(today, days)`
+- **Transaction Boundary:** Wrapped in `runFreeze = db.transaction(() => { ... }); runFreeze()`
+- **Writes:**
+  - Timed mode:
+    - `subscriptions`: `UPDATE subscriptions SET status = 'frozen', is_frozen = 1, freeze_date = ?, frozen_on = ?, freeze_reason = ?, freeze_mode = 'timed', freeze_end_date = ? WHERE id = ?`
+    - `clients`: `UPDATE clients SET status = 'frozen', is_frozen = 1 WHERE id = ?`
+  - Indefinite mode:
+    - `subscriptions`: `UPDATE subscriptions SET status = 'frozen', is_frozen = 1, freeze_date = ?, frozen_on = ?, freeze_reason = ?, freeze_mode = 'indefinite', freeze_end_date = NULL WHERE id = ?`
+    - `clients`: `UPDATE clients SET status = 'frozen', is_frozen = 1 WHERE id = ?`
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true, frozen_on: today, freeze_mode: freezeMode, end_date: sub.end_date, [freeze_end_date: freezeEndDate] }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 4. `subscriptions:unfreeze` (L318-L347)
+- **Inputs:** `{ subscription_id, subscriptionId, clientId }`
+- **Reads:**
+  - `subscriptions`: `SELECT * FROM subscriptions WHERE id = ?`. Returns `{ error: 'Subscription not found' }` if missing.
+  - Validation: If `sub.status !== 'frozen'`, returns `{ error: 'Subscription is not frozen' }`.
+- **Calculations:**
+  - Delegated to `applyUnfreeze(sub)` -> `db.unfreezeSubscriptionRecord(db, sub, today)`.
+  - Computes `frozenDays = daysBetween(frozenOn, today)`.
+  - Calculates shifted `newEndDate = addDays(sub.end_date, frozenDays)`.
+  - Updates subscription in DB: `status = 'active'`, `is_frozen = 0`, `end_date = newEndDate`, `frozen_days = (frozen_days || 0) + frozenDays`, clears freeze fields (`freeze_date = NULL`, `frozen_on = NULL`, `freeze_end_date = NULL`, `freeze_reason = NULL`, `freeze_mode = NULL`).
+- **Transaction Boundary:** Wrapped in `runUnfreeze = db.transaction(() => { ... }); runUnfreeze()`
+- **Writes:**
+  - `subscriptions`: updated via `db.unfreezeSubscriptionRecord`
+  - `clients`: `UPDATE clients SET status = 'active', is_frozen = 0, end_date = ? WHERE id = ?` (`result.end_date`, `targetClientId`)
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true, subscription_id, end_date: newEndDate, frozen_days_added: frozenDays, new_status: 'active' }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 5. `subscriptions:checkIn` (L348-L428)
+- **Inputs:** `{ query }`
+- **Initial Sync:** Calls `db.syncAllSubscriptionStatuses(db)` on entry.
+- **Reads:**
+  - If `!query`: returns `{ status: 'NOT_FOUND' }`
+  - `clients`: `SELECT * FROM clients WHERE client_code = ? OR phone = ? OR name LIKE ? LIMIT 1` (`query`, `query`, `%query%`). Returns `{ success: true, status: 'NOT_FOUND' }` if not found.
+  - Check frozen sub: `SELECT s.*, p.title as package_title FROM subscriptions s LEFT JOIN packages p ON s.package_id = p.id WHERE s.client_id = ? AND s.status = 'frozen' ORDER BY s.id DESC LIMIT 1`. If found, returns `{ success: true, client, subscription: { ...frozenSub, status: 'frozen' }, status: 'FROZEN' }`.
+  - Check active sub: `SELECT s.*, p.title as package_title FROM subscriptions s LEFT JOIN packages p ON s.package_id = p.id WHERE s.client_id = ? AND s.status = 'active' AND DATE(s.end_date) >= DATE('now', 'localtime') ORDER BY s.end_date DESC LIMIT 1`.
+  - If no active sub: lookup last sub `SELECT s.*, p.title as package_title FROM subscriptions s LEFT JOIN packages p ON s.package_id = p.id WHERE s.client_id = ? ORDER BY s.id DESC LIMIT 1`. Returns `{ success: false, status: 'EXPIRED', message: 'Subscription Expired', client, subscription: lastSub || null }`.
+- **Writes:**
+  - `checkins`: If active sub exists, inserts `INSERT INTO checkins (client_id, checkin_time, notes) VALUES (?, datetime('now', 'localtime'), ?)` (`client.id`, `'Regular checkin'`) in try/catch.
+- **Transaction Boundary:** None.
+- **Return Shape:**
+  - Valid: `{ success: true, client, subscription: { ...activeSub, status: 'active' }, status: 'VALID' }`
+  - Frozen: `{ success: true, client, subscription: { ...frozenSub, status: 'frozen' }, status: 'FROZEN' }`
+  - Expired: `{ success: false, status: 'EXPIRED', message: 'Subscription Expired', client, subscription: lastSub || null }`
+  - Not found: `{ success: true, status: 'NOT_FOUND' }` (or `{ status: 'NOT_FOUND' }` if query empty)
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 6. `checkin:create` (L429-L443)
+- **Inputs:** `{ clientId, notes }`
+- **Writes:**
+  - `checkins`: `INSERT INTO checkins (client_id, checkin_time, notes) VALUES (?, datetime('now', 'localtime'), ?)` (`clientId`, `notes || 'Regular checkin'`)
+- **Transaction Boundary:** None.
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after insertion.
+- **Return Shape:**
+  - Success: `{ success: true }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 7. `subscriptions:getHistory` (L444-L466)
+- **Inputs:** `{ client_id }`
+- **Initial Sync:** Calls `db.syncAllSubscriptionStatuses(db)` on entry.
+- **Reads:**
+  - `subscriptions`, `packages`: `SELECT s.*, p.title as package_title, CASE WHEN s.status = 'frozen' THEN 'frozen' WHEN DATE(s.end_date) < DATE('now', 'localtime') THEN 'expired' ELSE s.status END as computed_status FROM subscriptions s LEFT JOIN packages p ON s.package_id = p.id WHERE s.client_id = ? ORDER BY s.id DESC` (`client_id`)
+- **Transaction Boundary:** None.
+- **Writes:** None.
+- **Return Shape:**
+  - Success: `{ success: true, history }`
+  - Failure: `{ error: err.message }`
+
+---
+
+#### 8. `subscriptions:update` (L467-L713)
+- **Inputs:** `args = { subscriptionId, subscription_id, id, clientId, client_id, package_id, plan_id, planId, price, paidAmount, paid_amount, startDate, start_date, endDate, end_date, note, userRole, role }`
+- **Validation & Reads:**
+  - `subId = subscriptionId || subscription_id || id`. Returns `{ success: false, error: 'Subscription ID is required' }` if missing.
+  - `subscriptions`: `SELECT * FROM subscriptions WHERE id = ?`. Returns `{ success: false, error: 'Subscription not found' }` if missing.
+  - `targetClientId = clientId || client_id || sub.client_id`
+  - `chosenPkgId = package_id || plan_id || planId || sub.package_id`
+  - If `chosenPkgId`: `SELECT * FROM packages WHERE id = ?` or `SELECT * FROM plans WHERE id = ?`
+- **Calculations:**
+  - `newStartDate = startDate || start_date || sub.start_date`
+  - `newEndDate = endDate || end_date || sub.end_date`
+  - `rawPrice = (price !== undefined && price !== '') ? price : sub.price`
+  - `cleanPrice = Math.max(0, Number(parseFloat(rawPrice !== '' && rawPrice !== undefined ? rawPrice : 0).toFixed(2)))`
+  - `rawPaid = (paidAmount !== undefined && paidAmount !== '') ? paidAmount : ((paid_amount !== undefined && paid_amount !== '') ? paid_amount : sub.paid_amount)`
+  - `cleanPaid = Math.max(0, Number(parseFloat(rawPaid !== '' && rawPaid !== undefined ? rawPaid : 0).toFixed(2)))`
+  - `remainingAmount = Math.max(0, Number((cleanPrice - cleanPaid).toFixed(2)))`
+  - `today = getLocalDateStr()`
+  - Status evaluation: `computedStatus = sub.status; if (sub.status !== 'frozen') { computedStatus = (newEndDate && newEndDate < today) ? 'expired' : 'active'; }`
+  - Duration calculation: `if (newStartDate && newEndDate) { durationDays = Math.max(1, daysBetween(newStartDate, newEndDate) + 1); } else if (pkg && pkg.duration_days) { durationDays = pkg.duration_days; } else { durationDays = sub.duration_days; }`
+- **Transaction Boundary:** Wrapped in `runUpdate = db.transaction(() => { ... }); runUpdate()`
+- **Writes:**
+  - 1. `subscriptions`:
+    `UPDATE subscriptions SET package_id = ?, plan_id = ?, start_date = ?, end_date = ?, duration_days = ?, price = ?, paid_amount = ?, remaining_amount = ?, status = ? WHERE id = ?`
+  - 2. `payments`:
+    - Lookup: `SELECT id FROM payments WHERE subscription_id = ? ORDER BY id DESC LIMIT 1`
+    - If found: `UPDATE payments SET amount = ?, note = COALESCE(?, note) WHERE id = ?`
+    - Else if `cleanPaid > 0`: `INSERT INTO payments (client_id, subscription_id, amount, type, note) VALUES (?, ?, ?, 'subscription', ?)`
+  - 3. `transactions`:
+    - Lookup: `SELECT id FROM transactions WHERE subscription_id = ? ORDER BY id DESC LIMIT 1`
+    - If found: `UPDATE transactions SET amount = ?, notes = COALESCE(?, notes) WHERE id = ?`
+    - Else fallback lookup: `SELECT id FROM transactions WHERE client_id = ? AND amount = ? ORDER BY id DESC LIMIT 1` (`sub.paid_amount`). If found: `UPDATE transactions SET amount = ?, subscription_id = ?, notes = COALESCE(?, notes) WHERE id = ?`. Else if `cleanPaid > 0`: `INSERT INTO transactions (client_id, subscription_id, type, amount, category, date, notes) VALUES (?, ?, 'INCOME', ?, 'MEMBERSHIP', date('now', 'localtime'), ?)`
+  - 4. Debt aggregation:
+    - `SELECT COALESCE(SUM(remaining_amount), 0) AS total_debt FROM subscriptions WHERE client_id = ?`
+  - 5. `clients` status and dates update:
+    - Check frozen sub: `SELECT * FROM subscriptions WHERE client_id = ? AND status = 'frozen' ORDER BY id DESC LIMIT 1`. If found: `UPDATE clients SET start_date = ?, end_date = ?, status = 'frozen', is_frozen = 1, remaining_debt = ? WHERE id = ?`.
+    - Else check active sub: `SELECT * FROM subscriptions WHERE client_id = ? AND status = 'active' AND (end_date IS NULL OR DATE(end_date) >= DATE('now', 'localtime')) ORDER BY end_date DESC, id DESC LIMIT 1`. If found: `UPDATE clients SET start_date = ?, end_date = ?, status = 'active', is_frozen = 0, remaining_debt = ? WHERE id = ?`.
+    - Else check latest sub: `SELECT * FROM subscriptions WHERE client_id = ? ORDER BY end_date DESC, id DESC LIMIT 1`. If found: `UPDATE clients SET start_date = ?, end_date = ?, status = ?, is_frozen = 0, remaining_debt = ? WHERE id = ?` (`subStatus = (latestSub.end_date && latestSub.end_date < today) ? 'expired' : 'active'`).
+    - Else (no subs): `UPDATE clients SET start_date = NULL, end_date = NULL, status = 'active', is_frozen = 0, remaining_debt = ? WHERE id = ?`.
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true, subscription_id: subId, remaining_amount: remainingAmount }`
+  - Failure: `{ success: false, error: err.message }`
+
+---
+
+#### 9. `subscriptions:delete` (L714-L839)
+- **Inputs:** `args = { clientId, client_id, subscriptionId, subscription_id, id, userRole, role }`
+- **Validation & RBAC:**
+  - `subId = subscriptionId || id || subscription_id`. Returns `{ success: false, error: 'Subscription ID is required' }` if missing.
+  - Role check: `effectiveRole = (userRole || role || '').toLowerCase()`. If `effectiveRole !== 'owner'`, returns `{ success: false, error: 'Unauthorized: Only gym owners can delete subscriptions' }`.
+- **Transaction Boundary:** Wrapped in `runVoid = db.transaction(() => { ... }); runVoid()`
+- **Reads inside Transaction:**
+  - `subscriptions`: `SELECT * FROM subscriptions WHERE id = ?`. If missing, throws Error `'Subscription not found'`. `targetClientId = clientId || client_id || sub.client_id`.
+  - `payments`: `SELECT * FROM payments WHERE subscription_id = ?` (to find payments needing linked transaction deletion).
+  - `transactions`: `SELECT id FROM transactions WHERE client_id = ? AND amount = ? ORDER BY id DESC LIMIT 1` (per payment).
+  - Debt aggregation: `SELECT COALESCE(SUM(remaining_amount), 0) AS total_debt FROM subscriptions WHERE client_id = ?`.
+  - Remaining sub checks: frozen sub query, active sub query, and previous sub fallback query.
+- **Writes inside Transaction:**
+  - `transactions`:
+    - `DELETE FROM transactions WHERE subscription_id = ?` with fallback `DELETE FROM transactions WHERE client_id = ? AND created_at = ?`
+    - Per payment transaction match: `DELETE FROM transactions WHERE id = ?`
+  - `payments`: `DELETE FROM payments WHERE subscription_id = ?`
+  - `subscriptions`: `DELETE FROM subscriptions WHERE id = ?`
+  - `clients`:
+    - If frozen sub remains: `UPDATE clients SET start_date = ?, end_date = ?, status = 'frozen', is_frozen = 1, remaining_debt = ? WHERE id = ?`
+    - Else if active sub remains: `UPDATE clients SET start_date = ?, end_date = ?, status = 'active', is_frozen = 0, remaining_debt = ? WHERE id = ?`
+    - Else if previous sub remains: `UPDATE clients SET start_date = ?, end_date = ?, status = ?, is_frozen = 0, remaining_debt = ? WHERE id = ?` (`prevStatus = (previousSub.end_date && previousSub.end_date < today) ? 'expired' : 'active'`)
+    - Else (no remaining subs): `UPDATE clients SET start_date = NULL, end_date = NULL, status = 'active', is_frozen = 0, remaining_debt = ? WHERE id = ?`
+- **Sync:** Calls `db.syncAllSubscriptionStatuses(db)` immediately after transaction.
+- **Return Shape:**
+  - Success: `{ success: true }`
+  - Failure: `{ success: false, error: err.message }`
+
