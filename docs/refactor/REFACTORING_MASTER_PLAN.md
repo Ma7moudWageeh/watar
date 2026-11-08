@@ -2338,7 +2338,7 @@ Handler map: `reports:getSummary` L42-L66, `reports:getDashboardMetrics` L67-L12
 
 Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit gate). Handler map (baseline lines): helpers L1-L152 (row mapping, photo helpers, code generation, shared queries), `clients:getAll` L153-L315, `clients:getStats` L316-L382, `clients:getById` L383-L497, `clients:getPayments` L498-L513, `clients:create` L514-L693, `clients:update` L694-L724, `clients:delete` L725-L796 (owner check L731), `clients:uploadPhoto` L797-L862, `clients:deletePhoto` L863-L870, `clients:removePhoto` L871-L880, `clients:getTodayBirthdays` L881-L920, `clients:settleDebt` L921-L998.
 
-- [ ] **5.1 [V] CLIENTS-MAP (FACTS F16)**
+- [x] **5.1 [V] CLIENTS-MAP (FACTS F16)**
   - Read: outline `docs/refactor/outlines/electron__ipc__clients.ipc.js.txt`, then `.baseline/electron/ipc/clients.ipc.js` L1-L152.
   - Do: fill the existing heading `## F16` in `FACTS.md` and list every helper/constant in L1-L152 with: name, line range, what it does, and its target: file-system photo helpers -> `integrations/fs/photoStorage.js`; pure debt/total math -> `domain/money.js`; client-code formatting -> `domain/clientCode.js`; SQL helpers -> `clients.repo.js`; everything else -> `clients.service.js`. List which handlers read or write `payments`, `transactions`, `subscriptions`, and which use `db.transaction`.
   - Verify: `node scripts/verify/facts-complete.cjs --only=F16`

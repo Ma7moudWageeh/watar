@@ -745,8 +745,51 @@ TODO
 
 ---
 
-## F16
-TODO
+## F16: Clients IPC Map (Helpers, Domain Math, Repository SQL, and Side Effects)
+
+Source: `.baseline/electron/ipc/clients.ipc.js` (998 LOC, 12 IPC channels).
+
+### 1. Helper & Constant Inventory (L1-L152)
+
+| Helper / Constant | Baseline Range | Purpose / Behavior | Extraction Target |
+|---|---|---|---|
+| `generateNextClientCode` | L6-L35 | Scans existing client codes (`SELECT client_code FROM clients WHERE client_code IS NOT NULL AND client_code != ''`), parses trailing numbers via regex `/\d+/g`, finds max numeric value, formats sequential string `AG-${String(nextNum).padStart(4, '0')}`, and checks collision in a while loop (`SELECT 1 FROM clients WHERE client_code = ?`). | Formatting / extraction: `electron/domain/clientCode.js`<br>SQL queries: `electron/repositories/clients.repo.js`<br>Orchestration: `electron/services/clients.service.js` |
+| `mimeFromExt` | L37-L44 | Pure string helper mapping image extensions (`jpg`, `jpeg`, `png`, `webp`, `gif`) to MIME types (`image/jpeg`, `image/png`, etc.). Default fallback: `image/jpeg`. | `electron/integrations/fs/photoStorage.js` |
+| `resolvePhotoPath` | L46-L61 | Resolves stored photo path defensively. Checks existence as-is, joins relative path with `userData`, or falls back to `userData/client-photos/<basename>`. Returns resolved absolute path or `null`. | `electron/integrations/fs/photoStorage.js` |
+| `photoToDataUrl` | L63-L73 | Resolves photo file path via `resolvePhotoPath`, reads file synchronously via `fs.readFileSync`, converts to base64, and returns data URI string `data:<mime>;base64,<data>`. Returns `null` on missing file or error. | `electron/integrations/fs/photoStorage.js` |
+| `computeClientStatus` | L83-L151 | Evaluates multi-tier client subscription status: (1) `frozen` if any sub has `status = 'frozen'`, (2) `active` if sub has `status = 'active'` or `DATE(end_date) >= today`, (3) `expired` if past end date and `days_since_expiry <= 30`, (4) `inactive` if past end date and `days_since_expiry > 30`, (5) `NO_PLAN` if no subscriptions exist. Returns `{ sub_status, computed_status, latest_end_date, days_left, days_since_expiry, freeze_reason }`. | SQL queries: `electron/repositories/clients.repo.js`<br>Pure calculation: `electron/domain/subscriptionRules.js` / `electron/domain/clientStatus.js`<br>Method: `electron/services/clients.service.js` |
+
+### 2. Pure Debt & Financial Calculations
+
+Pure math extracted to `electron/domain/money.js`:
+- Client subscription creation math (L537-L540):
+  - `calculatePlanPricing({ price, planPrice, defaultPrice, paidAmount })`:
+    - `planPrice = Number(price ?? planPrice ?? defaultPrice ?? 0)`
+    - `paid = Number(paidAmount ?? planPrice)`
+    - `remaining = Math.max(0, Number((planPrice - paid).toFixed(2)))`
+- Debt settlement calculation (L923, L951-L963):
+  - `cleanAmount = Number(parseFloat(amount || 0).toFixed(2))`
+  - Per-subscription deduction: `deduction = Math.min(currentSubRemaining, amountLeftToApply)`
+  - Sub remaining update: `newRemaining = Math.max(0, currentSubRemaining - deduction)`
+  - Sub paid update: `newPaid = paid_amount + deduction`
+  - Remaining to apply: `amountLeftToApply = Number((amountLeftToApply - deduction).toFixed(2))`
+
+### 3. Handler Side Effects and Table Access Matrix
+
+| Handler | Lines | Reads Tables | Writes Tables | Uses `db.transaction` | Side Effects / Notes |
+|---|---|---|---|---|---|
+| `clients:getAll` | L153-L315 | `clients`, `subscriptions` | None | No | Calls `syncAllSubscriptionStatuses`. Enriches rows with `computeClientStatus`, resolves photo data URLs, computes KPI counts. |
+| `clients:getStats` | L316-L382 | `clients`, `subscriptions` | None | No | Calls `syncAllSubscriptionStatuses`. Iterates clients, runs `computeClientStatus`, returns total/active/frozen/expired counts. |
+| `clients:getById` | L383-L497 | `clients`, `subscriptions`, `packages`, `body_progress`, `payments` | None | No | Calls `syncAllSubscriptionStatuses`. Resolves photo data URL, computes status, loads active sub, sub history, body progress, payments. |
+| `clients:getPayments` | L498-L513 | `payments`, `subscriptions`, `packages` | None | No | Returns payment list with joined package title for client. |
+| `clients:create` | L514-L693 | `clients`, `packages`, `plans` | `clients`, `subscriptions`, `payments`, `transactions` | YES (`insertTransaction`) | Generates client code. Inserts client. If plan chosen: inserts subscription, inserts payment (if paid > 0), inserts transaction (`INCOME` / `MEMBERSHIP`). |
+| `clients:update` | L694-L724 | None | `clients` | No | Dynamic column update for client profile fields. |
+| `clients:delete` | L725-L796 | `clients` | `transactions`, `payments`, `checkins`, `attendance`, `body_progress`, `alerts`, `subscriptions`, `clients` | YES (`runDelete`) | Owner check (`userRole === 'owner'`). Deletes or anonymizes (`client_id = NULL`) transactions and payments depending on `purgeFinancials`. Deletes checkins, attendance, body_progress, alerts, subscriptions, client record. Deletes photo file on disk if exists. |
+| `clients:uploadPhoto` | L797-L862 | `clients` | `clients` | No | Shows `dialog.showOpenDialog` if no path provided. Deletes old photo file on disk. Copies new file to `userData/client-photos/`. Updates `clients.profile_photo`. Returns data URL. |
+| `clients:deletePhoto` | L863-L870 | `clients` | `clients` | No | Deletes photo file on disk via `fs.unlinkSync`. Sets `clients.profile_photo = NULL`. |
+| `clients:removePhoto` | L871-L880 | `clients` | `clients` | No | Alias forwarding to `handleDeletePhoto`. |
+| `clients:getTodayBirthdays` | L881-L920 | `clients` | None | No | Queries clients with non-empty `date_of_birth`. Parses date and compares month/day against current local date. |
+| `clients:settleDebt` | L921-L998 | `clients`, `subscriptions` | `subscriptions`, `clients`, `transactions`, `payments` | YES (`runSettlement`) | Validates `cleanAmount <= remaining_debt`. In transaction: allocates payment across unpaid subscriptions chronologically, updates client `remaining_debt`, inserts `transactions` (`INCOME` / `DEBT_SETTLEMENT`), inserts `payments` (`debt_settlement`). |
 
 ---
 
