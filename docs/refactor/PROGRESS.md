@@ -191,3 +191,4 @@
 8.15 wire-backup-getbackupinfo 2026-11-08
 8.16 wire-backup-getautobackupslist 2026-11-08
 8.17 wire-backup-create 2026-11-08
+8.18 wire-backup-restore 2026-11-08

@@ -597,38 +597,7 @@ ipcMain.handle('backup:create', async (event, args = {}) => {
 });
 
 ipcMain.handle('backup:restore', async (event, args = {}) => {
-  try {
-    const { userRole, filePath } = (args && typeof args === 'object') ? args : {};
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can restore backups.' };
-    }
-
-    let targetPath = filePath;
-    if (!targetPath) {
-      const { canceled, filePaths } = await dialog.showOpenDialog({
-        title: 'Select Backup to Restore',
-        properties: ['openFile'],
-        filters: [{ name: 'Backup Archives (*.zip, *.agbackup, *.db)', extensions: ['zip', 'agbackup', 'db', 'sqlite'] }]
-      });
-      if (canceled || !filePaths || filePaths.length === 0) return { canceled: true };
-      targetPath = filePaths[0];
-    }
-
-    if (targetPath.endsWith('.zip') || targetPath.endsWith('.agbackup')) {
-      return await restoreBackupArchive(targetPath);
-    } else {
-      // Legacy SQLite file restore
-      const userData = app.getPath('userData');
-      const dbPath = path.join(userData, 'gym-pro.db');
-      try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) {}
-      try { db.close(); } catch (e) {}
-      fs.copyFileSync(targetPath, dbPath);
-      setTimeout(() => { app.relaunch(); app.exit(0); }, 1000);
-      return { success: true, message: 'Database restored successfully. Relaunching application...' };
-    }
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.zipBackup.restore(args);
 });
 
 ipcMain.handle('backup:getAutoBackupsList', async () => {
