@@ -35,17 +35,7 @@ ipcMain.handle('auth:resetPassword', async (event, { username, newPassword, pin 
 
 // Staff Management
 ipcMain.handle('auth:getUsers', async () => {
-  try {
-    const users = db.prepare(
-      'SELECT id, full_name, username, role, created_at FROM users ORDER BY role DESC, id ASC'
-    ).all().map(u => ({
-      ...u,
-      role: ((u.role || '').toLowerCase() === 'owner' && Number(u.id) === 1) ? 'owner' : 'reception'
-    }));
-    return { success: true, users };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.getUsers();
 });
 
 ipcMain.handle('auth:createAdmin', async (event, { fullName, username, password, requestingRole }) => {
