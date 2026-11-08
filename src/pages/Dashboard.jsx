@@ -7,6 +7,7 @@ import { formatDateDDMMYYYY, getClientEffectiveStatus, calculateDaysRemaining, g
 import DateInput from '../components/DateInput';
 
 import { WhatsAppSingleButton } from '../components/common/WhatsAppButton';
+import { reportsApi, alertsApi, paymentsApi, packagesApi, clientsApi, subscriptionsApi, printApi } from '../services/api';
 
 const DASHBOARD_VIEW_STATE_KEY = 'alpha_dashboard_view_state';
 
@@ -64,13 +65,13 @@ const Dashboard = () => {
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     const [metricsRes, countsRes, expiringRes, payRes, pkgRes, clientsRes, bdayRes] = await Promise.all([
-      window.electronAPI.reports.getDashboardMetrics(),
-      window.electronAPI.alerts.getCounts(),
-      window.electronAPI.alerts.getExpiringSoon(),
-      isOwner ? window.electronAPI.payments.getAll() : Promise.resolve({ success: true, payments: [] }),
-      window.electronAPI.packages.getAll(),
-      window.electronAPI.clients?.getAll?.() || { success: false },
-      window.electronAPI.clients?.getTodayBirthdays ? window.electronAPI.clients.getTodayBirthdays() : { success: false }
+      reportsApi.getDashboardMetrics(),
+      alertsApi.getCounts(),
+      alertsApi.getExpiringSoon(),
+      isOwner ? paymentsApi.getAll() : Promise.resolve({ success: true, payments: [] }),
+      packagesApi.getAll(),
+      clientsApi?.getAll?.() || { success: false },
+      clientsApi?.getTodayBirthdays ? clientsApi.getTodayBirthdays() : { success: false }
     ]);
 
     if (metricsRes?.success) {
@@ -305,7 +306,7 @@ const Dashboard = () => {
       note: subFormData.note
     };
 
-    const result = await window.electronAPI.subscriptions.renew(payload);
+    const result = await subscriptionsApi.renew(payload);
 
     if (result.error) {
       setSubError(result.error);
@@ -315,7 +316,7 @@ const Dashboard = () => {
       await fetchDashboardData();
 
       if (shouldPrint) {
-        window.electronAPI.print.receipt({
+        printApi.receipt({
           payment_id: result.subscription_id || 'RENEWAL',
           client_name: clientInfo.client_name,
           client_code: clientInfo.client_code,
