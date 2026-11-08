@@ -150,3 +150,4 @@
 6.10 subscriptions-service-create 2026-11-08
 6.11 subscriptions-service-renew 2026-11-08
 6.12 subscriptions-service-freeze 2026-11-08
+6.13 subscriptions-service-unfreeze 2026-11-08

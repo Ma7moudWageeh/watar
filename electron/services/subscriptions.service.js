@@ -6,7 +6,9 @@ const {
   calculateRenewalPeriod,
   determineInitialStatus,
   validateFreezeEligibility,
-  calculateFreeze
+  calculateFreeze,
+  validateUnfreezeEligibility,
+  calculateUnfreeze
 } = require('../domain/subscriptionRules');
 const { calculateSubscriptionPricing } = require('../domain/money');
 const { syncAllSubscriptionStatuses } = require('./subscriptionSync.service');
@@ -293,10 +295,55 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function unfreeze(args = {}) {
+    try {
+      const {
+        subscription_id,
+        subscriptionId,
+        clientId
+      } = args;
+
+      const subId = subscription_id || subscriptionId;
+      const sub = repos.subscriptions.getById(subId);
+      if (!sub) return { error: 'Subscription not found' };
+
+      const eligibility = validateUnfreezeEligibility(sub.status);
+      if (!eligibility.allowed) {
+        return { error: eligibility.error };
+      }
+
+      const targetClientId = clientId || sub.client_id;
+      const today = getTodayStr();
+
+      const unfreezeData = calculateUnfreeze({ sub, today });
+
+      const result = withTransaction(db, () => {
+        repos.subscriptions.updateSubscriptionUnfreeze(subId, {
+          endDate: unfreezeData.endDate,
+          totalFrozenDays: unfreezeData.totalFrozenDays
+        });
+
+        repos.subscriptions.updateClientOnUnfreeze(targetClientId, unfreezeData.endDate);
+
+        return {
+          end_date: unfreezeData.endDate,
+          added_days: unfreezeData.daysElapsed
+        };
+      });
+
+      runSync();
+
+      return { success: true, ...result };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     create,
     renew,
-    freeze
+    freeze,
+    unfreeze
   };
 }
 
