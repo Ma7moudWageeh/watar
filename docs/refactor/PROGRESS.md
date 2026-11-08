@@ -142,3 +142,4 @@
 6.2 rules-renewal-dates 2026-11-08
 6.3 rules-freeze 2026-11-08
 6.4 rules-unfreeze 2026-11-08
+6.5 rules-status 2026-11-08

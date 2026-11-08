@@ -142,6 +142,54 @@ function calculateUnfreeze({ sub, today }) {
   };
 }
 
+function determineInitialStatus(endDate, today) {
+  if (!endDate) return 'active';
+  return endDate < today ? 'expired' : 'active';
+}
+
+function determineUpdatedStatus({ currentStatus, newEndDate, today }) {
+  if (currentStatus === 'frozen') return 'frozen';
+  if (newEndDate && newEndDate < today) return 'expired';
+  return 'active';
+}
+
+function determineSubscriptionStatus({ status, isFrozen, endDate, today }) {
+  if (isFrozen === 1 || isFrozen === true || status === 'frozen') {
+    return 'frozen';
+  }
+  if (endDate && endDate < today) {
+    return 'expired';
+  }
+  return status || 'active';
+}
+
+function determineRollbackStatus(sub, today) {
+  if (!sub) return 'active';
+  if (sub.status === 'frozen' || sub.is_frozen === 1) return 'frozen';
+  if (sub.end_date && sub.end_date < today) return 'expired';
+  return 'active';
+}
+
+function isSubscriptionActive(sub, today) {
+  if (!sub) return false;
+  if (sub.status !== 'active') return false;
+  if (sub.is_frozen === 1 || sub.is_frozen === true) return false;
+  if (sub.end_date && sub.end_date < today) return false;
+  return true;
+}
+
+function isSubscriptionFrozen(sub) {
+  if (!sub) return false;
+  return Boolean(sub.status === 'frozen' || sub.is_frozen === 1 || sub.is_frozen === true);
+}
+
+function isSubscriptionExpired(sub, today) {
+  if (!sub) return false;
+  if (sub.status === 'expired') return true;
+  if (sub.status !== 'frozen' && sub.end_date && sub.end_date < today) return true;
+  return false;
+}
+
 module.exports = {
   addDays,
   daysBetween,
@@ -151,5 +199,12 @@ module.exports = {
   validateFreezeEligibility,
   calculateFreeze,
   validateUnfreezeEligibility,
-  calculateUnfreeze
+  calculateUnfreeze,
+  determineInitialStatus,
+  determineUpdatedStatus,
+  determineSubscriptionStatus,
+  determineRollbackStatus,
+  isSubscriptionActive,
+  isSubscriptionFrozen,
+  isSubscriptionExpired
 };
