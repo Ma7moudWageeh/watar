@@ -592,40 +592,7 @@ ipcMain.handle('backup:sendVerificationCode', async (_event, chatId) => {
 });
 
 ipcMain.handle('backup:confirmVerificationCode', async (_event, inputCode) => {
-  try {
-    const cleanCode = inputCode ? String(inputCode).trim() : '';
-    if (!cleanCode) {
-      return { success: false, error: 'Please enter the 6-digit verification code.' };
-    }
-
-    if (!pendingVerification.code || Date.now() >= pendingVerification.expiresAt) {
-      return { success: false, error: 'Invalid or expired verification code. Please request a new code.' };
-    }
-
-    if (cleanCode !== pendingVerification.code) {
-      return { success: false, error: 'Invalid verification code. Please check and try again.' };
-    }
-
-    const verifiedChatId = pendingVerification.chatId;
-    const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
-    const saveTx = db.transaction(() => {
-      upsert.run('telegram_chat_id', verifiedChatId);
-      upsert.run('telegram_verified', '1');
-      upsert.run('telegram_backup_enabled', '1');
-    });
-    saveTx();
-
-    pendingVerification = {
-      chatId: null,
-      code: null,
-      expiresAt: 0
-    };
-
-    return { success: true, chatId: verifiedChatId };
-  } catch (err) {
-    console.error('[backup:confirmVerificationCode] Error:', err);
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.telegramConfig.confirmVerificationCode(inputCode);
 });
 
 ipcMain.handle('backup:disconnectTelegram', async () => {
