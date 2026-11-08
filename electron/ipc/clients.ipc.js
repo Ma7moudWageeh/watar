@@ -201,11 +201,7 @@ ipcMain.handle('clients:deletePhoto', async (event, clientId) => {
 });
 
 ipcMain.handle('clients:removePhoto', async (event, args) => {
-  try {
-    return handleDeletePhoto(args);
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.clients.removePhoto(args);
 });
 
 ipcMain.handle('clients:getTodayBirthdays', async () => {
