@@ -13,45 +13,7 @@ ipcMain.handle('alerts:getExpiringSoon', async () => {
 });
 
 ipcMain.handle('alerts:getExpired', async (event, { days = 30 } = {}) => {
-  try {
-    db.syncAllSubscriptionStatuses(db);
-    const today = new Date().toISOString().split('T')[0];
-    const pastDate = new Date();
-    pastDate.setDate(pastDate.getDate() - days);
-    const pastDateStr = pastDate.toISOString().split('T')[0];
-
-    const subscriptions = db.prepare(`
-      SELECT
-        s.*,
-        c.id as client_id,
-        c.name as client_name,
-        c.phone as client_phone,
-        c.client_code,
-        p.title as package_title,
-        CAST(julianday(DATE(?)) - julianday(DATE(s.end_date)) AS INT) as days_expired
-      FROM subscriptions s
-      JOIN clients c ON s.client_id = c.id
-      LEFT JOIN packages p ON s.package_id = p.id
-      WHERE (s.status = 'expired' OR (s.status = 'active' AND DATE(s.end_date) < DATE(?)))
-        AND DATE(s.end_date) >= DATE(?)
-        AND DATE(s.end_date) < DATE(?)
-        AND NOT EXISTS (
-          SELECT 1 FROM subscriptions s2
-          WHERE s2.client_id = s.client_id
-            AND s2.id != s.id
-            AND (
-              (s2.status = 'active' AND DATE(s2.end_date) >= DATE(?))
-              OR s2.status = 'frozen'
-            )
-            AND DATE(s2.end_date) > DATE(s.end_date)
-        )
-      ORDER BY s.end_date DESC
-    `).all(today, today, pastDateStr, today, today);
-
-    return { success: true, subscriptions };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.alerts.getExpired({ days });
 });
 
 function getAllAlertsData() {
