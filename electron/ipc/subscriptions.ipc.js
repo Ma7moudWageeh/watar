@@ -51,27 +51,8 @@ ipcMain.handle('checkin:create', async (event, args = {}) => {
 });
 
 
-ipcMain.handle('subscriptions:getHistory', async (event, { client_id }) => {
-  db.syncAllSubscriptionStatuses(db);
-
-  try {
-    const history = db.prepare(`
-      SELECT s.*, p.title as package_title,
-       CASE
-         WHEN s.status = 'frozen' THEN 'frozen'
-         WHEN DATE(s.end_date) < DATE('now', 'localtime') THEN 'expired'
-         ELSE s.status
-       END as computed_status
-      FROM subscriptions s
-      LEFT JOIN packages p ON s.package_id = p.id
-      WHERE s.client_id = ?
-      ORDER BY s.id DESC
-    `).all(client_id);
-
-    return { success: true, history };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('subscriptions:getHistory', async (event, args = {}) => {
+  return getContainer().services.subscriptions.getHistory(args);
 });
 
 ipcMain.handle('subscriptions:update', async (event, args = {}) => {

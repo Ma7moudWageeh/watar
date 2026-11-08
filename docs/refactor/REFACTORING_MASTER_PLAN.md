@@ -2431,7 +2431,7 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 - [x] **6.20 [W]** `subscriptions:unfreeze`. Commit: `refactor(stage1): 6.20 wire subscriptions unfreeze`
 - [x] **6.21 [W]** `subscriptions:checkIn`. Commit: `refactor(stage1): 6.21 wire subscriptions checkIn`
 - [x] **6.22 [W]** `checkin:create`. Commit: `refactor(stage1): 6.22 wire checkin create`
-- [ ] **6.23 [W]** `subscriptions:getHistory`. Commit: `refactor(stage1): 6.23 wire subscriptions getHistory`
+- [x] **6.23 [W]** `subscriptions:getHistory`. Commit: `refactor(stage1): 6.23 wire subscriptions getHistory`
 - [ ] **6.24 [W]** `subscriptions:update`. Commit: `refactor(stage1): 6.24 wire subscriptions update`
 - [ ] **6.25 [W]** `subscriptions:delete` (also run `G-MAIN:15`). Commit: `refactor(stage1): 6.25 wire subscriptions delete`
 - [ ] **6.26 [W] `subscriptionSync.service.js` uses domain rules and repository**
