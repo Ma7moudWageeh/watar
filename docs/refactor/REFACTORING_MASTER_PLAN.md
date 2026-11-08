@@ -2435,7 +2435,7 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 - [x] **6.24 [W]** `subscriptions:update`. Commit: `refactor(stage1): 6.24 wire subscriptions update`
 - [x] **6.25 [W]** `subscriptions:delete` (also run `G-MAIN:15`). Commit: `refactor(stage1): 6.25 wire subscriptions delete`
 - [x] **6.26 [R] Clean `subscriptions.ipc.js`**, add to `ipcEnforced`. Target under 45 lines. Verify: `layers`, `G-MAIN:05`. Commit: `refactor(stage1): 6.26 clean subscriptions ipc`
-- [ ] **6.27 [V] Phase 6 Exit Gate.** Full gate across all scenarios. `git tag phase-6-done`. Commit: `refactor(stage1): 6.27 phase 6 exit gate verified`
+- [x] **6.27 [V] Phase 6 Exit Gate.** Full gate across all scenarios. `git tag phase-6-done`. Commit: `refactor(stage1): 6.27 phase 6 exit gate verified`
 - [ ] **6.28 [H] Human smoke after Phase 6** (Appendix B4). Then stop and wait for `CONTINUE`.
 
 ---

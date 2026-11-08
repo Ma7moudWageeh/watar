@@ -164,3 +164,4 @@
 6.24 wire-subscriptions-update 2026-11-08
 6.25 wire-subscriptions-delete 2026-11-08
 6.26 clean-subscriptions-ipc 2026-11-08
+6.27 phase-6-done 2026-11-08
