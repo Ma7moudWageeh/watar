@@ -339,11 +339,77 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function checkIn(args = {}) {
+    try {
+      runSync();
+
+      const q = typeof args === 'object' && args !== null ? args.query : args;
+      if (!q) return { status: 'NOT_FOUND' };
+
+      const client = repos.subscriptions.findClientForCheckin(q);
+      if (!client) {
+        return { success: true, status: 'NOT_FOUND' };
+      }
+
+      const frozenSub = repos.subscriptions.getFrozenByClient(client.id);
+      if (frozenSub) {
+        return {
+          success: true,
+          client,
+          subscription: { ...frozenSub, status: 'frozen' },
+          status: 'FROZEN'
+        };
+      }
+
+      const activeSub = repos.subscriptions.getActiveByClient(client.id);
+      if (!activeSub) {
+        const lastSub = repos.subscriptions.getLatestByClient(client.id);
+        return {
+          success: false,
+          status: 'EXPIRED',
+          message: 'Subscription Expired',
+          client,
+          subscription: lastSub || null
+        };
+      }
+
+      try {
+        if (repos.checkins && typeof repos.checkins.insertCheckin === 'function') {
+          repos.checkins.insertCheckin(client.id, 'Regular checkin');
+        }
+      } catch (e) {}
+
+      return {
+        success: true,
+        client,
+        subscription: { ...activeSub, status: 'active' },
+        status: 'VALID'
+      };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function createCheckin(args = {}) {
+    try {
+      const { clientId, notes } = args;
+      if (repos.checkins && typeof repos.checkins.insertCheckin === 'function') {
+        repos.checkins.insertCheckin(clientId, notes || 'Regular checkin');
+      }
+      runSync();
+      return { success: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     create,
     renew,
     freeze,
-    unfreeze
+    unfreeze,
+    checkIn,
+    createCheckin
   };
 }
 
