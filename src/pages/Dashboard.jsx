@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Users, Clock, MessageSquare, RefreshCw, X, CreditCard, ChevronRight, Printer, Snowflake, Cake, DollarSign } from 'lucide-react';
 import CheckInModal from '../components/CheckInModal';
-import { formatDateDDMMYYYY, getClientEffectiveStatus, calculateDaysRemaining, getTodayStr, addDays, isClientBirthdayToday } from '../utils/dateFormat';
+import { formatDateDDMMYYYY, getTodayStr, calculateDaysRemaining } from '../utils/dateFormat';
 import DateInput from '../components/DateInput';
 
 import { WhatsAppSingleButton } from '../components/common/WhatsAppButton';
-import { reportsApi, alertsApi, paymentsApi, packagesApi, clientsApi, subscriptionsApi, printApi } from '../services/api';
+import { subscriptionsApi, printApi } from '../services/api';
+import { useDashboardData } from '../features/dashboard/hooks/useDashboardData';
 import {
-  calculateDebtsSummary,
   timeLeftLabel,
   filterValidExpiringClients,
   getVisibleCardsCount,
@@ -43,21 +43,19 @@ const Dashboard = () => {
   const isOwner = user?.role?.toLowerCase() === 'owner';
   const navigate = useNavigate();
 
-  const [metrics, setMetrics] = useState({
-    activeMembers: 0,
-    frozenMembers: 0,
-    todayRevenue: 0,
-    monthRevenue: 0,
-    expiringSoon: 0
-  });
-  const [counts, setCounts] = useState({ expiring_soon_count: 0, total_alerts: 0 });
-  const [expiringList, setExpiringList] = useState([]);
-  const [recentPayments, setRecentPayments] = useState([]);
-  const [packages, setPackages] = useState([]);
-  const [debtsCount, setDebtsCount] = useState(0);
-  const [debtsTotal, setDebtsTotal] = useState(0);
-  const [todayBirthdays, setTodayBirthdays] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    metrics,
+    counts,
+    expiringList,
+    recentPayments,
+    packages,
+    debtsCount,
+    debtsTotal,
+    todayBirthdays,
+    loading,
+    refresh
+  } = useDashboardData(isOwner);
+
   const [checkInOpen, setCheckInOpen] = useState(false);
 
   const [renewClient, setRenewClient] = useState(null);
@@ -70,52 +68,6 @@ const Dashboard = () => {
     note: ''
   });
   const [subError, setSubError] = useState('');
-
-  const fetchDashboardData = useCallback(async () => {
-    setLoading(true);
-    const [metricsRes, countsRes, expiringRes, payRes, pkgRes, clientsRes, bdayRes] = await Promise.all([
-      reportsApi.getDashboardMetrics(),
-      alertsApi.getCounts(),
-      alertsApi.getExpiringSoon(),
-      isOwner ? paymentsApi.getAll() : Promise.resolve({ success: true, payments: [] }),
-      packagesApi.getAll(),
-      clientsApi?.getAll?.() || { success: false },
-      clientsApi?.getTodayBirthdays ? clientsApi.getTodayBirthdays() : { success: false }
-    ]);
-
-    if (metricsRes?.success) {
-      if (isOwner) {
-        setMetrics(metricsRes.metrics);
-      } else {
-        setMetrics({
-          ...metricsRes.metrics,
-          todayRevenue: 0,
-          monthRevenue: 0
-        });
-      }
-    }
-    if (countsRes?.success) setCounts(countsRes);
-    if (expiringRes?.success) setExpiringList(expiringRes.subscriptions);
-    if (isOwner && payRes?.success) {
-      setRecentPayments(payRes.payments.slice(0, 6));
-    } else {
-      setRecentPayments([]);
-    }
-    if (pkgRes?.success) setPackages(pkgRes.packages.filter(p => p.is_active === 1));
-
-    const { debtsCount: calculatedDebtsCount, debtsTotal: calculatedDebtsTotal } = calculateDebtsSummary(clientsRes, isOwner);
-    setDebtsCount(calculatedDebtsCount);
-    setDebtsTotal(calculatedDebtsTotal);
-
-    if (bdayRes?.success && Array.isArray(bdayRes.birthdays)) {
-      setTodayBirthdays(bdayRes.birthdays);
-    } else {
-      const bdays = allClients.filter(c => isClientBirthdayToday(c));
-      setTodayBirthdays(bdays);
-    }
-
-    setLoading(false);
-  }, [isOwner]);
 
   const scrollRestoredRef = useRef(false);
 
@@ -171,25 +123,6 @@ const Dashboard = () => {
     });
     navigate(`/clients/${clientId}`, { state: { from: '/dashboard' } });
   };
-
-  useEffect(() => {
-    fetchDashboardData();
-
-    const onRefresh = () => fetchDashboardData();
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') fetchDashboardData();
-    };
-
-    window.addEventListener('dashboard-refresh', onRefresh);
-    window.addEventListener('focus', onRefresh);
-    document.addEventListener('visibilitychange', onVisibility);
-
-    return () => {
-      window.removeEventListener('dashboard-refresh', onRefresh);
-      window.removeEventListener('focus', onRefresh);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [fetchDashboardData]);
 
   // Continuously record scroll position so the latest offset is preserved
   useEffect(() => {
@@ -315,7 +248,7 @@ const Dashboard = () => {
     } else {
       const clientInfo = renewClient;
       setRenewClient(null);
-      await fetchDashboardData();
+      await refresh();
 
       if (shouldPrint) {
         printApi.receipt({
