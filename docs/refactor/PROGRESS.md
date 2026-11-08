@@ -174,3 +174,4 @@
 7.7 wire-print-receipt 2026-11-08
 7.8 clean-print-ipc 2026-11-08
 7.9 phase-7-done 2026-11-08
+8.1 facts-f9-f11-backup-map-verified 2026-11-08

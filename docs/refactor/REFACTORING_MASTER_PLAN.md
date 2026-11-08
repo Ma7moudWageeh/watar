@@ -2478,7 +2478,7 @@ Scenarios: `11-backup-local`, `12-telegram-queue`, `12b-auto-backup-boot`, `13-b
 
 Telegram rules to preserve: automated backup every 24h; offline backups are queued; on reconnect ONLY the single newest backup is sent (I11).
 
-- [ ] **8.1 [V] Confirm F9 BACKUP MAP**
+- [x] **8.1 [V] Confirm F9 BACKUP MAP**
   - Do: re-read F9; every function in `backup.ipc.js` L1-L537 and between handlers must have a target module. Fix F9 if a function is unassigned.
   - Verify: `node scripts/verify/facts-complete.cjs --through=F11`
   - Commit: `refactor(stage1): 8.1 confirm backup map`
