@@ -13,7 +13,8 @@
     "electron/ipc/reports.ipc.js",
     "electron/ipc/clients.ipc.js",
     "electron/ipc/subscriptions.ipc.js",
-    "electron/ipc/print.ipc.js"
+    "electron/ipc/print.ipc.js",
+    "electron/ipc/backup.ipc.js"
   ],
   "frontendEnforce": false,
   "frontendExempt": [],

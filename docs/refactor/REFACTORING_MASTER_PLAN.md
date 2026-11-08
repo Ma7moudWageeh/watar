@@ -2524,7 +2524,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
   - Modify: `backup.ipc.js` (and `main.js` only if F11 shows a timer there): replace the module-level timer/auto-backup start by `backupScheduler.start(...)` at the SAME position and with the same intervals and initial delays.
   - Verify: `G-MAIN:12` (includes `12b-auto-backup-boot`), `G-MAIN:11`.
   - Commit: `refactor(stage1): 8.34 scheduler wiring`
-- [ ] **8.35 [R] Clean `backup.ipc.js`** (R-CLEAN; delete every moved helper), add to `ipcEnforced`. Target under 120 lines. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 8.35 clean backup ipc`
+- [x] **8.35 [R] Clean `backup.ipc.js`** (R-CLEAN; delete every moved helper), add to `ipcEnforced`. Target under 120 lines. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 8.35 clean backup ipc`
 - [ ] **8.36 [H] Human smoke after Phase 8** (Appendix B1, B2, B5, B6). Then `git tag phase-8-done`.
 
 ---
