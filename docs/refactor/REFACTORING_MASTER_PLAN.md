@@ -2281,7 +2281,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
   - Create: `electron/repositories/users.repo.js` with one method per SQL statement (for example `countOwners`, `findByUsername`, `findById`, `insertUser`, `updatePassword`, `deleteById`, `listAll`, `getPinHash`), R-REPO.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 3.1 add users repo`
-- [ ] **3.2 [A] auth service: owner check and setup**
+- [x] **3.2 [A] auth service: owner check and setup**
   - Create: `electron/services/auth.service.js` (R-SERVICE) with `checkOwnerExists` (L11) and `setupOwner` (L20) copied verbatim (they use bcrypt; keep it).
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 3.2 auth service owner setup`
