@@ -2669,7 +2669,7 @@ Known API call sites (baseline): `reports.getDashboardMetrics` L67, `alerts.getC
 - [x] **11.11 [M] Component `RevenueWidget`** (owner only region). Commit: `refactor(stage1): 11.11 dashboard RevenueWidget`
 - [x] **11.12 [M] Component `BirthdaysCard`** (if the region exists per F13; otherwise record "no birthdays region" and skip). Commit: `refactor(stage1): 11.12 dashboard BirthdaysCard`
 - [x] **11.13 [W] Shell and shim:** `features/dashboard/DashboardPage.jsx` + `pages/Dashboard.jsx` shim. Commit: `refactor(stage1): 11.13 dashboard shell`
-- [ ] **11.14 [V] Exit.** Verify: `G-UI` (full). `git tag phase-11-done`. Then **[H]** smoke (Appendix B1, B2, B3 owner and reception). Commit: none.
+- [x] **11.14 [V] Exit.** Verify: `G-UI` (full). `git tag phase-11-done`. Then **[H]** smoke (Appendix B1, B2, B3 owner and reception). Commit: none.
   - Verify for steps 11.4 to 11.13: `G-UI:dashboard`.
 
 ---
