@@ -2345,7 +2345,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Commit: `refactor(stage1): 5.1 FACTS F16 clients map`
   - CHECKPOINT: print the F16 map and wait for the user's `CONTINUE`.
 
-- [ ] **5.2 [A] Photo storage integration**
+- [x] **5.2 [A] Photo storage integration**
   - Create: `electron/integrations/fs/photoStorage.js` exporting `createPhotoStorage({ userDataDir })` with the file helpers F16 lists (copy/save photo, delete photo, resolve path), code verbatim, `fs` and `path` allowed here.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.2 add photo storage`
