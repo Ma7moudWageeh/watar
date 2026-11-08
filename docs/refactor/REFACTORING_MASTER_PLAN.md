@@ -2665,7 +2665,7 @@ Known API call sites (baseline): `reports.getDashboardMetrics` L67, `alerts.getC
 - [x] **11.7 [M] Component `QuickCheckIn`** (modal region). Commit: `refactor(stage1): 11.7 dashboard QuickCheckIn`
 - [x] **11.8 [M] Component `MetricCards`** (KPI card row; receives `isOwner` and the values as props; the hidden cards for reception stay hidden by the same conditions). Commit: `refactor(stage1): 11.8 dashboard MetricCards`
 - [x] **11.9 [M] Component `ExpiringTable`** (keeps the `col-span-full` class logic for reception). Commit: `refactor(stage1): 11.9 dashboard ExpiringTable`
-- [ ] **11.10 [M] Component `ExpiredTable`.** Commit: `refactor(stage1): 11.10 dashboard ExpiredTable`
+- [x] **11.10 [M] Component `ExpiredTable`.** Commit: `refactor(stage1): 11.10 dashboard ExpiredTable`
 - [ ] **11.11 [M] Component `RevenueWidget`** (owner only region). Commit: `refactor(stage1): 11.11 dashboard RevenueWidget`
 - [ ] **11.12 [M] Component `BirthdaysCard`** (if the region exists per F13; otherwise record "no birthdays region" and skip). Commit: `refactor(stage1): 11.12 dashboard BirthdaysCard`
 - [ ] **11.13 [W] Shell and shim:** `features/dashboard/DashboardPage.jsx` + `pages/Dashboard.jsx` shim. Commit: `refactor(stage1): 11.13 dashboard shell`
