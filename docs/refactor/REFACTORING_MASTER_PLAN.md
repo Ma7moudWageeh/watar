@@ -2663,7 +2663,7 @@ Known API call sites (baseline): `reports.getDashboardMetrics` L67, `alerts.getC
 - [x] **11.5 [M] `features/dashboard/hooks/useDashboardData.js`** (the load effect with its states; the payments fetch stays conditional on `isOwner`). Commit: `refactor(stage1): 11.5 useDashboardData`
 - [x] **11.6 [M] `hooks/useScrollRestoration.js`** (the scroll save/restore effect using `dashboardScrollY`, key string unchanged). Commit: `refactor(stage1): 11.6 useScrollRestoration`
 - [x] **11.7 [M] Component `QuickCheckIn`** (modal region). Commit: `refactor(stage1): 11.7 dashboard QuickCheckIn`
-- [ ] **11.8 [M] Component `MetricCards`** (KPI card row; receives `isOwner` and the values as props; the hidden cards for reception stay hidden by the same conditions). Commit: `refactor(stage1): 11.8 dashboard MetricCards`
+- [x] **11.8 [M] Component `MetricCards`** (KPI card row; receives `isOwner` and the values as props; the hidden cards for reception stay hidden by the same conditions). Commit: `refactor(stage1): 11.8 dashboard MetricCards`
 - [ ] **11.9 [M] Component `ExpiringTable`** (keeps the `col-span-full` class logic for reception). Commit: `refactor(stage1): 11.9 dashboard ExpiringTable`
 - [ ] **11.10 [M] Component `ExpiredTable`.** Commit: `refactor(stage1): 11.10 dashboard ExpiredTable`
 - [ ] **11.11 [M] Component `RevenueWidget`** (owner only region). Commit: `refactor(stage1): 11.11 dashboard RevenueWidget`
