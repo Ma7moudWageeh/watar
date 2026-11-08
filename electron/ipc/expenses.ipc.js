@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 function getDateRangeCondition(timeframe) {
   const today = new Date().toISOString().split('T')[0];
@@ -18,36 +19,11 @@ function getDateRangeCondition(timeframe) {
 }
 
 ipcMain.handle('expenses:getAll', async (event, { timeframe = 'all' } = {}) => {
-  try {
-    const { condition, params } = getDateRangeCondition(timeframe);
-
-    const expenses = db.prepare(`
-      SELECT * FROM expenses 
-      WHERE ${condition}
-      ORDER BY expense_date DESC, id DESC
-    `).all(...params);
-
-    return { success: true, expenses };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.expenses.getAll({ timeframe });
 });
 
 ipcMain.handle('expenses:create', async (event, { title, amount, category, description, notes, expense_date }) => {
-  try {
-    const date = expense_date || new Date().toISOString().split('T')[0];
-    const desc = notes || description || null;
-
-    const insert = db.prepare(`
-      INSERT INTO expenses (title, amount, category, description, expense_date)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-
-    const info = insert.run(title, parseFloat(amount), category || 'Miscellaneous', desc, date);
-    return { success: true, id: info.lastInsertRowid };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.expenses.create({ title, amount, category, description, notes, expense_date });
 });
 
 ipcMain.handle('expenses:delete', async (event, { id, userRole }) => {

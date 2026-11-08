@@ -13,6 +13,8 @@ function buildContainer() {
   const { createSettingsService } = require('../services/settings.service'); services.settings = createSettingsService({ db, repos, clock, events });
   const { createPaymentsRepository } = require('../repositories/payments.repo'); repos.payments = createPaymentsRepository(db);
   const { createPaymentsService } = require('../services/payments.service'); services.payments = createPaymentsService({ db, repos, clock, events });
+  const { createExpensesRepository } = require('../repositories/expenses.repo'); repos.expenses = createExpensesRepository(db);
+  const { createExpensesService } = require('../services/expenses.service'); services.expenses = createExpensesService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {
