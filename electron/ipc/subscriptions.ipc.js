@@ -46,18 +46,8 @@ ipcMain.handle('subscriptions:checkIn', async (event, args = {}) => {
   return getContainer().services.subscriptions.checkIn(args);
 });
 
-ipcMain.handle('checkin:create', async (event, { clientId, notes }) => {
-  try {
-    db.prepare(`
-      INSERT INTO checkins (client_id, checkin_time, notes) 
-      VALUES (?, datetime('now', 'localtime'), ?)
-    `).run(clientId, notes || 'Regular checkin');
-
-    db.syncAllSubscriptionStatuses(db);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('checkin:create', async (event, args = {}) => {
+  return getContainer().services.subscriptions.createCheckin(args);
 });
 
 

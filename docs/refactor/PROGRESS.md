@@ -159,3 +159,4 @@
 6.19 wire-subscriptions-freeze 2026-11-08
 6.20 wire-subscriptions-unfreeze 2026-11-08
 6.21 wire-subscriptions-checkin 2026-11-08
+6.22 wire-checkin-create 2026-11-08
