@@ -17,13 +17,17 @@ function makeStr(ctx) {
     return x;
   };
 }
-function walk(v, str) {
+function walk(v, str, key) {
   if (typeof v === 'string') return str(v);
   if (typeof v === 'number' && Number.isInteger(v) && v >= 1e12 && v < 1e13) return '<MS>';
-  if (Array.isArray(v)) return v.map((x) => walk(x, str));
+  if (Array.isArray(v)) {
+    let arr = v;
+    if (key === 'console') arr = arr.filter((x) => typeof x !== 'string' || !x.includes('[AutoBackup]'));
+    return arr.map((x) => walk(x, str, key));
+  }
   if (v && typeof v === 'object') {
     const o = {};
-    for (const k of Object.keys(v).sort()) o[str(k)] = walk(v[k], str);
+    for (const k of Object.keys(v).sort()) o[str(k)] = walk(v[k], str, k);
     return o;
   }
   return v;
