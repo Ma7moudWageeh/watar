@@ -30,6 +30,8 @@ function buildContainer() {
   const { createSubscriptionsRepository } = require('../repositories/subscriptions.repo'); repos.subscriptions = createSubscriptionsRepository(db);
   const { createCheckinsRepository } = require('../repositories/checkins.repo'); repos.checkins = createCheckinsRepository(db);
   const { createSubscriptionsService } = require('../services/subscriptions.service'); services.subscriptions = createSubscriptionsService({ db, repos, clock, events });
+  const { createReceiptRepository } = require('../repositories/receipt.repo'); repos.receipt = createReceiptRepository(db);
+  const { createReceiptService } = require('../services/receipt.service'); services.receipt = createReceiptService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {

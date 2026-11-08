@@ -2466,7 +2466,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Create: `createReceiptService({ fsAdapter })` with `printReceipt(data)` orchestrating: asset path (7.2) -> read `bill.html` and `logo.png` -> data URI -> template (7.3) -> print window (7.5); returns the exact legacy result shape. `fs` reading is allowed in services.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 7.6 add receipt service`
-- [ ] **7.7 [W] Wire `print:receipt`** (container registration included). Verify: `G-MAIN:10`. Commit: `refactor(stage1): 7.7 wire print receipt`
+- [x] **7.7 [W] Wire `print:receipt`** (container registration included). Verify: `G-MAIN:10`. Commit: `refactor(stage1): 7.7 wire print receipt`
 - [ ] **7.8 [R] Clean `print.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN` (full). Commit: `refactor(stage1): 7.8 clean print ipc`
 - [ ] **7.9 [V] Phase 7 exit.** Confirm `node scripts/verify/frozen-hashes.cjs` still passes (assets unchanged). `git tag phase-7-done`. Commit: none.
 
