@@ -2458,7 +2458,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Create: `getBranding()` returning a plain object with the exact values the baseline hardcodes (gym name, phone, footer text as they appear in the handler or `bill.html`). It adds NOTHING new (no `Powered by Gym Pro` yet: that is Stage 2).
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.4 add branding provider`
-- [ ] **7.5 [A] `printing/printWindow.js`**
+- [x] **7.5 [A] `printing/printWindow.js`**
   - Create: exports `printHtml(...)` containing the off-screen `BrowserWindow` creation, load, `executeJavaScript`, print options and cleanup, verbatim (same options and same call order as the baseline; electron allowed in `printing/`).
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.5 add print window`
