@@ -2255,7 +2255,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
 - [x] **2.11 [R] Clean `payments.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.11 clean payments ipc`
 
 ### expenses (65 LOC, 3 channels, delete is owner-only at L55)
-- [ ] **2.12 [A] expenses repo and service.** Read `.baseline/electron/ipc/expenses.ipc.js`. `expenses.service.js` uses `canDeleteExpense` from `domain/permissions` and returns the exact denial shape F5 records. Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 2.12 add expenses repo and service`
+- [x] **2.12 [A] expenses repo and service.** Read `.baseline/electron/ipc/expenses.ipc.js`. `expenses.service.js` uses `canDeleteExpense` from `domain/permissions` and returns the exact denial shape F5 records. Verify: shape checks; `G-FAST`. Commit: `refactor(stage1): 2.12 add expenses repo and service`
 - [ ] **2.13 [W] Wire `expenses:getAll`, `expenses:create`.** Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.13 wire expenses read and create`
 - [ ] **2.14 [W] Wire `expenses:delete`.** Verify: `G-MAIN:07` then `G-MAIN:15`. Commit: `refactor(stage1): 2.14 wire expenses delete`
 - [ ] **2.15 [R] Clean `expenses.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:07`. Commit: `refactor(stage1): 2.15 clean expenses ipc`
