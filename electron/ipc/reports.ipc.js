@@ -45,62 +45,7 @@ ipcMain.handle('reports:getSummary', async (event, { timeframe = 'month', custom
 });
 
 ipcMain.handle('reports:getDashboardMetrics', async (event, { timeframe = 'month', customMonth } = {}) => {
-    db.prepare("UPDATE subscriptions SET status = 'expired' WHERE DATE(end_date) < DATE('now', 'localtime') AND status = 'active'").run();
-  try {
-    const today = new Date().toISOString().split('T')[0];
-    const monthStart = today.substring(0, 7) + '-01';
-    const target7Days = new Date();
-    target7Days.setDate(target7Days.getDate() + 7);
-    const target7DaysStr = target7Days.toISOString().split('T')[0];
-
-    // Total Active Members
-    db.syncAllSubscriptionStatuses(db);
-    const activeSubCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'active' AND DATE(end_date) >= DATE('now', 'localtime')").get();
-
-    // Total Frozen Members
-    const frozenSubCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'frozen'").get();
-    const expiredCountRow = db.prepare(`
-      SELECT COUNT(DISTINCT client_id) as count
-      FROM subscriptions
-      WHERE (status = 'expired' OR (status = 'active' AND DATE(end_date) < DATE('now', 'localtime')))
-        AND DATE(end_date) >= DATE('now', '-30 days', 'localtime')
-    `).get();
-    
-    // Today's Revenue
-    const todayRevenueRow = db.prepare("SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE date(paid_at) = ?").get(today);
-
-    // Monthly Revenue
-    const monthRevenueRow = db.prepare("SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE date(paid_at) >= ?").get(monthStart);
-
-    // Expiring Soon (7 Days)
-    const expiringCountRow = db.prepare("SELECT COUNT(DISTINCT client_id) as count FROM subscriptions WHERE status = 'active' AND DATE(end_date) BETWEEN DATE('now', 'localtime') AND DATE('now', 'localtime', '+7 days')").get();
-
-    // Package Popularity
-    const packageStats = db.prepare(`
-      SELECT 
-        p.title, 
-        COUNT(s.id) as sales_count,
-        COALESCE(SUM(s.price), 0) as total_revenue
-      FROM packages p
-      LEFT JOIN subscriptions s ON p.id = s.package_id
-      GROUP BY p.id
-      ORDER BY sales_count DESC
-    `).all();
-
-    return {
-      success: true,
-      metrics: {
-        activeMembers: activeSubCountRow.count,
-        frozenMembers: frozenSubCountRow.count,
-        todayRevenue: todayRevenueRow.total,
-        monthRevenue: monthRevenueRow.total,
-        expiringSoon: expiringCountRow.count,
-        packageStats
-      }
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.reports.getDashboardMetrics({ timeframe, customMonth });
 });
 
 ipcMain.handle('reports:getClientDistribution', async () => {
