@@ -69,10 +69,52 @@ function calculateUpdatedPeriod({ startDate, endDate, fallbackDurationDays = 30 
   };
 }
 
+function validateFreezeEligibility(status) {
+  if (status !== 'active') {
+    return {
+      allowed: false,
+      error: `Cannot freeze subscription with status '${status}'`
+    };
+  }
+  return { allowed: true };
+}
+
+function calculateFreeze({ mode = 'indefinite', freezeDays, freezeDate, currentEndDate }) {
+  const freezeMode = mode === 'timed' ? 'timed' : 'indefinite';
+
+  if (freezeMode === 'timed') {
+    const days = parseInt(freezeDays, 10);
+    if (!days || days < 1) {
+      throw new Error('Freeze days must be a positive number for timed freeze.');
+    }
+
+    const freezeEndDate = addDays(freezeDate, days);
+    return {
+      freezeMode: 'timed',
+      freezeDate,
+      freezeEndDate,
+      endDate: currentEndDate,
+      isFrozen: 1,
+      status: 'frozen'
+    };
+  }
+
+  return {
+    freezeMode: 'indefinite',
+    freezeDate,
+    freezeEndDate: null,
+    endDate: currentEndDate,
+    isFrozen: 1,
+    status: 'frozen'
+  };
+}
+
 module.exports = {
   addDays,
   daysBetween,
   calculateSubscriptionPeriod,
   calculateRenewalPeriod,
-  calculateUpdatedPeriod
+  calculateUpdatedPeriod,
+  validateFreezeEligibility,
+  calculateFreeze
 };
