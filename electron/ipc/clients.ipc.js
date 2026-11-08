@@ -180,56 +180,7 @@ ipcMain.handle('clients:delete', async (event, args = {}) => {
 });
 
 ipcMain.handle('clients:uploadPhoto', async (event, args) => {
-  try {
-    const clientId = typeof args === 'object' ? (args?.client_id || args?.clientId || args?.id) : args;
-    if (!clientId) return { error: 'Missing client ID' };
-
-    let selectedPath = typeof args === 'object' ? args?.filePath : null;
-
-    // If triggered from HTML file input and no file was selected, return canceled without opening a second dialog
-    if (!selectedPath && typeof args === 'object' && args?.fromInput) {
-      return { canceled: true };
-    }
-
-    if (!selectedPath) {
-      const { canceled, filePaths } = await dialog.showOpenDialog({
-        title: 'Select Profile Photo',
-        filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }],
-        properties: ['openFile'],
-      });
-
-      if (canceled || !filePaths.length) return { canceled: true };
-      selectedPath = filePaths[0];
-    }
-
-    const photosDir = path.join(app.getPath('userData'), 'client-photos');
-    if (!fs.existsSync(photosDir)) fs.mkdirSync(photosDir, { recursive: true });
-
-    // Clean up existing photo if any
-    const existingClient = db.prepare('SELECT profile_photo FROM clients WHERE id = ?').get(clientId);
-    const oldResolved = resolvePhotoPath(existingClient?.profile_photo);
-    if (oldResolved && fs.existsSync(oldResolved) && oldResolved.includes('client-photos')) {
-      try { fs.unlinkSync(oldResolved); } catch (e) { /* ignore */ }
-    }
-
-    const ext = path.extname(selectedPath) || '.jpg';
-    const destFilename = `client_${clientId}_${Date.now()}${ext}`;
-    const destPath = path.join(photosDir, destFilename);
-
-    fs.copyFileSync(selectedPath, destPath);
-
-    db.prepare('UPDATE clients SET profile_photo = ? WHERE id = ?').run(destPath, clientId);
-
-    const dataUrl = photoToDataUrl(destPath);
-    return {
-      success: true,
-      photoPath: dataUrl,
-      profile_photo_url: dataUrl,
-      photoUrl: dataUrl,
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.clients.uploadPhoto(args);
 });
 
 const handleDeletePhoto = (clientId) => {
