@@ -1,5 +1,6 @@
 'use strict';
 const bcrypt = require('bcryptjs');
+const { canManageUsers } = require('../domain/permissions');
 
 const SALT_ROUNDS = 12;
 
@@ -166,6 +167,43 @@ function createAuthService(deps) {
     }
   }
 
+  async function createAdmin({ fullName, username, password, requestingRole } = {}) {
+    try {
+      if (!canManageUsers(requestingRole)) {
+        return { error: 'Unauthorized: Only owners can create staff accounts.' };
+      }
+
+      const existing = repos.users.findIdByUsername(username);
+      if (existing) {
+        return { error: `Username "${username}" is already taken.` };
+      }
+
+      const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
+      const info = repos.users.insertStaff(fullName, username, passwordHash);
+
+      return { success: true, id: info.lastInsertRowid };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function deleteUser({ id, requestingRole } = {}) {
+    try {
+      if (!canManageUsers(requestingRole)) {
+        return { error: 'Unauthorized.' };
+      }
+      const user = repos.users.findById(id);
+      if (!user) return { error: 'User not found.' };
+      if (Number(id) === 1 || (user.role === 'owner' && Number(user.id) === 1)) {
+        return { error: 'Cannot delete the owner account.' };
+      }
+      repos.users.deleteById(id);
+      return { success: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     checkOwnerExists,
     setupOwner,
@@ -173,7 +211,9 @@ function createAuthService(deps) {
     verifyPin,
     verifyCredentialsPin,
     resetPassword,
-    getUsers
+    getUsers,
+    createAdmin,
+    deleteUser
   };
 }
 

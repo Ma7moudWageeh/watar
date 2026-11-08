@@ -93,3 +93,4 @@
 3.8 auth-service-reset-and-list 2026-11-08
 3.9 wire-auth-resetpassword 2026-11-08
 3.10 wire-auth-getusers 2026-11-08
+3.11 auth-service-staff-management 2026-11-08

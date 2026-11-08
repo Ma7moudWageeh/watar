@@ -2293,7 +2293,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
 - [x] **3.8 [A] auth service: resetPassword, getUsers** (L122-L174). Verify: `G-FAST`. Commit: `refactor(stage1): 3.8 auth service reset and list`
 - [x] **3.9 [W] Wire `auth:resetPassword`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.9 wire auth resetPassword`
 - [x] **3.10 [W] Wire `auth:getUsers`.** Verify: `G-MAIN:02`. Commit: `refactor(stage1): 3.10 wire auth getUsers`
-- [ ] **3.11 [A] auth service: createAdmin, deleteUser** (L175-L213). Owner checks use `canManageUsers`. The rule "every account with `id != 1` is `reception`" stays exactly where the baseline applies it (create path); use `ROLES.RECEPTION` only if the baseline wrote the literal `'reception'` (same value). Verify: `G-FAST`. Commit: `refactor(stage1): 3.11 auth service staff management`
+- [x] **3.11 [A] auth service: createAdmin, deleteUser** (L175-L213). Owner checks use `canManageUsers`. The rule "every account with `id != 1` is `reception`" stays exactly where the baseline applies it (create path); use `ROLES.RECEPTION` only if the baseline wrote the literal `'reception'` (same value). Verify: `G-FAST`. Commit: `refactor(stage1): 3.11 auth service staff management`
 - [ ] **3.12 [W] Wire `auth:createAdmin`.** Verify: `G-MAIN:02`, `G-MAIN:15`. Commit: `refactor(stage1): 3.12 wire auth createAdmin`
 - [ ] **3.13 [W] Wire `auth:deleteUser`.** Verify: `G-MAIN:02`, `G-MAIN:15`. Commit: `refactor(stage1): 3.13 wire auth deleteUser`
 - [ ] **3.14 [R] Clean `auth.ipc.js`** (R-CLEAN), add to `ipcEnforced`. Target under 60 lines. Verify: `G-MAIN` (full: I1, I2, I3, I7, I8). Commit: `refactor(stage1): 3.14 clean auth ipc`
