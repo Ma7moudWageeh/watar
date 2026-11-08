@@ -139,3 +139,4 @@
 5.21 clean-clients-ipc 2026-11-08
 5.22 phase-5-done 2026-11-08
 6.1 facts-f17-subscriptions-map 2026-11-08
+6.2 rules-renewal-dates 2026-11-08
