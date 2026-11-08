@@ -124,3 +124,4 @@
 5.6 clients-service-reads 2026-11-08
 5.7 clients-service-create-update 2026-11-08
 5.8 clients-service-delete-photos-debt 2026-11-08
+5.9 wire-clients-getall 2026-11-08

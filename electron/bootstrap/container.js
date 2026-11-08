@@ -23,6 +23,10 @@ function buildContainer() {
   const { createAlertsService } = require('../services/alerts.service'); services.alerts = createAlertsService({ db, repos, clock, events });
   const { createReportsRepository } = require('../repositories/reports.repo'); repos.reports = createReportsRepository(db);
   const { createReportsService } = require('../services/reports.service'); services.reports = createReportsService({ db, repos, clock, events });
+  let dialog = null;
+  try { dialog = require('electron').dialog; } catch (e) {}
+  const { createClientsRepository } = require('../repositories/clients.repo'); repos.clients = createClientsRepository(db);
+  const { createClientsService } = require('../services/clients.service'); services.clients = createClientsService({ db, repos, clock, events, dialog });
   return { db, clock, events, repos, services };
 }
 function getContainer() {
