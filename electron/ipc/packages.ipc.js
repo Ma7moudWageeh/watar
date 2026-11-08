@@ -1,5 +1,4 @@
 const { ipcMain } = require('electron');
-const db = require('../db');
 const { getContainer } = require('../bootstrap/container');
 
 ipcMain.handle('packages:getAll', async () => {
