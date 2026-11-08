@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
+const { getContainer } = require('../bootstrap/container');
 
 function getDateConditions(timeframe, customMonth) {
   const today = new Date().toISOString().split('T')[0];
@@ -40,28 +41,7 @@ function getDateConditions(timeframe, customMonth) {
 }
 
 ipcMain.handle('reports:getSummary', async (event, { timeframe = 'month', customMonth } = {}) => {
-  try {
-    const { payCond, expCond, params } = getDateConditions(timeframe, customMonth);
-
-    const revenueRow = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE ${payCond}`).get(...params);
-    const expenseRow = db.prepare(`SELECT COALESCE(SUM(amount), 0) as total FROM expenses WHERE ${expCond}`).get(...params);
-
-    const revenue = revenueRow.total;
-    const expenses = expenseRow.total;
-    const netProfit = revenue - expenses;
-
-    return {
-      success: true,
-      summary: {
-        timeframe,
-        revenue,
-        expenses,
-        netProfit
-      }
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.reports.getSummary({ timeframe, customMonth });
 });
 
 ipcMain.handle('reports:getDashboardMetrics', async (event, { timeframe = 'month', customMonth } = {}) => {

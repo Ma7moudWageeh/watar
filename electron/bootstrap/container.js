@@ -21,6 +21,8 @@ function buildContainer() {
   const { createAuthService } = require('../services/auth.service'); services.auth = createAuthService({ db, repos, clock, events });
   const { createAlertsRepository } = require('../repositories/alerts.repo'); repos.alerts = createAlertsRepository(db);
   const { createAlertsService } = require('../services/alerts.service'); services.alerts = createAlertsService({ db, repos, clock, events });
+  const { createReportsRepository } = require('../repositories/reports.repo'); repos.reports = createReportsRepository(db);
+  const { createReportsService } = require('../services/reports.service'); services.reports = createReportsService({ db, repos, clock, events });
   return { db, clock, events, repos, services };
 }
 function getContainer() {
