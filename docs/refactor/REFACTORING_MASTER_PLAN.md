@@ -2297,7 +2297,7 @@ Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startu
 - [x] **3.12 [W] Wire `auth:createAdmin`.** Verify: `G-MAIN:02`, `G-MAIN:15`. Commit: `refactor(stage1): 3.12 wire auth createAdmin`
 - [x] **3.13 [W] Wire `auth:deleteUser`.** Verify: `G-MAIN:02`, `G-MAIN:15`. Commit: `refactor(stage1): 3.13 wire auth deleteUser`
 - [x] **3.14 [R] Clean `auth.ipc.js`** (R-CLEAN), add to `ipcEnforced`. Target under 60 lines. Verify: `G-MAIN` (full: I1, I2, I3, I7, I8). Commit: `refactor(stage1): 3.14 clean auth ipc`
-- [ ] **3.15 [V] Phase 3 exit.** `git tag phase-3-done`. Commit: none.
+- [x] **3.15 [V] Phase 3 exit.** `git tag phase-3-done`. Commit: none.
 
 ---
 
