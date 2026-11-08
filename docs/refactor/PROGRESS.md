@@ -121,3 +121,4 @@
 5.3 add-client-code-and-money-domain 2026-11-08
 5.4 clients-repo-reads 2026-11-08
 5.5 clients-repo-writes 2026-11-08
+5.6 clients-service-reads 2026-11-08

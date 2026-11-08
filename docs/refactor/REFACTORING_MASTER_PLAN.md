@@ -2362,7 +2362,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Modify: append to the same repo file the SQL of `create`, `update`, `delete`, photo path updates, debt update, payment inserts.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.5 clients repo writes`
-- [ ] **5.6 [A] clients service, reads**
+- [x] **5.6 [A] clients service, reads**
   - Create: `electron/services/clients.service.js` (R-SERVICE) with `getAll`, `getStats`, `getById`, `getPayments`, `getTodayBirthdays`.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.6 clients service reads`
