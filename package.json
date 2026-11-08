@@ -10,7 +10,8 @@
     "build": "vite build && electron-builder",
     "dist": "vite build && electron-builder",
     "postinstall": "electron-builder install-app-deps",
-    "test:serve-update": "node scripts/serve-update.js"
+    "test:serve-update": "node scripts/serve-update.js",
+    "test:ui": "vitest run"
   },
   "keywords": [],
   "author": "Gym Pro",
@@ -30,14 +31,18 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.0.5",
     "autoprefixer": "^10.5.4",
     "concurrently": "^10.0.4",
     "electron": "^43.3.0",
     "electron-builder": "^26.15.3",
+    "jsdom": "^29.1.1",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.1",
+    "vitest": "^4.1.12",
     "wait-on": "^9.1.0"
   }
 }
