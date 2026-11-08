@@ -199,3 +199,4 @@
 8.23 wire-backup-testtelegram 2026-11-08
 8.24 wire-backup-sendverificationcode 2026-11-08
 8.25 wire-backup-confirmverificationcode 2026-11-08
+8.26 wire-backup-disconnecttelegram 2026-11-08

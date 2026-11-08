@@ -596,25 +596,7 @@ ipcMain.handle('backup:confirmVerificationCode', async (_event, inputCode) => {
 });
 
 ipcMain.handle('backup:disconnectTelegram', async () => {
-  try {
-    const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
-    const disconnectTx = db.transaction(() => {
-      upsert.run('telegram_verified', '0');
-      upsert.run('telegram_backup_enabled', '0');
-    });
-    disconnectTx();
-
-    pendingVerification = {
-      chatId: null,
-      code: null,
-      expiresAt: 0
-    };
-
-    return { success: true };
-  } catch (err) {
-    console.error('[backup:disconnectTelegram] Error:', err);
-    return { success: false, error: err.message };
-  }
+  return getContainer().services.telegramConfig.disconnectTelegram();
 });
 
 ipcMain.handle('backup:testTelegram', async (_event, data = {}) => {
