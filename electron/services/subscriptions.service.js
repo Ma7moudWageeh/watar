@@ -4,7 +4,9 @@ const { withTransaction } = require('../core/db/transaction');
 const {
   calculateSubscriptionPeriod,
   calculateRenewalPeriod,
+  calculateUpdatedPeriod,
   determineInitialStatus,
+  determineUpdatedStatus,
   validateFreezeEligibility,
   calculateFreeze,
   validateUnfreezeEligibility,
@@ -403,13 +405,206 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function getHistory(args = {}) {
+    runSync();
+    try {
+      const clientId = typeof args === 'object' && args !== null ? (args.client_id || args.clientId) : args;
+      const history = repos.subscriptions.listHistoryByClient(clientId);
+      return { success: true, history };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
+  async function update(args = {}) {
+    try {
+      const {
+        subscriptionId,
+        subscription_id,
+        id,
+        clientId,
+        client_id,
+        package_id,
+        plan_id,
+        planId,
+        price,
+        paidAmount,
+        paid_amount,
+        startDate,
+        start_date,
+        endDate,
+        end_date,
+        note
+      } = (args && typeof args === 'object') ? args : {};
+
+      const subId = subscriptionId || subscription_id || id;
+      if (!subId) {
+        return { success: false, error: 'Subscription ID is required' };
+      }
+
+      const sub = repos.subscriptions.getById(subId);
+      if (!sub) {
+        return { success: false, error: 'Subscription not found' };
+      }
+
+      const targetClientId = clientId || client_id || sub.client_id;
+      const chosenPkgId = package_id || plan_id || planId || sub.package_id;
+      const pkg = chosenPkgId ? repos.subscriptions.findPackageOrPlan(chosenPkgId) : null;
+
+      const newStartDate = startDate || start_date || sub.start_date;
+      const newEndDate = endDate || end_date || sub.end_date;
+
+      const pricing = calculateSubscriptionPricing({
+        price,
+        currentPrice: sub.price,
+        paidAmount,
+        paid_amount,
+        currentPaid: sub.paid_amount
+      });
+      const cleanPrice = pricing.price;
+      const cleanPaid = pricing.paidAmount;
+      const remainingAmount = pricing.remainingAmount;
+
+      const today = getTodayStr();
+      const computedStatus = determineUpdatedStatus({
+        currentStatus: sub.status,
+        newEndDate,
+        today
+      });
+
+      const period = calculateUpdatedPeriod({
+        startDate: newStartDate,
+        endDate: newEndDate,
+        fallbackDurationDays: pkg?.duration_days || sub.duration_days || 30
+      });
+      const durationDays = period.durationDays;
+
+      withTransaction(db, () => {
+        repos.subscriptions.updateSubscription(subId, {
+          packageId: chosenPkgId,
+          planId: chosenPkgId,
+          startDate: newStartDate,
+          endDate: newEndDate,
+          durationDays,
+          price: cleanPrice,
+          paidAmount: cleanPaid,
+          remainingAmount,
+          status: computedStatus
+        });
+
+        const pkgTitle = pkg ? pkg.title : (sub.package_title || 'Subscription');
+
+        const payment = repos.subscriptions.findLatestPaymentBySub(subId);
+        if (payment) {
+          repos.subscriptions.updatePayment(payment.id, {
+            amount: cleanPaid,
+            note: note || (pkg ? `Subscription: ${pkg.title}` : null)
+          });
+        } else if (cleanPaid > 0) {
+          repos.subscriptions.insertPayment({
+            clientId: targetClientId,
+            subscriptionId: subId,
+            amount: cleanPaid,
+            type: 'subscription',
+            note: note || `Subscription: ${pkgTitle}`
+          });
+        }
+
+        const tx = repos.subscriptions.findLatestTransactionBySub(subId);
+        if (tx) {
+          repos.subscriptions.updateTransaction(tx.id, {
+            amount: cleanPaid,
+            notes: note || (pkg ? `Subscription: ${pkg.title}` : null)
+          });
+        } else {
+          const fallbackTx = repos.subscriptions.findLatestTransactionByClientAndAmount(targetClientId, sub.paid_amount);
+          if (fallbackTx) {
+            repos.subscriptions.updateTransaction(fallbackTx.id, {
+              amount: cleanPaid,
+              subscriptionId: subId,
+              notes: note || (pkg ? `Subscription: ${pkg.title}` : null)
+            });
+          } else if (cleanPaid > 0) {
+            repos.subscriptions.insertTransaction({
+              clientId: targetClientId,
+              subscriptionId: subId,
+              type: 'INCOME',
+              amount: cleanPaid,
+              category: 'MEMBERSHIP',
+              notes: note || `Subscription: ${pkgTitle}`
+            });
+          }
+        }
+
+        const newDebt = repos.subscriptions.getRemainingDebt(targetClientId);
+
+        const frozenSub = repos.subscriptions.getFrozenByClient(targetClientId);
+        if (frozenSub) {
+          repos.subscriptions.updateClientOnSubscription(targetClientId, {
+            startDate: frozenSub.start_date,
+            endDate: frozenSub.end_date,
+            status: 'frozen',
+            isFrozen: 1,
+            remainingDebt: newDebt
+          });
+        } else {
+          const activeSub = repos.subscriptions.getActiveByClient(targetClientId);
+          if (activeSub) {
+            repos.subscriptions.updateClientOnSubscription(targetClientId, {
+              startDate: activeSub.start_date,
+              endDate: activeSub.end_date,
+              status: 'active',
+              isFrozen: 0,
+              remainingDebt: newDebt
+            });
+          } else {
+            const latestSub = repos.subscriptions.getLatestByClient(targetClientId);
+            if (latestSub) {
+              const subStatus = (latestSub.end_date && latestSub.end_date < today) ? 'expired' : 'active';
+              repos.subscriptions.updateClientOnSubscription(targetClientId, {
+                startDate: latestSub.start_date,
+                endDate: latestSub.end_date,
+                status: subStatus,
+                isFrozen: 0,
+                remainingDebt: newDebt
+              });
+            } else {
+              repos.subscriptions.updateClientOnSubscription(targetClientId, {
+                startDate: null,
+                endDate: null,
+                status: 'active',
+                isFrozen: 0,
+                remainingDebt: newDebt
+              });
+            }
+          }
+        }
+
+        return true;
+      });
+
+      runSync();
+
+      return {
+        success: true,
+        subscription_id: subId,
+        remaining_amount: remainingAmount
+      };
+    } catch (err) {
+      console.error('[subscriptions:update] Error updating subscription:', err.message);
+      return { success: false, error: err.message };
+    }
+  }
+
   return {
     create,
     renew,
     freeze,
     unfreeze,
     checkIn,
-    createCheckin
+    createCheckin,
+    getHistory,
+    update
   };
 }
 
