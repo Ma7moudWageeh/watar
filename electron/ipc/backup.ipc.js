@@ -652,37 +652,7 @@ ipcMain.handle('backup:restore', async (event, args = {}) => {
 });
 
 ipcMain.handle('backup:getAutoBackupsList', async () => {
-  try {
-    const userData = app.getPath('userData');
-    const autoBackupsDir = path.join(userData, 'auto_backups');
-    if (!fs.existsSync(autoBackupsDir)) {
-      return { success: true, latestBackup: null, backups: [] };
-    }
-
-    const files = fs.readdirSync(autoBackupsDir)
-      .filter(f => f.endsWith('.zip'))
-      .map(f => {
-        const fullPath = path.join(autoBackupsDir, f);
-        const stats = fs.statSync(fullPath);
-        return {
-          fileName: f,
-          fullPath,
-          sizeMB: (stats.size / (1024 * 1024)).toFixed(2),
-          createdAt: stats.mtime.toISOString(),
-          date: stats.mtime.toISOString().split('T')[0],
-          time: stats.mtime.toLocaleTimeString()
-        };
-      })
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-    return {
-      success: true,
-      latestBackup: files.length > 0 ? files[0] : null,
-      backups: files
-    };
-  } catch (err) {
-    return { success: false, error: err.message, latestBackup: null, backups: [] };
-  }
+  return getContainer().services.backupPaths.getAutoBackupsList();
 });
 
 ipcMain.handle('backup:getBackupPath', async () => {

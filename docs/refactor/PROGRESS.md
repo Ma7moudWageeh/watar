@@ -189,3 +189,4 @@
 8.13 wire-backup-getbackuppath 2026-11-08
 8.14 wire-backup-openbackupfolder 2026-11-08
 8.15 wire-backup-getbackupinfo 2026-11-08
+8.16 wire-backup-getautobackupslist 2026-11-08
