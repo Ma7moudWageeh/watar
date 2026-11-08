@@ -38,34 +38,8 @@ function applyUnfreeze(sub) {
   return db.unfreezeSubscriptionRecord(db, sub, new Date().toISOString().split('T')[0]);
 }
 
-ipcMain.handle('subscriptions:unfreeze', async (event, { subscription_id, subscriptionId, clientId }) => {
-  try {
-    const subId = subscription_id || subscriptionId;
-    const sub = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(subId);
-    if (!sub) return { error: 'Subscription not found' };
-    if (sub.status !== 'frozen') return { error: 'Subscription is not frozen' };
-
-    const targetClientId = clientId || sub.client_id;
-    const runUnfreeze = db.transaction(() => {
-      const result = applyUnfreeze(sub);
-
-      db.prepare(`
-        UPDATE clients
-        SET status = 'active',
-            is_frozen = 0,
-            end_date = ?
-        WHERE id = ?
-      `).run(result.end_date, targetClientId);
-
-      return result;
-    });
-
-    const result = runUnfreeze();
-    db.syncAllSubscriptionStatuses(db);
-    return { success: true, ...result };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('subscriptions:unfreeze', async (event, args = {}) => {
+  return getContainer().services.subscriptions.unfreeze(args);
 });
 
 ipcMain.handle('subscriptions:checkIn', async (event, { query }) => {

@@ -2428,7 +2428,7 @@ Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for
 - [x] **6.17 [W]** `subscriptions:create`. Commit: `refactor(stage1): 6.17 wire subscriptions create`
 - [x] **6.18 [W]** `subscriptions:renew`. Commit: `refactor(stage1): 6.18 wire subscriptions renew`
 - [x] **6.19 [W]** `subscriptions:freeze`. Commit: `refactor(stage1): 6.19 wire subscriptions freeze`
-- [ ] **6.20 [W]** `subscriptions:unfreeze`. Commit: `refactor(stage1): 6.20 wire subscriptions unfreeze`
+- [x] **6.20 [W]** `subscriptions:unfreeze`. Commit: `refactor(stage1): 6.20 wire subscriptions unfreeze`
 - [ ] **6.21 [W]** `subscriptions:checkIn`. Commit: `refactor(stage1): 6.21 wire subscriptions checkIn`
 - [ ] **6.22 [W]** `checkin:create`. Commit: `refactor(stage1): 6.22 wire checkin create`
 - [ ] **6.23 [W]** `subscriptions:getHistory`. Commit: `refactor(stage1): 6.23 wire subscriptions getHistory`

@@ -318,20 +318,20 @@ function createSubscriptionsService(deps = {}) {
       const targetClientId = clientId || sub.client_id;
       const today = getTodayStr();
 
-      const unfreezeData = calculateUnfreeze({ sub, today });
-
       const result = withTransaction(db, () => {
-        repos.subscriptions.updateSubscriptionUnfreeze(subId, {
-          endDate: unfreezeData.endDate,
-          totalFrozenDays: unfreezeData.totalFrozenDays
-        });
+        let unfreezeRes;
+        if (subscriptionSyncService && typeof subscriptionSyncService.unfreezeSubscriptionRecord === 'function') {
+          unfreezeRes = subscriptionSyncService.unfreezeSubscriptionRecord(db, sub, today);
+        } else if (db && typeof db.unfreezeSubscriptionRecord === 'function') {
+          unfreezeRes = db.unfreezeSubscriptionRecord(db, sub, today);
+        } else {
+          const { unfreezeSubscriptionRecord: unfreezeRec } = require('./subscriptionSync.service');
+          unfreezeRes = unfreezeRec(db, sub, today);
+        }
 
-        repos.subscriptions.updateClientOnUnfreeze(targetClientId, unfreezeData.endDate);
+        repos.subscriptions.updateClientOnUnfreeze(targetClientId, unfreezeRes.end_date);
 
-        return {
-          end_date: unfreezeData.endDate,
-          added_days: unfreezeData.daysElapsed
-        };
+        return unfreezeRes;
       });
 
       runSync();
