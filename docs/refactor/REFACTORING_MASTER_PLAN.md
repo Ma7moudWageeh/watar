@@ -2514,7 +2514,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 - [x] **8.25 [W]** `backup:confirmVerificationCode` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.25 wire backup confirmVerificationCode`
 - [x] **8.26 [W]** `backup:disconnectTelegram` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.26 wire backup disconnectTelegram`
 - [x] **8.27 [W]** `backup:retryPendingSync` [`G-MAIN:12`]. Commit: `refactor(stage1): 8.27 wire backup retryPendingSync`
-- [ ] **8.28 [W]** `system:openExternal` [`G-MAIN:13`]. Commit: `refactor(stage1): 8.28 wire system openExternal`
+- [x] **8.28 [W]** `system:openExternal` [`G-MAIN:13`]. Commit: `refactor(stage1): 8.28 wire system openExternal`
 - [ ] **8.29 [W]** `backup:exportClientsCsv` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.29 wire backup exportClientsCsv`
 - [ ] **8.30 [W]** `backup:exportFinancialsCsv` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.30 wire backup exportFinancialsCsv`
 - [ ] **8.31 [W]** `backup:exportJson` [`G-MAIN:13`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.31 wire backup exportJson`

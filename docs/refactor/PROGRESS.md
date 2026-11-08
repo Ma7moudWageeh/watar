@@ -201,3 +201,4 @@
 8.25 wire-backup-confirmverificationcode 2026-11-08
 8.26 wire-backup-disconnecttelegram 2026-11-08
 8.27 wire-backup-retrypendingsync 2026-11-08
+8.28 wire-system-openexternal 2026-11-08

@@ -606,7 +606,7 @@ ipcMain.handle('backup:testTelegram', async (_event, data = {}) => {
 ipcMain.handle('system:openExternal', async (_event, url) => {
   try {
     if (typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) {
-      await shell.openExternal(url);
+      await getContainer().platform.openExternal(url);
       return { success: true };
     }
     return { success: false, error: 'Invalid URL format' };
