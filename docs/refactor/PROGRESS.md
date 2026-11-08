@@ -145,3 +145,4 @@
 6.5 rules-status 2026-11-08
 6.6 money-subscription-math 2026-11-08
 6.7 subscriptions-repo-reads 2026-11-08
+6.8 subscriptions-repo-writes 2026-11-08
