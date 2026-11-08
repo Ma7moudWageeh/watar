@@ -19,20 +19,7 @@ ipcMain.handle('packages:update', async (event, { id, title, duration_days, defa
 });
 
 ipcMain.handle('packages:toggleActive', async (event, { id, userRole }) => {
-  try {
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can modify package status.' };
-    }
-
-    const pkg = db.prepare('SELECT is_active FROM packages WHERE id = ?').get(id);
-    if (!pkg) return { error: 'Package not found' };
-    
-    const newStatus = pkg.is_active === 1 ? 0 : 1;
-    db.prepare('UPDATE packages SET is_active = ? WHERE id = ?').run(newStatus, id);
-    return { success: true, is_active: newStatus };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.packages.toggleActive({ id, userRole });
 });
 
 ipcMain.handle('packages:delete', async (event, packageId) => {
