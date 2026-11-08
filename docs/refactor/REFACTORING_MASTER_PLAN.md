@@ -2454,7 +2454,7 @@ Scenario: `10-print` (the recorded `BrowserWindow` calls contain the generated H
   - Create: exports `buildReceiptHtml(templateHtml, receiptData, logoDataUri)` (and any helper the baseline uses to substitute fields), code verbatim from `print.ipc.js`, no `fs`, no `electron`.
   - Verify: shape-style `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.3 add receipt template`
-- [ ] **7.4 [A] `printing/brandingProvider.js`**
+- [x] **7.4 [A] `printing/brandingProvider.js`**
   - Create: `getBranding()` returning a plain object with the exact values the baseline hardcodes (gym name, phone, footer text as they appear in the handler or `bill.html`). It adds NOTHING new (no `Powered by Gym Pro` yet: that is Stage 2).
   - Verify: `node --check`; `G-FAST`.
   - Commit: `refactor(stage1): 7.4 add branding provider`
