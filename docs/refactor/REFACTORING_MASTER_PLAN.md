@@ -2276,7 +2276,7 @@ Every `[W]` step in this phase verifies with `G-MAIN:<scenario of that module>` 
 
 Scenario for verification: `02-auth` (and `15-rbac-reception`, `01-legacy-startup`). Passwords and PINs are hashed with `bcryptjs` (a service may require it; it is not electron). Do not change the hashing cost or the comparison logic.
 
-- [ ] **3.1 [A] users repository**
+- [x] **3.1 [A] users repository**
   - Read: `.baseline/electron/ipc/auth.ipc.js` L1-L213.
   - Create: `electron/repositories/users.repo.js` with one method per SQL statement (for example `countOwners`, `findByUsername`, `findById`, `insertUser`, `updatePassword`, `deleteById`, `listAll`, `getPinHash`), R-REPO.
   - Verify: shape check; `G-FAST`.
