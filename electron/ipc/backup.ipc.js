@@ -593,27 +593,7 @@ ipcMain.handle('backup:restoreFull', async (event, args = {}) => {
 
 // Backward-compatible aliases
 ipcMain.handle('backup:create', async (event, args = {}) => {
-  try {
-    const { userRole } = (args && typeof args === 'object') ? args : {};
-    if (userRole && userRole !== 'owner') {
-      return { error: 'Unauthorized: Only owners can create backups.' };
-    }
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-    const defaultFilename = `AlphaGym_Backup_${dateStr}_${timeStr}.zip`;
-
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: 'Save Full Backup',
-      defaultPath: defaultFilename,
-      filters: [{ name: 'Zip Archives (*.zip)', extensions: ['zip'] }]
-    });
-
-    if (canceled || !filePath) return { canceled: true };
-    return await createBackupArchive(filePath);
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.zipBackup.create(args);
 });
 
 ipcMain.handle('backup:restore', async (event, args = {}) => {

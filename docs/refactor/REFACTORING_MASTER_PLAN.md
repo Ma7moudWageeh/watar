@@ -2503,7 +2503,7 @@ Wiring (R-WIRE, one handler per step; container registration in 8.13; Verify per
 - [x] **8.14 [W]** `backup:openBackupFolder` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.14 wire backup openBackupFolder`
 - [x] **8.15 [W]** `backup:getBackupInfo` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.15 wire backup getBackupInfo`
 - [x] **8.16 [W]** `backup:getAutoBackupsList` [`G-MAIN:11`]. Commit: `refactor(stage1): 8.16 wire backup getAutoBackupsList`
-- [ ] **8.17 [W]** `backup:create` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.17 wire backup create`
+- [x] **8.17 [W]** `backup:create` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.17 wire backup create`
 - [ ] **8.18 [W]** `backup:restore` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.18 wire backup restore`
 - [ ] **8.19 [W]** `backup:exportFull` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.19 wire backup exportFull`
 - [ ] **8.20 [W]** `backup:restoreFull` [`G-MAIN:11`, `G-MAIN:15`]. Commit: `refactor(stage1): 8.20 wire backup restoreFull`
