@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Users, Clock, MessageSquare, RefreshCw, X, CreditCard, ChevronRight, Printer, Snowflake, Cake, DollarSign } from 'lucide-react';
-import CheckInModal from '../components/CheckInModal';
+import QuickCheckIn from '../features/dashboard/components/QuickCheckIn';
 import { formatDateDDMMYYYY, getTodayStr, calculateDaysRemaining } from '../utils/dateFormat';
 import DateInput from '../components/DateInput';
 
@@ -382,7 +382,7 @@ const Dashboard = () => {
         )}
       </div>
 
-      <CheckInModal isOpen={checkInOpen} onClose={() => setCheckInOpen(false)} />
+      <QuickCheckIn isOpen={checkInOpen} onClose={() => setCheckInOpen(false)} />
 
       {renewClient && (
         <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
