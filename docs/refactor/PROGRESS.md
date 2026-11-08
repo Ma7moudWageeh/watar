@@ -256,3 +256,6 @@
   - 16 modular facade files: `authApi`, `packagesApi`, `clientsApi`, `subscriptionsApi`, `checkinApi`, `paymentsApi`, `bodyProgressApi`, `expensesApi`, `alertsApi`, `notificationsApi`, `reportsApi`, `backupApi`, `printApi`, `updaterApi`, `settingsApi`, `systemApi`.
   - `src/services/api/index.js` re-exporting all APIs.
   - Verified 91 facade methods and 69 frontend call-site paths mapped cleanly to backend IPC channels without shape divergence.
+
+## Phase 11: Dashboard Refactoring
+- [x] **11.1 [V] Dashboard map**: Documented frontend ground truth in FACTS.md (F12 AuthContext and storage keys, F13 page structure and region maps including full Dashboard breakdown, F14 Electron API call sites directory, F15 Reception Shield implementation map). Verified with `node scripts/verify/facts-complete.cjs --through=F15`.

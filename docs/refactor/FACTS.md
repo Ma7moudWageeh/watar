@@ -725,23 +725,133 @@ Source: `.baseline/electron/ipc/backup.ipc.js` (lines 520-532).
 
 ---
 
-## F12
-TODO
+## F12: AuthContext and Storage Keys Ground Truth
+
+### 1. AuthContext Inventory (`src/context/AuthContext.jsx`)
+- **Exported Symbols**: `AuthContext`, `normalizeUserRole`, `AuthProvider`.
+- **Primary Storage Key**: `sessionStorage.getItem('gym-pro-user')` / `sessionStorage.setItem('gym-pro-user', ...)` / `sessionStorage.removeItem('gym-pro-user')`.
+- **Role Normalization Logic**:
+  - `isPrimaryOwner`: `Number(userData.id) === 1 || (!userData.id && (userData.username?.toLowerCase() === 'admin' || userData.username?.toLowerCase() === 'owner'))`.
+  - `rawRole`: `(userData.role || '').toLowerCase()`.
+  - `normalizedRole`: `(isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception'`.
+  - Normalized object: `{ ...userData, role: normalizedRole }`.
+
+### 2. Complete Storage Keys Directory
+| Storage Mechanism | Storage Key | File Location | Purpose and Value Shape |
+|---|---|---|---|
+| `sessionStorage` | `gym-pro-user` | `src/context/AuthContext.jsx` | JSON-serialized active user object with normalized role (`id`, `username`, `role`, `fullName`). |
+| `sessionStorage` | `alpha_dashboard_view_state` | `src/pages/Dashboard.jsx` | Object `{ scrollY: number, shouldRestoreScroll: boolean }` preserving scroll offset when navigating to client profile. |
+| `sessionStorage` | `alpha_clients_view_state` | `src/pages/Clients.jsx` | Object `{ search: string, activeTab: string, scrollY: number }` preserving filter and scroll on clients list. |
+| `localStorage` | `alpha_gym_last_seen_version` | `src/components/layout/AppShell.jsx` | String version number representing the latest app release version seen by the user. |
+| `localStorage` | `gym_cleared_system_notices` | `src/components/layout/TopNav.jsx` | JSON array of notification IDs dismissed / cleared by operator. |
+| `localStorage` | `gym_viewed_system_notices` | `src/components/layout/TopNav.jsx` | JSON array of notification IDs marked viewed / read by operator. |
 
 ---
 
-## F13
-TODO
+## F13: Frontend Page Structure and Region Maps
+
+### 1. Dashboard Page (`src/pages/Dashboard.jsx`, 745 LOC)
+- **Inner State and Hooks**:
+  - Auth: `useContext(AuthContext)`, `isOwner = user?.role?.toLowerCase() === 'owner'`.
+  - Navigation: `useNavigate()`.
+  - Metrics state: `metrics` (`activeMembers`, `frozenMembers`, `todayRevenue`, `monthRevenue`, `expiringSoon`), `counts` (`expiring_soon_count`, `total_alerts`), `expiringList`, `recentPayments`, `packages`, `debtsCount`, `debtsTotal`, `todayBirthdays`, `loading`, `checkInOpen`.
+  - Renew modal state: `renewClient`, `stackAfterCurrent`, `subFormData` (`package_id`, `start_date`, `price`, `paid_amount`, `note`), `subError`.
+  - Scroll state and ref: `scrollRestoredRef`, `getScrollOffset`, `setScrollOffset`, `handleNavigateToClient`.
+- **Data Fetching Effects**:
+  - L66-L107: `fetchDashboardData` calls `reports.getDashboardMetrics`, `alerts.getCounts`, `alerts.getExpiringSoon`, `payments.getAll` (conditional on `isOwner`), `packages.getAll`, `clients.getAll`, `clients.getTodayBirthdays`.
+  - L148-L163: Refresh event listeners (`dashboard-refresh`, `focus`, `visibilitychange`).
+  - L166-L180: Continuous scroll listener tracking `scrollY` to `sessionStorage`.
+  - L183-L205: Precise scroll restoration effect on data ready.
+- **Regions and Proposed Component Breakdown**:
+  - **Header Region (L328-L360)**: Page title, operator greeting, and Today's Revenue badge (gated to `isOwner`). Proposed target: `DashboardHeader.jsx` or within `DashboardPage.jsx`.
+  - **Metric Cards Row (L362-L452)**: Responsive grid displaying:
+    1. Active Members Card (L365-L387, gated: `isOwner`).
+    2. Frozen Members Card (L389-L408, gated: `metrics.frozenMembers > 0`).
+    3. Outstanding Balances / Debts Card (L410-L430, gated: `debtsCount > 0`; total EGP displayed only if `isOwner`).
+    4. Today's Birthdays Card (L432-L451, gated: `todayBirthdays.length > 0`).
+    - Proposed target: `features/dashboard/components/MetricCards.jsx`.
+  - **Expiring Soon Table (L455-L536)**:
+    - Alerts table with columns: Client, Plan, Countdown badge, WhatsApp button, Renew button.
+    - Container class: `${isOwner ? 'lg:col-span-2' : 'col-span-full w-full'}`.
+    - Filter logic: `validExpiringClients` (`status === 'ACTIVE' && daysRemaining <= 1`).
+    - Proposed target: `features/dashboard/components/ExpiringTable.jsx`.
+  - **Recent Activity Widget (L538-L574)**:
+    - Transaction list showing recent 6 payments with client name, plan type, formatted date, amount.
+    - Role-gated: visible strictly when `isOwner === true`.
+    - Proposed target: `features/dashboard/components/RecentActivityWidget.jsx`.
+  - **Quick Check-In Modal (L577)**:
+    - Mounted component `<CheckInModal isOpen={checkInOpen} onClose={() => setCheckInOpen(false)} />`.
+    - Proposed target: `features/dashboard/components/QuickCheckIn.jsx` or shared component.
+  - **Renew Membership Modal (L579-L741)**:
+    - Early renewal plan stacking logic (`computedStartDate`, `computedEndDate`), package select, price/paid inputs, debt summary, submission with optional receipt print (`print.receipt`).
+    - Proposed target: `features/dashboard/components/RenewModal.jsx`.
+
+### 2. Clients Page (`src/pages/Clients.jsx`, 1299 LOC)
+- **Regions**: Header, KPI filter tabs (All, Active [hidden for reception], Expiring, Expired, Frozen, Debt, Birthdays), search and sort controls, Client table with status badges and quick action buttons, Add/Edit client modals, Delete confirmation modal, Subscription renewal modal, Receipt options dialog.
+
+### 3. Client Profile Page (`src/pages/ClientProfile.jsx`, 1400+ LOC)
+- **Regions**: Profile header with photo upload and status banner, Personal info card, Subscription history table with freeze/unfreeze/delete actions, Payment history table, Attendance / Check-in history table, Body progress measurements and charts, Notes and alerts.
+
+### 4. Settings Page (`src/pages/Settings.jsx`, 800+ LOC)
+- **Regions**: Navigation tabs (General, Packages, Users, Backup, Telegram, System Info). General gym info form, Packages management grid (add/edit/toggle), Users management (owner only), Manual and automatic backup controls, Telegram notification test and credentials, System info diagnostics.
+
+### 5. Reports Page (`src/pages/Reports.jsx`, 650+ LOC)
+- **Regions**: Role gate (owner only, redirects or shields reception), Date range pickers (Today, Yesterday, Last 7 Days, This Month, Custom), Financial KPI summaries (Revenue, Expenses, Net Profit), Revenue by Package breakdown, Daily revenue chart, Transaction log with print export.
+
+### 6. Supporting and Authentication Pages
+- **Login (`src/pages/Login.jsx`)**: Username and password form, error display, credentials submission, auto-redirect on login.
+- **SetupWizard (`src/pages/SetupWizard.jsx`)**: Initial gym profile configuration, owner password setup, initial package configuration.
+- **TopNav (`src/components/layout/TopNav.jsx`)**: Brand header, active user profile pill, notifications dropdown menu, quick check-in launcher, logout button.
+- **HistoricalArchive (`src/pages/HistoricalArchive.jsx`)**: Read-only historical data viewer for archived member logs.
 
 ---
 
-## F14
-TODO
+## F14: Electron API Frontend Call Sites Directory
+
+Total identified call sites across baseline renderer: 107 (98 unique channel call operations).
+
+### 1. By Domain Namespace
+| Namespace | Total Sites | Baseline Locations and Channels |
+|---|---|---|
+| `reports` | 12 | `Dashboard.jsx` (getDashboardMetrics), `Reports.jsx` (getDashboardMetrics, getRevenueReport, getDailyRevenueChart, getPackagePopularity, getClientGrowth, getAttendanceStats, getDebtsReport, getExpensesSummary). |
+| `alerts` | 4 | `Dashboard.jsx` (getCounts, getExpiringSoon), `TopNav.jsx` (getCounts, getSystemNotices). |
+| `payments` | 18 | `Dashboard.jsx` (getAll), `ClientProfile.jsx` (getByClientId, recordPayment, deletePayment), `Reports.jsx` (getAll, getTransactions), `Clients.jsx` (recordPayment). |
+| `packages` | 14 | `Dashboard.jsx` (getAll), `Clients.jsx` (getAll), `ClientProfile.jsx` (getAll), `Settings.jsx` (getAll, create, update, delete). |
+| `clients` | 28 | `Dashboard.jsx` (getAll, getTodayBirthdays), `Clients.jsx` (getAll, getStats, create, update, delete), `ClientProfile.jsx` (getById, update, uploadPhoto, deletePhoto), `TopNav.jsx` (search). |
+| `subscriptions` | 16 | `Dashboard.jsx` (renew), `Clients.jsx` (create, renew), `ClientProfile.jsx` (getActive, getHistory, create, renew, freeze, unfreeze, delete). |
+| `print` | 5 | `Dashboard.jsx` (receipt), `Clients.jsx` (receipt), `ClientProfile.jsx` (receipt), `Reports.jsx` (report). |
+| `checkin` | 4 | `CheckInModal.jsx` (search, checkin), `ClientProfile.jsx` (getHistory). |
+| `bodyProgress` | 4 | `ClientProfile.jsx` (getHistory, addProgress, deleteProgress). |
+| `expenses` | 4 | `Reports.jsx` (getAll, add, delete). |
+| `backup` | 6 | `Settings.jsx` (create, restore, exportData, importData, getStatus). |
+| `auth` | 4 | `Login.jsx` (login, changePassword), `Settings.jsx` (getUsers, createUser, updatePassword). |
+| `settings` | 6 | `Settings.jsx` (getAll, update, testTelegram). |
+| `system` | 3 | `Settings.jsx` (getInfo, checkUpdates). |
 
 ---
 
-## F15
-TODO
+## F15: Reception Shield Implementation Map
+
+The Reception Shield enforces least-privilege visibility across the application. When `user.role === 'reception'`:
+
+### 1. Dashboard Page Shield
+- **Today's Revenue Metric (L335-L359)**: Completely hidden. Only rendered when `isOwner === true`.
+- **Active Members Metric Card (L365-L387)**: Completely hidden. Only rendered when `isOwner === true`.
+- **Outstanding Balances Card (L410-L430)**: Displays total member count with debt, but total EGP amount is masked. `isOwner && debtsTotal > 0 ? `${debtsTotal.toLocaleString()} EGP Total` : 'Unpaid Balances'`.
+- **Expiring Soon Alert Table (L455)**: Takes full screen width (`col-span-full w-full`) for reception, while owner view shares grid with Recent Activity (`lg:col-span-2`).
+- **Recent Activity / Transactions List (L538-L574)**: Completely unmounted for reception. Rendered only when `isOwner === true`.
+- **Payments API Call (L70)**: `isOwner ? window.electronAPI.payments.getAll() : Promise.resolve({ success: true, payments: [] })`. Reception never triggers the payments query.
+
+### 2. Clients Page Shield
+- **Active Filter Tab**: Hidden from reception. Reception cannot filter directly by the `ACTIVE` status tab.
+- **Cached Tab Reset**: If `alpha_clients_view_state` in `sessionStorage` contains `activeTab === 'ACTIVE'`, it is reset to `ALL` when accessed by reception.
+- **Outstanding Debt Totals**: Total gym-wide debt EGP figure is hidden; only client-level debt records are displayed when viewing individual debts.
+
+### 3. Reports Page Shield
+- **Route Level Shield**: Entire Reports page is restricted to owner. Reception navigating to `/reports` is redirected to `/dashboard` or presented with access denied.
+
+### 4. Settings Page Shield
+- **Sensitive Tabs Role Gate**: Backup, Database Restore, Telegram Bot credentials, and User Management tabs are hidden or disabled for reception.
 
 ---
 
