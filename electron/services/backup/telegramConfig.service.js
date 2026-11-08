@@ -1,0 +1,236 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const AdmZip = require('adm-zip');
+const { getUserDataDir } = require('../../core/paths');
+const {
+  OFFICIAL_BOT_TOKEN,
+  OFFICIAL_BOT_USERNAME,
+  sendTelegramMessage,
+  sendBackupToTelegram
+} = require('../../integrations/telegram/telegramHttp');
+
+/**
+ * Service managing Telegram integration configurations, OTP verification, and test connectivity.
+ */
+function createTelegramConfigService({
+  db,
+  repos = {},
+  platform,
+  userDataDir,
+  telegramClient
+} = {}) {
+  let pendingVerification = {
+    chatId: null,
+    code: null,
+    expiresAt: 0
+  };
+
+  const resolveUserData = () => userDataDir || (platform && platform.getPath ? platform.getPath('userData') : getUserDataDir());
+
+  async function getTelegramConfig() {
+    try {
+      const configMap = repos.backupData
+        ? repos.backupData.getTelegramSettings()
+        : {};
+
+      return {
+        success: true,
+        chatId: configMap.telegram_chat_id || '',
+        enabled: configMap.telegram_backup_enabled === '1',
+        isVerified: configMap.telegram_verified === '1',
+        pendingSync: configMap.telegram_pending_sync === '1',
+        lastSentDate: configMap.telegram_last_sent_date || null,
+        officialBotUsername: OFFICIAL_BOT_USERNAME
+      };
+    } catch (err) {
+      console.error('[backup:getTelegramConfig] Error:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function saveTelegramConfig(data = {}) {
+    try {
+      const { chatId, enabled } = data;
+      if (repos.backupData && typeof repos.backupData.saveTelegramConfig === 'function') {
+        repos.backupData.saveTelegramConfig({ chatId, enabled });
+      }
+      return { success: true };
+    } catch (err) {
+      console.error('[backup:saveTelegramConfig] Error:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function sendVerificationCode(chatId) {
+    try {
+      const cleanChatId = chatId ? String(chatId).trim() : '';
+      if (!cleanChatId) {
+        return { success: false, error: 'Please enter your Account Link Code (Chat ID) first.' };
+      }
+
+      // Generate random 6-digit numeric OTP
+      const generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      // Cache verification for 5 minutes
+      pendingVerification = {
+        chatId: cleanChatId,
+        code: generatedCode,
+        expiresAt: Date.now() + 5 * 60 * 1000
+      };
+
+      const messageText = [
+        '🔐 *Gym Pro Desktop Verification*',
+        '',
+        'Your 6-digit confirmation code is:',
+        `*${generatedCode}*`,
+        '',
+        '_Enter this code in your Gym Pro Settings to verify your backup destination. This code expires in 5 minutes._'
+      ].join('\n');
+
+      const sendFn = (telegramClient && typeof telegramClient.sendMessage === 'function')
+        ? telegramClient.sendMessage.bind(telegramClient)
+        : sendTelegramMessage;
+
+      return await sendFn({
+        botToken: OFFICIAL_BOT_TOKEN,
+        chatId: cleanChatId,
+        text: messageText,
+        parseMode: 'Markdown'
+      });
+    } catch (err) {
+      console.error('[backup:sendVerificationCode] Error:', err);
+      return { success: false, error: err.message || 'Network error while contacting Telegram.' };
+    }
+  }
+
+  async function confirmVerificationCode(inputCode) {
+    try {
+      const cleanCode = (inputCode || '').trim();
+      if (!cleanCode) {
+        return { success: false, error: 'Please enter the verification code received on Telegram.' };
+      }
+
+      if (!pendingVerification.code || !pendingVerification.chatId) {
+        return { success: false, error: 'No verification process is active. Please request a new code.' };
+      }
+
+      if (Date.now() > pendingVerification.expiresAt) {
+        pendingVerification = { chatId: null, code: null, expiresAt: 0 };
+        return { success: false, error: 'Verification code has expired. Please request a new code.' };
+      }
+
+      if (cleanCode !== pendingVerification.code) {
+        return { success: false, error: 'Incorrect verification code. Please check and try again.' };
+      }
+
+      const verifiedChatId = pendingVerification.chatId;
+      if (repos.backupData && typeof repos.backupData.setTelegramVerified === 'function') {
+        repos.backupData.setTelegramVerified(true, verifiedChatId);
+      }
+
+      pendingVerification = { chatId: null, code: null, expiresAt: 0 };
+
+      return { success: true, message: 'Telegram destination verified and linked successfully!' };
+    } catch (err) {
+      console.error('[backup:confirmVerificationCode] Error:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function disconnectTelegram() {
+    try {
+      if (repos.backupData && typeof repos.backupData.disconnectTelegram === 'function') {
+        repos.backupData.disconnectTelegram();
+      }
+
+      pendingVerification = { chatId: null, code: null, expiresAt: 0 };
+
+      return { success: true, message: 'Telegram cloud backups disconnected successfully.' };
+    } catch (err) {
+      console.error('[backup:disconnectTelegram] Error:', err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function testTelegram(data = {}) {
+    let tempZipPath = null;
+    try {
+      let chatId = (data.chatId || '').trim();
+
+      const config = repos.backupData
+        ? repos.backupData.getTelegramSettings()
+        : {};
+
+      if (!chatId) {
+        chatId = config.telegram_chat_id || '';
+      }
+
+      if (!chatId) {
+        return { success: false, error: 'Account Link Code (Chat ID) is not configured.' };
+      }
+
+      if (config.telegram_verified !== '1') {
+        return { success: false, error: 'Telegram destination is not verified. Please verify your account first.' };
+      }
+
+      const effectiveToken = OFFICIAL_BOT_TOKEN;
+      const userData = resolveUserData();
+      const tempDir = path.join(userData, 'temp_tg_test');
+      if (!fs.existsSync(tempDir)) {
+        fs.mkdirSync(tempDir, { recursive: true });
+      }
+
+      tempZipPath = path.join(tempDir, `test_ping_${Date.now()}.zip`);
+      const testZip = new AdmZip();
+      testZip.addFile('test.txt', Buffer.from(`Gym Pro Cloud Backup Connectivity Ping\nDate: ${new Date().toISOString()}`));
+      testZip.writeZip(tempZipPath);
+
+      let totalMembers = 0;
+      if (repos.backupData && typeof repos.backupData.countClients === 'function') {
+        totalMembers = repos.backupData.countClients();
+      }
+
+      const appVersion = (platform && platform.getVersion && platform.getVersion()) || '1.0.15';
+      const sendDocFn = (telegramClient && typeof telegramClient.sendBackupToTelegram === 'function')
+        ? telegramClient.sendBackupToTelegram.bind(telegramClient)
+        : sendBackupToTelegram;
+
+      await sendDocFn(tempZipPath, effectiveToken, chatId, {
+        totalMembers,
+        appVersion
+      });
+
+      const nowIso = new Date().toISOString();
+      if (repos.backupData && typeof repos.backupData.setSetting === 'function') {
+        repos.backupData.setSetting('telegram_last_sent_date', nowIso);
+      }
+
+      return {
+        success: true,
+        message: 'Test backup dispatched successfully! Check your Telegram chat.'
+      };
+    } catch (err) {
+      console.error('[backup:testTelegram] Error:', err);
+      return { success: false, error: err.message };
+    } finally {
+      if (tempZipPath && fs.existsSync(tempZipPath)) {
+        try { fs.unlinkSync(tempZipPath); } catch (e) {}
+      }
+    }
+  }
+
+  return {
+    getTelegramConfig,
+    saveTelegramConfig,
+    sendVerificationCode,
+    confirmVerificationCode,
+    disconnectTelegram,
+    testTelegram
+  };
+}
+
+module.exports = {
+  createTelegramConfigService
+};

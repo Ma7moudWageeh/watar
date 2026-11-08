@@ -180,3 +180,4 @@
 8.4 add-telegram-http 2026-11-08
 8.5 add-backupdata-repo 2026-11-08
 8.6 add-zip-backup-service 2026-11-08
+8.7 add-telegram-config-service 2026-11-08
