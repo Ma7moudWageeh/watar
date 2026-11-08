@@ -2382,7 +2382,7 @@ Wiring (one handler per step, R-WIRE; container registration in 5.9; each Verify
 - [x] **5.12 [W]** `clients:getStats`. Commit: `refactor(stage1): 5.12 wire clients getStats`
 - [x] **5.13 [W]** `clients:getTodayBirthdays`. Commit: `refactor(stage1): 5.13 wire clients getTodayBirthdays`
 - [x] **5.14 [W]** `clients:create`. Verify: `G-MAIN:04`, `G-MAIN:05`. Commit: `refactor(stage1): 5.14 wire clients create`
-- [ ] **5.15 [W]** `clients:update`. Commit: `refactor(stage1): 5.15 wire clients update`
+- [x] **5.15 [W]** `clients:update`. Commit: `refactor(stage1): 5.15 wire clients update`
 - [ ] **5.16 [W]** `clients:delete`. Verify: `G-MAIN:04`, `G-MAIN:15`. Commit: `refactor(stage1): 5.16 wire clients delete`
 - [ ] **5.17 [W]** `clients:uploadPhoto`. Commit: `refactor(stage1): 5.17 wire clients uploadPhoto`
 - [ ] **5.18 [W]** `clients:deletePhoto`. Commit: `refactor(stage1): 5.18 wire clients deletePhoto`

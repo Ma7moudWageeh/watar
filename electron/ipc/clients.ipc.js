@@ -172,34 +172,7 @@ ipcMain.handle('clients:create', async (event, data = {}) => {
 });
 
 ipcMain.handle('clients:update', async (event, clientData) => {
-  try {
-    const { id, ...data } = clientData;
-
-    const fields = [];
-    const values = [];
-
-    const updatableFields = [
-      'name', 'phone', 'date_of_birth', 'gender', 'national_id',
-      'emergency_contact', 'notes', 'height_cm', 'weight_kg', 'has_conditions',
-      'area', 'other_sports', 'injuries', 'medical_details', 'profile_photo'
-    ];
-
-    for (const field of updatableFields) {
-      if (data[field] !== undefined) {
-        fields.push(`${field} = ?`);
-        values.push(data[field]);
-      }
-    }
-
-    if (fields.length === 0) return { success: true };
-
-    values.push(id);
-
-    db.prepare(`UPDATE clients SET ${fields.join(', ')} WHERE id = ?`).run(...values);
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.clients.update(clientData);
 });
 
 ipcMain.handle('clients:delete', async (event, args = {}) => {
