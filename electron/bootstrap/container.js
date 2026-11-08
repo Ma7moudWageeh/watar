@@ -36,7 +36,7 @@ function buildContainer() {
   const { createBackupDataRepository } = require('../repositories/backupData.repo'); repos.backupData = createBackupDataRepository(db);
   const { createBackupPaths } = require('../services/backup/backupPaths'); services.backupPaths = createBackupPaths({ platform });
   const { createZipBackupService } = require('../services/backup/zipBackup.service'); services.zipBackup = createZipBackupService({ db, repos, platform });
-  const { createTelegramConfigService } = require('../services/backup/telegramConfig.service'); services.telegramConfig = createTelegramConfigService({ db, repos, platform });
+  const { createTelegramConfigService } = require('../services/backup/telegramConfig.service'); services.telegramConfig = createTelegramConfigService({ db, repos, platform, zipBackupService: services.zipBackup });
   const { createTelegramQueueService } = require('../services/backup/telegramQueue.service'); services.telegramQueue = createTelegramQueueService({ repos, platform });
   const { createAutoBackupService } = require('../services/backup/autoBackup.service'); services.autoBackup = createAutoBackupService({ db, repos, platform, zipBackupService: services.zipBackup, events });
   const { createBackupScheduler } = require('../services/backup/backupScheduler'); services.backupScheduler = createBackupScheduler({ autoBackupService: services.autoBackup, telegramQueueService: services.telegramQueue, events });

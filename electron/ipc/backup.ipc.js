@@ -704,62 +704,7 @@ ipcMain.handle('backup:disconnectTelegram', async () => {
 });
 
 ipcMain.handle('backup:testTelegram', async (_event, data = {}) => {
-  let tempZipPath = null;
-  try {
-    let chatId = (data.chatId || '').trim();
-
-    const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN ('telegram_chat_id', 'telegram_verified')`).all();
-    const configMap = {};
-    for (const r of rows) configMap[r.key] = r.value;
-
-    if (!chatId) chatId = (configMap['telegram_chat_id'] || '').trim();
-
-    if (configMap['telegram_verified'] !== '1') {
-      return { success: false, error: 'Telegram account is not verified. Please complete verification in Settings.' };
-    }
-
-    if (!chatId) {
-      return { success: false, error: 'Account Link Code (Chat ID) is required. Please enter your Chat ID.' };
-    }
-
-    const effectiveToken = OFFICIAL_BOT_TOKEN;
-
-    const userData = app.getPath('userData');
-    const tempDir = path.join(userData, 'temp_tg_test');
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    tempZipPath = path.join(tempDir, `AlphaGym_Backup_Test_${Date.now()}.zip`);
-    const archiveResult = await createBackupArchive(tempZipPath);
-
-    let totalMembers = 0;
-    try {
-      const countRow = db.prepare('SELECT COUNT(*) as c FROM clients').get();
-      totalMembers = countRow ? countRow.c : 0;
-    } catch (e) {}
-
-    await sendBackupToTelegram(tempZipPath, effectiveToken, chatId, {
-      totalMembers,
-      appVersion: app.getVersion() || '1.0.15'
-    });
-
-    const nowIso = new Date().toISOString();
-    db.prepare(`INSERT INTO settings (key, value) VALUES ('telegram_last_sent_date', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(nowIso);
-
-    return {
-      success: true,
-      sizeMB: archiveResult.sizeMB,
-      lastSentDate: nowIso
-    };
-  } catch (err) {
-    console.error('[backup:testTelegram] Error:', err);
-    return { success: false, error: err.message };
-  } finally {
-    if (tempZipPath && fs.existsSync(tempZipPath)) {
-      try { fs.unlinkSync(tempZipPath); } catch (e) {}
-    }
-  }
+  return getContainer().services.telegramConfig.testTelegram(data);
 });
 
 ipcMain.handle('system:openExternal', async (_event, url) => {

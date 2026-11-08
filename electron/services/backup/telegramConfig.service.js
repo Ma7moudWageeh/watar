@@ -19,6 +19,7 @@ function createTelegramConfigService({
   repos = {},
   platform,
   userDataDir,
+  zipBackupService,
   telegramClient
 } = {}) {
   let pendingVerification = {
@@ -159,20 +160,18 @@ function createTelegramConfigService({
     try {
       let chatId = (data.chatId || '').trim();
 
-      const config = repos.backupData
+      const configMap = repos.backupData
         ? repos.backupData.getTelegramSettings()
         : {};
 
-      if (!chatId) {
-        chatId = config.telegram_chat_id || '';
+      if (!chatId) chatId = (configMap.telegram_chat_id || '').trim();
+
+      if (configMap.telegram_verified !== '1') {
+        return { success: false, error: 'Telegram account is not verified. Please complete verification in Settings.' };
       }
 
       if (!chatId) {
-        return { success: false, error: 'Account Link Code (Chat ID) is not configured.' };
-      }
-
-      if (config.telegram_verified !== '1') {
-        return { success: false, error: 'Telegram destination is not verified. Please verify your account first.' };
+        return { success: false, error: 'Account Link Code (Chat ID) is required. Please enter your Chat ID.' };
       }
 
       const effectiveToken = OFFICIAL_BOT_TOKEN;
@@ -182,10 +181,11 @@ function createTelegramConfigService({
         fs.mkdirSync(tempDir, { recursive: true });
       }
 
-      tempZipPath = path.join(tempDir, `test_ping_${Date.now()}.zip`);
-      const testZip = new AdmZip();
-      testZip.addFile('test.txt', Buffer.from(`Gym Pro Cloud Backup Connectivity Ping\nDate: ${new Date().toISOString()}`));
-      testZip.writeZip(tempZipPath);
+      tempZipPath = path.join(tempDir, `AlphaGym_Backup_Test_${Date.now()}.zip`);
+      if (!zipBackupService || typeof zipBackupService.createBackupArchive !== 'function') {
+        throw new Error('Zip backup service not available');
+      }
+      const archiveResult = await zipBackupService.createBackupArchive(tempZipPath);
 
       let totalMembers = 0;
       if (repos.backupData && typeof repos.backupData.countClients === 'function') {
@@ -209,7 +209,8 @@ function createTelegramConfigService({
 
       return {
         success: true,
-        message: 'Test backup dispatched successfully! Check your Telegram chat.'
+        sizeMB: archiveResult.sizeMB,
+        lastSentDate: nowIso
       };
     } catch (err) {
       console.error('[backup:testTelegram] Error:', err);
