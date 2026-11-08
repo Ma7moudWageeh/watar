@@ -42,85 +42,8 @@ ipcMain.handle('subscriptions:unfreeze', async (event, args = {}) => {
   return getContainer().services.subscriptions.unfreeze(args);
 });
 
-ipcMain.handle('subscriptions:checkIn', async (event, { query }) => {
-  try {
-    db.syncAllSubscriptionStatuses(db);
-    if (!query) return { status: 'NOT_FOUND' };
-
-    const client = db.prepare(`
-      SELECT * FROM clients
-      WHERE client_code = ? OR phone = ? OR name LIKE ?
-      LIMIT 1
-    `).get(query, query, `%${query}%`);
-
-    if (!client) {
-      return { success: true, status: 'NOT_FOUND' };
-    }
-
-
-    // Prefer frozen, then any non-expired active/future sub
-    const frozenSub = db.prepare(`
-      SELECT s.*, p.title as package_title
-      FROM subscriptions s
-      LEFT JOIN packages p ON s.package_id = p.id
-      WHERE s.client_id = ? AND s.status = 'frozen'
-      ORDER BY s.id DESC LIMIT 1
-    `).get(client.id);
-
-    if (frozenSub) {
-      return {
-        success: true,
-        client,
-        subscription: { ...frozenSub, status: 'frozen' },
-        status: 'FROZEN'
-      };
-    }
-
-    const activeSub = db.prepare(`
-      SELECT s.*, p.title as package_title
-      FROM subscriptions s
-      LEFT JOIN packages p ON s.package_id = p.id
-      WHERE s.client_id = ?
-        AND s.status = 'active'
-        AND DATE(s.end_date) >= DATE('now', 'localtime')
-      ORDER BY s.end_date DESC LIMIT 1
-    `).get(client.id);
-
-    if (!activeSub) {
-      const lastSub = db.prepare(`
-        SELECT s.*, p.title as package_title
-        FROM subscriptions s
-        LEFT JOIN packages p ON s.package_id = p.id
-        WHERE s.client_id = ?
-        ORDER BY s.id DESC LIMIT 1
-      `).get(client.id);
-
-      return {
-        success: false,
-        status: 'EXPIRED',
-        message: 'Subscription Expired',
-        client,
-        subscription: lastSub || null
-      };
-    }
-
-    // Log regular checkin
-    try {
-      db.prepare(`
-        INSERT INTO checkins (client_id, checkin_time, notes) 
-        VALUES (?, datetime('now', 'localtime'), ?)
-      `).run(client.id, 'Regular checkin');
-    } catch (e) {}
-
-    return {
-      success: true,
-      client,
-      subscription: { ...activeSub, status: 'active' },
-      status: 'VALID'
-    };
-  } catch (err) {
-    return { error: err.message };
-  }
+ipcMain.handle('subscriptions:checkIn', async (event, args = {}) => {
+  return getContainer().services.subscriptions.checkIn(args);
 });
 
 ipcMain.handle('checkin:create', async (event, { clientId, notes }) => {
