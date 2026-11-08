@@ -2325,7 +2325,7 @@ Handler map (baseline lines): `alerts:getExpiringSoon` L10-L49, `alerts:getExpir
 Handler map: `reports:getSummary` L42-L66, `reports:getDashboardMetrics` L67-L125, `reports:getClientDistribution` L126-L154, `reports:getHistoricalMonthlyData` L155-L252 (helpers above L42).
 
 - [x] **4.11 [A] reports repository** (`reports.repo.js`, R-REPO). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.11 add reports repo`
-- [ ] **4.12 [A] reports service** (`reports.service.js`, R-SERVICE; all aggregation and month/label math moves verbatim, including helper functions at the top of the file). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.12 add reports service`
+- [x] **4.12 [A] reports service** (`reports.service.js`, R-SERVICE; all aggregation and month/label math moves verbatim, including helper functions at the top of the file). Verify: shape check; `G-FAST`. Commit: `refactor(stage1): 4.12 add reports service`
 - [ ] **4.13 [W] Wire `reports:getSummary`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.13 wire reports getSummary`
 - [ ] **4.14 [W] Wire `reports:getDashboardMetrics`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.14 wire reports getDashboardMetrics`
 - [ ] **4.15 [W] Wire `reports:getClientDistribution`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.15 wire reports getClientDistribution`
