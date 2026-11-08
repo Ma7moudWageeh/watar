@@ -2319,7 +2319,7 @@ Handler map (baseline lines): `alerts:getExpiringSoon` L10-L49, `alerts:getExpir
 - [x] **4.7 [W] Wire `alerts:getAll`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.7 wire alerts getAll`
 - [x] **4.8 [W] Wire `notifications:getAll`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.8 wire notifications getAll`
 - [x] **4.9 [W] Wire `notifications:getTodayBirthdays`.** Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.9 wire notifications birthdays`
-- [ ] **4.10 [R] Clean `alerts.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.10 clean alerts ipc`
+- [x] **4.10 [R] Clean `alerts.ipc.js`**, add to `ipcEnforced`. Verify: `G-MAIN:08`. Commit: `refactor(stage1): 4.10 clean alerts ipc`
 
 ### 4B. reports.ipc.js (252 LOC; 4 channels)
 Handler map: `reports:getSummary` L42-L66, `reports:getDashboardMetrics` L67-L125, `reports:getClientDistribution` L126-L154, `reports:getHistoricalMonthlyData` L155-L252 (helpers above L42).
