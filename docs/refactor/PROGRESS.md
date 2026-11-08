@@ -161,3 +161,4 @@
 6.21 wire-subscriptions-checkin 2026-11-08
 6.22 wire-checkin-create 2026-11-08
 6.23 wire-subscriptions-gethistory 2026-11-08
+6.24 wire-subscriptions-update 2026-11-08
