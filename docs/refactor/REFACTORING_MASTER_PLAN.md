@@ -2421,7 +2421,7 @@ Persistence and orchestration:
 - [x] **6.13 [A] service: unfreeze.** Commit: `refactor(stage1): 6.13 subscriptions service unfreeze`
 - [x] **6.14 [A] service: check-in operations** (`checkIn`, `createCheckin`). Commit: `refactor(stage1): 6.14 subscriptions service checkin`
 - [x] **6.15 [A] service: update and history** (`update`, `getHistory`). Commit: `refactor(stage1): 6.15 subscriptions service update and history`
-- [ ] **6.16 [A] service: delete** (`deleteSubscription`, enforcing `canDeleteSubscription(role)`). Commit: `refactor(stage1): 6.16 subscriptions service delete`
+- [x] **6.16 [A] service: delete** (`deleteSubscription`, enforcing `canDeleteSubscription(role)`). Commit: `refactor(stage1): 6.16 subscriptions service delete`
   - Verify for 6.10 to 6.16 (all `[A]`): shape check on `subscriptions.service.js`; `G-FAST`.
 
 Wiring (R-WIRE, one handler per step; container registration in 6.17; Verify for each: `G-MAIN:05` and `G-MAIN:06`):

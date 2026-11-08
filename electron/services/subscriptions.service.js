@@ -13,6 +13,7 @@ const {
   calculateUnfreeze
 } = require('../domain/subscriptionRules');
 const { calculateSubscriptionPricing } = require('../domain/money');
+const { canDeleteSubscription } = require('../domain/permissions');
 const { syncAllSubscriptionStatuses } = require('./subscriptionSync.service');
 
 function createSubscriptionsService(deps = {}) {
@@ -596,6 +597,110 @@ function createSubscriptionsService(deps = {}) {
     }
   }
 
+  async function deleteSubscription(args = {}) {
+    try {
+      const {
+        clientId,
+        client_id,
+        subscriptionId,
+        subscription_id,
+        id,
+        userRole,
+        role
+      } = (args && typeof args === 'object') ? args : {};
+
+      const subId = subscriptionId || id || subscription_id;
+      if (!subId) return { success: false, error: 'Subscription ID is required' };
+
+      const effectiveRole = (userRole || role || '').toLowerCase();
+      if (!canDeleteSubscription(effectiveRole)) {
+        return { success: false, error: 'Unauthorized: Only gym owners can delete subscriptions' };
+      }
+
+      withTransaction(db, () => {
+        const sub = repos.subscriptions.getById(subId);
+        if (!sub) throw new Error('Subscription not found');
+        const targetClientId = clientId || client_id || sub.client_id;
+
+        try {
+          repos.subscriptions.deleteTransactionsBySub(subId);
+        } catch (e) {
+          try {
+            repos.subscriptions.deleteTransactionsByClientAndCreatedAt(targetClientId, sub.created_at);
+          } catch (e2) {}
+        }
+
+        try {
+          const payments = repos.subscriptions.findPaymentsBySub(subId);
+          for (const p of payments) {
+            try {
+              const tx = repos.subscriptions.findLatestTransactionByClientAndAmount(targetClientId, p.amount);
+              if (tx) {
+                repos.subscriptions.deleteTransactionById(tx.id);
+              }
+            } catch (e) {}
+          }
+        } catch (e) {}
+
+        repos.subscriptions.deletePaymentsBySub(subId);
+        repos.subscriptions.deleteSubscription(subId);
+
+        const newDebt = repos.subscriptions.getRemainingDebt(targetClientId);
+        const frozenSub = repos.subscriptions.getFrozenByClient(targetClientId);
+        const today = getTodayStr();
+
+        if (frozenSub) {
+          repos.subscriptions.updateClientOnSubscription(targetClientId, {
+            startDate: frozenSub.start_date,
+            endDate: frozenSub.end_date,
+            status: 'frozen',
+            isFrozen: 1,
+            remainingDebt: newDebt
+          });
+        } else {
+          const activeSub = repos.subscriptions.getActiveByClient(targetClientId);
+          if (activeSub) {
+            repos.subscriptions.updateClientOnSubscription(targetClientId, {
+              startDate: activeSub.start_date,
+              endDate: activeSub.end_date,
+              status: 'active',
+              isFrozen: 0,
+              remainingDebt: newDebt
+            });
+          } else {
+            const previousSub = repos.subscriptions.getLatestByClient(targetClientId);
+            if (previousSub) {
+              const prevStatus = (previousSub.end_date && previousSub.end_date < today) ? 'expired' : 'active';
+              repos.subscriptions.updateClientOnSubscription(targetClientId, {
+                startDate: previousSub.start_date,
+                endDate: previousSub.end_date,
+                status: prevStatus,
+                isFrozen: 0,
+                remainingDebt: newDebt
+              });
+            } else {
+              repos.subscriptions.updateClientOnSubscription(targetClientId, {
+                startDate: null,
+                endDate: null,
+                status: 'active',
+                isFrozen: 0,
+                remainingDebt: newDebt
+              });
+            }
+          }
+        }
+
+        return true;
+      });
+
+      runSync();
+      return { success: true };
+    } catch (err) {
+      console.error('[subscriptions:delete] Error voiding subscription:', err.message);
+      return { success: false, error: err.message };
+    }
+  }
+
   return {
     create,
     renew,
@@ -604,7 +709,9 @@ function createSubscriptionsService(deps = {}) {
     checkIn,
     createCheckin,
     getHistory,
-    update
+    update,
+    deleteSubscription,
+    delete: deleteSubscription
   };
 }
 

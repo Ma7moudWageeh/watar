@@ -153,3 +153,4 @@
 6.13 subscriptions-service-unfreeze 2026-11-08
 6.14 subscriptions-service-checkin 2026-11-08
 6.15 subscriptions-service-update-and-history 2026-11-08
+6.16 subscriptions-service-delete 2026-11-08
