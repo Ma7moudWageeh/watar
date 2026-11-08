@@ -1,6 +1,9 @@
 'use strict';
 
 const { createPhotoStorage } = require('../integrations/fs/photoStorage');
+const { withTransaction } = require('../core/db/transaction');
+const { generateSequentialCode } = require('../domain/clientCode');
+const { calculatePlanPricing } = require('../domain/money');
 
 function createClientsService(deps) {
   const { db, repos, clock, photoStorage: injectedPhotoStorage } = deps;
@@ -371,13 +374,211 @@ function createClientsService(deps) {
     }
   }
 
+  async function create(data = {}) {
+    try {
+      return withTransaction(db, () => {
+        // 1. Resolve client code defensively
+        let clientCode = data.client_code;
+        if (!clientCode || typeof clientCode !== 'string' || clientCode.trim() === '') {
+          clientCode = generateSequentialCode(repos.clients.getExistingClientCodes(), (code) => repos.clients.hasClientCode(code));
+        } else {
+          clientCode = clientCode.trim();
+          if (repos.clients.hasClientCode(clientCode)) {
+            clientCode = generateSequentialCode(repos.clients.getExistingClientCodes(), (code) => repos.clients.hasClientCode(code));
+          }
+        }
+
+        const planId = data.plan_id ?? data.planId ?? data.package_id ?? data.packageId;
+
+        if (planId) {
+          // 1. Fetch chosen plan details
+          const plan = repos.clients.findPlanById(planId);
+          if (!plan) throw new Error('Selected membership plan does not exist');
+
+          // 2. Resolve financial numbers defensively
+          const { planPrice, paidAmount, remainingAmount } = calculatePlanPricing({
+            price: data.price,
+            planPrice: data.planPrice,
+            defaultPrice: plan.price ?? plan.default_price,
+            paidAmount: data.paid_amount ?? data.paidAmount
+          });
+
+          // 3. Compute Dates
+          const now = clock ? clock.now() : new Date();
+          const startDate = data.start_date || now.toISOString().split('T')[0];
+          const durationDays = plan.duration_days || 30;
+          let endDate;
+          if (data.end_date) {
+            endDate = data.end_date;
+          } else {
+            const endDateObj = new Date(startDate);
+            endDateObj.setDate(endDateObj.getDate() + (durationDays - 1));
+            endDate = endDateObj.toISOString().split('T')[0];
+          }
+
+          // Normalize status defensively to lowercase matching SQLite constraint
+          const rawStatus = data.status || 'active';
+          const safeStatus = ['active', 'frozen', 'expired'].includes(String(rawStatus).toLowerCase())
+            ? String(rawStatus).toLowerCase()
+            : 'active';
+
+          // 4. Insert client with remaining_debt initialized
+          const clientParams = [
+            data.name || data.full_name,
+            data.phone,
+            data.national_id || null,
+            data.gender || 'MALE',
+            data.birth_date || data.date_of_birth || null,
+            data.birth_date || data.date_of_birth || null,
+            safeStatus,
+            startDate,
+            endDate,
+            remainingAmount,
+            clientCode,
+            data.height_cm || 0,
+            data.weight_kg || 0,
+            data.has_conditions ? 1 : 0,
+            data.area || null,
+            data.other_sports || null,
+            data.injuries || null,
+            data.medical_details || null,
+            data.emergency_contact || null,
+            data.notes || null
+          ];
+          const clientInsert = repos.clients.insertClientWithPlan(clientParams);
+          const clientId = clientInsert.lastInsertRowid;
+
+          // 5. Insert subscription record with financial breakdown
+          const subInsert = repos.clients.insertSubscription(
+            clientId,
+            plan.id,
+            startDate,
+            endDate,
+            durationDays,
+            planPrice,
+            paidAmount,
+            remainingAmount
+          );
+          const subscriptionId = subInsert.lastInsertRowid;
+
+          // 6. Record payment and cash collected into transactions
+          if (paidAmount > 0) {
+            repos.clients.insertPayment(
+              clientId,
+              subscriptionId,
+              paidAmount,
+              'subscription',
+              `New Member Subscription - Paid: ${paidAmount} EGP, Due: ${remainingAmount} EGP`
+            );
+
+            try {
+              const txDate = (clock ? clock.now() : new Date()).toISOString().split('T')[0];
+              repos.clients.insertTransaction(
+                clientId,
+                'INCOME',
+                paidAmount,
+                'MEMBERSHIP',
+                txDate,
+                `New Member Subscription - Paid: ${paidAmount} EGP, Due: ${remainingAmount} EGP`
+              );
+            } catch (e) {}
+          }
+
+          // Return complete client entity
+          const newClient = repos.clients.findById(clientId);
+          return {
+            success: true,
+            id: clientId,
+            client_code: clientCode,
+            client: {
+              ...newClient,
+              planName: plan.title || plan.name,
+              planPrice,
+              paidAmount,
+              remainingAmount
+            }
+          };
+        } else {
+          const rawStatus = data.status || 'active';
+          const safeStatus = ['active', 'frozen', 'expired'].includes(String(rawStatus).toLowerCase())
+            ? String(rawStatus).toLowerCase()
+            : 'active';
+
+          const clientParams = [
+            data.name || data.full_name,
+            data.phone,
+            data.national_id || null,
+            data.gender || null,
+            data.birth_date || data.date_of_birth || null,
+            data.birth_date || data.date_of_birth || null,
+            clientCode,
+            data.height_cm || 0,
+            data.weight_kg || 0,
+            data.has_conditions ? 1 : 0,
+            data.area || null,
+            data.other_sports || null,
+            data.injuries || null,
+            data.medical_details || null,
+            data.emergency_contact || null,
+            data.notes || null,
+            Number(data.remaining_debt ?? data.remainingAmount ?? data.remaining_amount ?? 0),
+            safeStatus
+          ];
+
+          const clientInsert = repos.clients.insertClientWithoutPlan(clientParams);
+          const clientId = clientInsert.lastInsertRowid;
+          const newClient = repos.clients.findById(clientId);
+          return {
+            success: true,
+            id: clientId,
+            client_code: clientCode,
+            client: newClient
+          };
+        }
+      });
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  async function update(clientData) {
+    try {
+      const { id, ...data } = clientData;
+
+      const fields = [];
+      const values = [];
+
+      const updatableFields = [
+        'name', 'phone', 'date_of_birth', 'gender', 'national_id',
+        'emergency_contact', 'notes', 'height_cm', 'weight_kg', 'has_conditions',
+        'area', 'other_sports', 'injuries', 'medical_details', 'profile_photo'
+      ];
+
+      for (const field of updatableFields) {
+        if (data[field] !== undefined) {
+          fields.push(`${field} = ?`);
+          values.push(data[field]);
+        }
+      }
+
+      if (fields.length === 0) return { success: true };
+
+      repos.clients.updateClient(id, fields, values);
+      return { success: true };
+    } catch (err) {
+      return { error: err.message };
+    }
+  }
+
   return {
     computeClientStatus,
     getAll,
     getStats,
     getById,
     getPayments,
-    getTodayBirthdays
+    getTodayBirthdays,
+    create,
+    update
   };
 }
 

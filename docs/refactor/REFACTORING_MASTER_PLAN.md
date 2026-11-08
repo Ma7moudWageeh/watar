@@ -2366,7 +2366,7 @@ Scenario for verification: `04-clients` (plus `05-`, `15-`, `10-` at the exit ga
   - Create: `electron/services/clients.service.js` (R-SERVICE) with `getAll`, `getStats`, `getById`, `getPayments`, `getTodayBirthdays`.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.6 clients service reads`
-- [ ] **5.7 [A] clients service, create and update**
+- [x] **5.7 [A] clients service, create and update**
   - Modify: append `create` (L514-L693; keep transaction use via `withTransaction`) and `update`.
   - Verify: shape check; `G-FAST`.
   - Commit: `refactor(stage1): 5.7 clients service create update`
