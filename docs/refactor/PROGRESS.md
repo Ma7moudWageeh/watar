@@ -203,3 +203,4 @@
 8.27 wire-backup-retrypendingsync 2026-11-08
 8.28 wire-system-openexternal 2026-11-08
 8.29 wire-backup-exportclientscsv 2026-11-08
+8.30 wire-backup-exportfinancialscsv 2026-11-08
