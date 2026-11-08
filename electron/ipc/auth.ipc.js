@@ -22,26 +22,7 @@ ipcMain.handle('auth:login', async (event, { username, password }) => {
 });
 
 ipcMain.handle('auth:verifyPin', async (event, { pin }) => {
-  try {
-    const owner = db.prepare("SELECT * FROM users WHERE role = 'owner' LIMIT 1").get();
-    if (!owner) {
-      return { error: 'Owner not found.' };
-    }
-
-    const pinHash = getUserPinHash(owner);
-    if (!pinHash) {
-      return { error: 'Security PIN not configured.' };
-    }
-
-    const isValid = bcrypt.compareSync(pin, pinHash);
-    if (!isValid) {
-      return { error: 'Invalid PIN.' };
-    }
-
-    return { success: true };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return getContainer().services.auth.verifyPin({ pin });
 });
 
 ipcMain.handle('auth:verifyCredentialsPin', async (event, { username, pin }) => {
