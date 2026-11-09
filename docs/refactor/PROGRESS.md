@@ -272,3 +272,55 @@
 - [x] **11.12 [M] Component `BirthdaysCard`**: Extracted Today's Birthdays celebratory card into `src/features/dashboard/components/BirthdaysCard.jsx`. Wired into `MetricCards.jsx`. Verified with `node scripts/verify/gate.cjs ui --only=dashboard`.
 - [x] **11.13 [W] Shell and shim**: Extracted `src/features/dashboard/DashboardPage.jsx` (110 LOC, under 150 LOC ceiling) and `src/features/dashboard/components/RenewModal.jsx`. Converted `src/pages/Dashboard.jsx` to a 1-line re-export shim. Verified with `node scripts/verify/gate.cjs ui --only=dashboard`.
 - [x] **11.14 [V] Exit**: Ran full UI gate `node scripts/verify/gate.cjs ui` and backend gate `node scripts/verify/gate.cjs main` (all passing). Tagged `phase-11-done`. Human smoke test checkpoint (Appendix B1-B3) ready.
+
+11.1 b18e242 2026-11-08
+11.2 5ca7aed 2026-11-08
+11.3 84772be 2026-11-08
+11.4 1770f63 2026-11-08
+11.5 4f5b2cc 2026-11-08
+11.6 b27d2fb 2026-11-08
+11.7 de0d35a 2026-11-08
+11.8 92111f0 2026-11-08
+11.9 71c09c2 2026-11-08
+11.10 1779115 2026-11-08
+11.11 99976ca 2026-11-08
+11.12 a3e44c2 2026-11-08
+11.13 d5852df 2026-11-08
+11.14 tag-phase-11-done 2026-11-08
+12.1 6fc5a3c 2026-11-09
+12.2 4bd06cd 2026-11-09
+12.3 5f379b3 2026-11-09
+12.4 f26aa14 2026-11-09
+12.5 81ce725 2026-11-09
+12.6 5eae592 2026-11-09
+12.7 b1c788f 2026-11-09
+12.8 93e2e8f 2026-11-09
+12.9 0592a25 2026-11-09
+12.10 0cbdb3f 2026-11-09
+12.11 a1ee130 2026-11-09
+12.12 72194bd 2026-11-09
+12.13 3b779a9 2026-11-09
+12.14 7c3a030 2026-11-09
+12.15 tag-phase-12-done 2026-11-09
+
+## Phase 12: Clients Page Refactoring Summary
+- **Decomposition & LOC Reduction:**
+  - Original `src/pages/Clients.jsx`: 1,299 LOC -> Replaced with a 1-line re-export shim: `export { default } from '../features/clients/ClientsPage';`.
+  - Feature shell `src/features/clients/ClientsPage.jsx`: 141 LOC (strictly below 150 LOC ceiling).
+- **Extracted Feature Modules (`src/features/clients/`):**
+  - `utils/clientFilters.js`: Pure helpers for age calculation, initials, KPI counts, debt filtering, birthday detection, and end date preview.
+  - `hooks/useClientsList.js`: Data fetching (`clients.getAll`, `packages.getAll`, `clients.getStats`), focus and dashboard refresh event listeners, debt settlement handler, and 300ms debounced search trigger.
+  - `hooks/useClientFilters.js`: Active tab state, sessionStorage persistence (`alpha_clients_view_state`), scroll position measurement and restoration (50ms+30ms double RAF), and reception auto-reset to `ALL`.
+  - `hooks/useClientForm.js`: Add/edit modal form state, initial subscription preview and creation, receipt printing flow, client deletion with role protection, and quick settle modal targeting.
+  - `components/KpiFilterTabs.jsx`: Filter cards grid with exact Reception Shield gating (`ACTIVE` card hidden, debt total EGP masked for reception, responsive `lg:grid-cols-6` vs `lg:grid-cols-5`).
+  - `components/ClientsTable.jsx`: Client list table with row rendering, badge display, and row actions delegated via callbacks (no direct API imports).
+  - `components/AddClientModal.jsx`: Modal for creating new clients with optional initial membership and pricing preview.
+  - `components/EditClientModal.jsx`: Modal for editing client demographic and medical info.
+  - `components/DeleteClientDialog.jsx`: Confirmation wrapper preserving exact baseline confirm semantics.
+  - `components/ClientWelcomeBanner.jsx`: Post-creation WhatsApp welcome message banner.
+  - `components/ClientsHeader.jsx`: Page title, total count badge, and "Add Client" CTA.
+- **Verification & Parity:**
+  - 9 differential test suites in `src/__tests__/diff/clients.diff.test.jsx` passing with 0 DOM divergence across owner and reception modes.
+  - Layer enforcement passing (`node scripts/verify/layers.cjs`).
+  - Both `gate.cjs ui` and `gate.cjs main` passing cleanly.
+  - Git tag `phase-12-done` created.

@@ -2678,21 +2678,21 @@ Known API call sites (baseline): `reports.getDashboardMetrics` L67, `alerts.getC
 
 Known API call sites: `clients.getStats` L334, `packages.getAll` L383, `clients.update` L550, `clients.create` L575, `subscriptions.create` L602, `print.receipt` L623, `clients.delete` L678. Page content: 6 KPI filter tabs (`ACTIVE` hidden for reception; a cached `active` tab resets to `all`), debounced search, client table, debt sums (EGP hidden for reception), add/edit/delete modals.
 
-- [ ] **12.1 [V] Clients map** (regions, tab storage key, debounce delay in ms, form state) into F13. Verify: `node scripts/verify/facts-complete.cjs --through=F15`. Commit: `refactor(stage1): 12.1 clients map`
-- [ ] **12.2 [A] Clients diff test** (`clients.diff.test.jsx`): owner and reception initial; every tab click; search typing then `await wait(500)`; reception with the cached `active` tab in `sessionStorage` (must show `all`; compare stored value after); `DEBTS` card text for reception (no `EGP`); open add modal, fill, submit (create client then create subscription then print receipt call list); edit; delete as owner (confirm dialog), delete control absent for reception. Verify: `G-UI:clients`. Commit: `refactor(stage1): 12.2 clients diff test`
-- [ ] **12.3 [W] Clients API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 12.3 clients uses facade`
-- [ ] **12.4 [M] `features/clients/utils/clientFilters.js`** (filter predicates, KPI counts, debt sums). Commit: `refactor(stage1): 12.4 clientFilters util`
-- [ ] **12.5 [M] `hooks/useDebouncedValue.js`** (only if the page implements the debounce inline with `useEffect` + `setTimeout`; move verbatim, same delay). Commit: `refactor(stage1): 12.5 useDebouncedValue`
-- [ ] **12.6 [M] `features/clients/hooks/useClientsList.js`** (fetch and list state). Commit: `refactor(stage1): 12.6 useClientsList`
-- [ ] **12.7 [M] `features/clients/hooks/useClientFilters.js`** (active tab state, its `sessionStorage` persistence and the reception reset to `all`, search state). Commit: `refactor(stage1): 12.7 useClientFilters`
-- [ ] **12.8 [M] Component `KpiFilterTabs`** (the `ACTIVE` tab hidden for reception by the same condition). Commit: `refactor(stage1): 12.8 KpiFilterTabs`
-- [ ] **12.9 [M] Component `ClientsTable`** (rows and cells; row-level actions received as props). Commit: `refactor(stage1): 12.9 ClientsTable`
-- [ ] **12.10 [M] Component `AddClientModal`** (form state stays inside only if it is already local to that modal region; otherwise passed as props). Commit: `refactor(stage1): 12.10 AddClientModal`
-- [ ] **12.11 [M] Component `EditClientModal`.** Commit: `refactor(stage1): 12.11 EditClientModal`
-- [ ] **12.12 [M] Component `DeleteClientDialog`** (owner only). Commit: `refactor(stage1): 12.12 DeleteClientDialog`
-- [ ] **12.13 [M] Any remaining modal region found in F13** (renew, receipt choice), one component per step, numbered 12.13a, 12.13b. Commit: `refactor(stage1): 12.13 remaining clients modals`
-- [ ] **12.14 [W] Shell and shim:** `features/clients/ClientsPage.jsx` + `pages/Clients.jsx` shim. Commit: `refactor(stage1): 12.14 clients shell`
-- [ ] **12.15 [V] Exit.** `G-UI` (full); `git tag phase-12-done`; then **[H]** smoke (Appendix B3, B4). Commit: none.
+- [x] **12.1 [V] Clients map** (regions, tab storage key, debounce delay in ms, form state) into F13. Verify: `node scripts/verify/facts-complete.cjs --through=F15`. Commit: `refactor(stage1): 12.1 clients map`
+- [x] **12.2 [A] Clients diff test** (`clients.diff.test.jsx`): owner and reception initial; every tab click; search typing then `await wait(500)`; reception with the cached `active` tab in `sessionStorage` (must show `all`; compare stored value after); `DEBTS` card text for reception (no `EGP`); open add modal, fill, submit (create client then create subscription then print receipt call list); edit; delete as owner (confirm dialog), delete control absent for reception. Verify: `G-UI:clients`. Commit: `refactor(stage1): 12.2 clients diff test`
+- [x] **12.3 [W] Clients API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 12.3 clients uses facade`
+- [x] **12.4 [M] `features/clients/utils/clientFilters.js`** (filter predicates, KPI counts, debt sums). Commit: `refactor(stage1): 12.4 clientFilters util`
+- [x] **12.5 [M] `hooks/useDebouncedValue.js`** (only if the page implements the debounce inline with `useEffect` + `setTimeout`; move verbatim, same delay). Commit: `refactor(stage1): 12.5 useDebouncedValue`
+- [x] **12.6 [M] `features/clients/hooks/useClientsList.js`** (fetch and list state). Commit: `refactor(stage1): 12.6 useClientsList`
+- [x] **12.7 [M] `features/clients/hooks/useClientFilters.js`** (active tab state, its `sessionStorage` persistence and the reception reset to `all`, search state). Commit: `refactor(stage1): 12.7 useClientFilters`
+- [x] **12.8 [M] Component `KpiFilterTabs`** (the `ACTIVE` tab hidden for reception by the same condition). Commit: `refactor(stage1): 12.8 KpiFilterTabs`
+- [x] **12.9 [M] Component `ClientsTable`** (rows and cells; row-level actions received as props). Commit: `refactor(stage1): 12.9 ClientsTable`
+- [x] **12.10 [M] Component `AddClientModal`** (form state stays inside only if it is already local to that modal region; otherwise passed as props). Commit: `refactor(stage1): 12.10 AddClientModal`
+- [x] **12.11 [M] Component `EditClientModal`.** Commit: `refactor(stage1): 12.11 EditClientModal`
+- [x] **12.12 [M] Component `DeleteClientDialog`** (owner only). Commit: `refactor(stage1): 12.12 DeleteClientDialog`
+- [x] **12.13 [M] Any remaining modal region found in F13** (renew, receipt choice), one component per step, numbered 12.13a, 12.13b. Commit: `refactor(stage1): 12.13 remaining clients modals`
+- [x] **12.14 [W] Shell and shim:** `features/clients/ClientsPage.jsx` + `pages/Clients.jsx` shim. Commit: `refactor(stage1): 12.14 clients shell`
+- [x] **12.15 [V] Exit.** `G-UI` (full); `git tag phase-12-done`; then **[H]** smoke (Appendix B3, B4). Commit: none.
   - Verify for steps 12.4 to 12.14: `G-UI:clients`.
 
 ---
