@@ -302,6 +302,13 @@ export const fixtures = {
         { id: 2, full_name: 'Reception Staff', username: 'reception', role: 'reception', created_at: '2026-01-02T00:00:00' }
       ]
     },
+    'auth.login': {
+      success: true,
+      user: { id: 1, full_name: 'Owner Admin', username: 'admin', role: 'owner' }
+    },
+    'auth.setupOwner': { success: true },
+    'auth.verifyCredentialsPin': { success: true },
+    'auth.resetPassword': { success: true },
     'auth.createAdmin': {
       success: true,
       user: { id: 3, full_name: 'New Staff', username: 'staff03', role: 'reception', created_at: '2026-01-03T00:00:00' }
