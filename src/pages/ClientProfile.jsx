@@ -20,46 +20,20 @@ import {
   bodyProgressApi,
   systemApi,
 } from '../services/api';
+import {
+  calcAge,
+  fmt,
+  getInitials,
+  STATUS_BADGE_MAP,
+  STATUS_LABEL_MAP,
+} from '../features/clientProfile/utils/profileCalculations';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
-function calcAge(birthDate) {
-  if (!birthDate) return null;
-  const today = new Date();
-  const dob = new Date(birthDate);
-  let age = today.getFullYear() - dob.getFullYear();
-  const m = today.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-  return age > 0 ? age : null;
-}
-
-function fmt(val, fallback = '—') {
-  return val !== null && val !== undefined && val !== '' ? val : fallback;
-}
-
-function getInitials(name) {
-  if (!name) return '??';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length > 1) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return name.substring(0, Math.min(name.length, 3)).toUpperCase();
-}
-
 const StatusBadge = ({ status }) => {
   const s = status ? String(status).toUpperCase() : '';
-  const map = {
-    ACTIVE:   'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    EXPIRED:  'bg-red-500/15 text-red-400 border-red-500/30',
-    FROZEN:   'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-    INACTIVE: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
-    'NO PLAN': 'bg-slate-500/10 text-slate-400 border-slate-500/30',
-  };
-  const label = {
-    ACTIVE: 'Active',
-    EXPIRED: 'Expired',
-    FROZEN: '❄️ FROZEN',
-    INACTIVE: 'Inactive',
-    'NO PLAN': 'No Plan',
-  };
+  const map = STATUS_BADGE_MAP;
+  const label = STATUS_LABEL_MAP;
   const cls = map[s] || 'bg-slate-500/10 text-slate-400 border-slate-500/30';
   return (
     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${cls}`}>
