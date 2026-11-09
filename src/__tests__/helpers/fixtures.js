@@ -28,7 +28,11 @@ export const fixtures = {
         frozenMembers: 2,
         todayRevenue: 750,
         monthRevenue: 15400,
-        expiringSoon: 2
+        expiringSoon: 2,
+        packageStats: [
+          { title: 'Monthly Membership', sales_count: 12, total_revenue: 4200 },
+          { title: 'Quarterly Membership', sales_count: 5, total_revenue: 4500 }
+        ]
       }
     },
     'alerts.getCounts': {
@@ -239,6 +243,48 @@ export const fixtures = {
       todayIncome: 700,
       todayExpenses: 150
     },
+    'reports.getSummary': {
+      success: true,
+      summary: { revenue: 12500, expenses: 3400, netProfit: 9100 }
+    },
+    'reports.getClientDistribution': {
+      success: true,
+      distribution: {
+        active: { count: 18, percentage: 60 },
+        frozen: { count: 3, percentage: 10 },
+        expired: { count: 9, percentage: 30 },
+        totalClients: 30
+      }
+    },
+    'reports.getHistoricalMonthlyData': {
+      success: true,
+      data: [
+        {
+          month: '2026-11',
+          totalIncome: 12500,
+          totalExpenses: 3400,
+          netProfit: 9100,
+          subscriptionCount: 15,
+          income: 12500,
+          expenses: 3400,
+          incomeItems: [
+            { id: 1, paid_at: '2026-11-07 10:00:00', client_name: 'Ahmed Ali', client_code: 'AG-0001', package_title: 'Monthly Membership', type: 'subscription', amount: 350 }
+          ],
+          expenseItems: [
+            { id: 1, expense_date: '2026-11-05', title: 'Gym Equipment Grease', category: 'Maintenance', description: 'Monthly lubrication', amount: 150 }
+          ]
+        }
+      ]
+    },
+    'expenses.getAll': {
+      success: true,
+      expenses: [
+        { id: 1, expense_date: '2026-11-05', title: 'Gym Equipment Grease', category: 'Maintenance', description: 'Monthly lubrication', amount: 150 },
+        { id: 2, expense_date: '2026-11-01', title: 'Monthly Facility Rent', category: 'Rent', description: 'November 2026 rent', amount: 5000 }
+      ]
+    },
+    'expenses.create': { success: true, expense_id: 3 },
+    'expenses.delete': { success: true },
     'reports.getMonthlyOverview': [
       { month: '2026-10', income: 15000, expenses: 4000, profit: 11000 },
       { month: '2026-11', income: 12500, expenses: 3400, profit: 9100 }
