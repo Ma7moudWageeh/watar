@@ -12,6 +12,14 @@ import DateInput from '../components/DateInput';
 import SettleDebtModal from '../components/modals/SettleDebtModal';
 
 import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
+import {
+  clientsApi,
+  subscriptionsApi,
+  packagesApi,
+  printApi,
+  bodyProgressApi,
+  systemApi,
+} from '../services/api';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -107,7 +115,7 @@ const EditClientModal = ({ client, packages, onClose, onSaved }) => {
       return;
     }
     setSaving(true);
-    const res = await window.electronAPI.clients.update({
+    const res = await clientsApi.update({
       id: client.id,
       name: form.name,
       phone: form.phone,
@@ -294,15 +302,15 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
     };
 
     const fn = isRenew
-      ? window.electronAPI.subscriptions.renew
-      : window.electronAPI.subscriptions.create;
+      ? subscriptionsApi.renew
+      : subscriptionsApi.create;
     const res = await fn(payload);
     setSaving(false);
 
     if (res.error) { setError(res.error); return; }
 
     if (withPrint) {
-      window.electronAPI.print.receipt({
+      printApi.receipt({
         payment_id: res.subscription_id || client.id,
         client_name: client.name,
         client_phone: client.phone,
@@ -524,7 +532,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
 
     setSaving(true);
     try {
-      const res = await window.electronAPI.subscriptions.update({
+      const res = await subscriptionsApi.update({
         subscriptionId: subscription.id,
         clientId: subscription.client_id,
         package_id: parseInt(form.package_id, 10),
@@ -743,7 +751,7 @@ const ClientProfile = () => {
   }, [toastMessage]);
 
   const fetchClient = useCallback(async () => {
-    const res = await window.electronAPI.clients.getById({ id: parseInt(id, 10) });
+    const res = await clientsApi.getById({ id: parseInt(id, 10) });
     if (res.success) {
       setClient(res.client);
       // Use base64 URL sent from backend
@@ -759,7 +767,7 @@ const ClientProfile = () => {
   }, [id]);
 
   const fetchPackages = useCallback(async () => {
-    const res = await window.electronAPI.packages.getAll();
+    const res = await packagesApi.getAll();
     if (res.success) setPackages(res.packages.filter(p => p.is_active === 1));
   }, []);
 
@@ -772,7 +780,7 @@ const ClientProfile = () => {
     if (!isOwner || !client) return;
     setDeletingClient(true);
     try {
-      const res = await window.electronAPI.clients.delete({
+      const res = await clientsApi.delete({
         clientId: client.id,
         id: client.id,
         userRole: user?.role,
@@ -800,7 +808,7 @@ const ClientProfile = () => {
     }
     setVoidingSub(true);
     try {
-      const res = await window.electronAPI.subscriptions.delete({
+      const res = await subscriptionsApi.delete({
         clientId: client.id,
         subscriptionId: selectedSubToVoid.id,
         userRole: user?.role
@@ -839,12 +847,12 @@ const ClientProfile = () => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
-    const filePath = window.electronAPI.getPathForFile
-      ? window.electronAPI.getPathForFile(file)
+    const filePath = systemApi?.getPathForFile
+      ? (systemApi.getPathForFile(file) || file.path || undefined)
       : (file.path || undefined);
 
     setPhotoUploading(true);
-    const res = await window.electronAPI.clients.uploadPhoto({
+    const res = await clientsApi.uploadPhoto({
       client_id: client.id,
       filePath: filePath || undefined,
       fromInput: true,
@@ -877,7 +885,7 @@ const ClientProfile = () => {
   const handleDeletePhoto = async (e) => {
     if (e) e.stopPropagation();
     if (!window.confirm('Delete profile photo permanently?')) return;
-    const res = await window.electronAPI.clients.deletePhoto(client.id);
+    const res = await clientsApi.deletePhoto(client.id);
     if (res?.success) {
       setPhotoUrl(null);
       setPhotoBroken(false);
@@ -898,7 +906,7 @@ const ClientProfile = () => {
       }
     }
     setFreezing(true);
-    const res = await window.electronAPI.subscriptions.freeze({
+    const res = await subscriptionsApi.freeze({
       subscription_id: client.activeSubscription.id,
       clientId: client.id,
       reason: freezeReason,
@@ -913,7 +921,7 @@ const ClientProfile = () => {
   };
 
   const handleUnfreeze = async () => {
-    const res = await window.electronAPI.subscriptions.unfreeze({
+    const res = await subscriptionsApi.unfreeze({
       subscription_id: client.activeSubscription.id,
       clientId: client.id,
     });
@@ -926,7 +934,7 @@ const ClientProfile = () => {
   };
 
   const handleReprintPayment = (payment) => {
-    window.electronAPI.print.receipt({
+    printApi.receipt({
       payment_id: payment.id,
       client_name: client.name,
       client_phone: client.phone,
@@ -1441,7 +1449,7 @@ const ClientProfile = () => {
                               <button
                                 onClick={async () => {
                                   if (!window.confirm('Delete this entry?')) return;
-                                  await window.electronAPI.bodyProgress.delete({ id: log.id });
+                                  await bodyProgressApi.delete({ id: log.id });
                                   fetchClient();
                                 }}
                                 className="text-slate-600 hover:text-red-400 transition-colors"
