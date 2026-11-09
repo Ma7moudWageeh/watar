@@ -11,6 +11,8 @@ import Settings from './pages/Settings';
 import AppShell from './components/layout/AppShell';
 import UpdateNotification from './components/UpdateNotification';
 import logo from './assets/logo.png';
+import { authApi } from './services/api/authApi';
+import { backupApi } from './services/api/backupApi';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
@@ -49,7 +51,7 @@ const AppEntry = () => {
   useEffect(() => {
     const checkSetup = async () => {
       try {
-        const result = await window.electronAPI.auth.checkOwnerExists();
+        const result = await authApi.checkOwnerExists();
         if (!result.exists) {
           navigate('/setup', { replace: true });
         } else {
@@ -90,9 +92,7 @@ const AppEntry = () => {
 function App() {
   useEffect(() => {
     const handleOnline = () => {
-      if (window.electronAPI?.backup?.retryPendingSync) {
-        window.electronAPI.backup.retryPendingSync().catch(() => {});
-      }
+      backupApi.retryPendingSync?.().catch(() => {});
     };
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Download, RefreshCw, Info } from 'lucide-react';
+import { updaterApi } from '../services/api/updaterApi';
 
 export default function UpdateNotification() {
   const [updateState, setUpdateState] = useState('hidden'); // hidden, available, downloading, downloaded
@@ -7,47 +8,41 @@ export default function UpdateNotification() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (window.electronAPI && window.electronAPI.updater) {
-      const unsubAvailable = window.electronAPI.updater.onUpdateAvailable((data) => {
-        setUpdateInfo(data);
-        setUpdateState('available');
-      });
+    const unsubAvailable = updaterApi.onUpdateAvailable?.((data) => {
+      setUpdateInfo(data);
+      setUpdateState('available');
+    });
 
-      const unsubProgress = window.electronAPI.updater.onDownloadProgress((data) => {
-        setUpdateState('downloading');
-        setProgress(data.percent || 0);
-      });
+    const unsubProgress = updaterApi.onDownloadProgress?.((data) => {
+      setUpdateState('downloading');
+      setProgress(data.percent || 0);
+    });
 
-      const unsubDownloaded = window.electronAPI.updater.onUpdateDownloaded(() => {
-        setUpdateState('downloaded');
-      });
+    const unsubDownloaded = updaterApi.onUpdateDownloaded?.(() => {
+      setUpdateState('downloaded');
+    });
 
-      const unsubError = window.electronAPI.updater.onError((err) => {
-        console.error("Updater Error:", err);
-        setUpdateState('hidden');
-      });
+    const unsubError = updaterApi.onError?.((err) => {
+      console.error("Updater Error:", err);
+      setUpdateState('hidden');
+    });
 
-      return () => {
-        if (unsubAvailable) unsubAvailable();
-        if (unsubProgress) unsubProgress();
-        if (unsubDownloaded) unsubDownloaded();
-        if (unsubError) unsubError();
-      };
-    }
+    return () => {
+      if (unsubAvailable) unsubAvailable();
+      if (unsubProgress) unsubProgress();
+      if (unsubDownloaded) unsubDownloaded();
+      if (unsubError) unsubError();
+    };
   }, []);
 
   const handleDownload = () => {
-    if (window.electronAPI && window.electronAPI.updater) {
-      setUpdateState('downloading');
-      setProgress(0);
-      window.electronAPI.updater.download();
-    }
+    setUpdateState('downloading');
+    setProgress(0);
+    updaterApi.download?.();
   };
 
   const handleInstall = () => {
-    if (window.electronAPI && window.electronAPI.updater) {
-      window.electronAPI.updater.quitAndInstall();
-    }
+    updaterApi.quitAndInstall?.();
   };
 
   const dismiss = () => {

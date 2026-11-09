@@ -16,7 +16,7 @@
     "electron/ipc/print.ipc.js",
     "electron/ipc/backup.ipc.js"
   ],
-  "frontendEnforce": false,
+  "frontendEnforce": true,
   "frontendExempt": [],
   "locExempt": ["src/utils/changelog.js"]
 }

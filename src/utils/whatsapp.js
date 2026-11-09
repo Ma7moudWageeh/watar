@@ -16,6 +16,8 @@ import {
   calculateDaysRemaining,
   isClientBirthdayToday,
 } from './dateFormat';
+import { systemApi } from '../services/api/systemApi';
+import { settingsApi } from '../services/api/settingsApi';
 export { isBirthdayToday, isTodayDate }; // re-export for any legacy callers
 
 // ─── 1. PHONE FORMATTING ─────────────────────────────────────────────────────
@@ -85,7 +87,7 @@ export async function openWhatsApp(rawPhone, message = '') {
   if (!url) return false;
 
   try {
-    const result = await window.electronAPI.openExternalUrl(url);
+    const result = await systemApi.openExternalUrl(url);
     return result?.success === true;
   } catch {
     return false;
@@ -227,7 +229,7 @@ export async function openClientWhatsApp({ client, contextOverride = "DEFAULT", 
   let resolvedTemplates = templates;
   if (!resolvedTemplates) {
     try {
-      const res = await window.electronAPI.settings.getWhatsAppTemplates();
+      const res = await settingsApi.getWhatsAppTemplates();
       resolvedTemplates = res?.success ? res : {};
     } catch {
       resolvedTemplates = {};

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
+import { systemApi } from '../../services/api/systemApi';
 
 export const SettleDebtModal = ({ client, onClose, onSettled }) => {
   const [amount, setAmount] = useState(client.remaining_debt ? String(client.remaining_debt) : '');
@@ -23,7 +24,7 @@ export const SettleDebtModal = ({ client, onClose, onSettled }) => {
     }
     setSaving(true);
     try {
-      const res = await window.electronAPI.settleDebt({
+      const res = await systemApi.settleDebt({
         clientId: client.id,
         amount: settleAmount,
         notes: notes.trim() || undefined

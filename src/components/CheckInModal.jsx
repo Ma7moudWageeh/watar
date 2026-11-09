@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, X, CheckCircle, AlertTriangle, Snowflake, HelpCircle, User } from 'lucide-react';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
+import { subscriptionsApi } from '../services/api/subscriptionsApi';
 
 const CheckInModal = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
@@ -14,7 +15,7 @@ const CheckInModal = ({ isOpen, onClose }) => {
     if (!query.trim()) return;
 
     setLoading(true);
-    const res = await window.electronAPI.subscriptions.checkIn({ query: query.trim() });
+    const res = await subscriptionsApi.checkIn({ query: query.trim() });
     setLoading(false);
 
     if (res.success) {
