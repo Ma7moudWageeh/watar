@@ -786,8 +786,56 @@ Source: `.baseline/electron/ipc/backup.ipc.js` (lines 520-532).
     - Early renewal plan stacking logic (`computedStartDate`, `computedEndDate`), package select, price/paid inputs, debt summary, submission with optional receipt print (`print.receipt`).
     - Proposed target: `features/dashboard/components/RenewModal.jsx`.
 
-### 2. Clients Page (`src/pages/Clients.jsx`, 1299 LOC)
-- **Regions**: Header, KPI filter tabs (All, Active [hidden for reception], Expiring, Expired, Frozen, Debt, Birthdays), search and sort controls, Client table with status badges and quick action buttons, Add/Edit client modals, Delete confirmation modal, Subscription renewal modal, Receipt options dialog.
+### 2. Clients Page (`src/pages/Clients.jsx`, 1298 LOC)
+- **View State & Storage Key**:
+  - Key: `CLIENTS_VIEW_STATE_KEY = 'alpha_clients_view_state'` in `sessionStorage`.
+  - Stored state shape: `{ activeTab: string, searchQuery: string, scrollOffset: number, shouldRestoreScroll: boolean }`.
+  - Scroll restoration: restores `scrollOffset` after async client list render using a 50ms timeout followed by a 30ms layout settling verification pass. Tab clicks reset `scrollOffset: 0`.
+- **Search Debounce Delay**:
+  - Search input updates `searchQuery` state immediately; debounced `fetchClients(false)` triggers via `setTimeout` with exact delay: `300ms`.
+- **Form State Definitions**:
+  - `EMPTY_CLIENT_FORM`:
+    ```javascript
+    {
+      name: '', phone: '', birth_date: '', height_cm: '', weight_kg: '',
+      area: '', other_sports: '', injuries: '',
+      has_conditions: false, medical_details: '', notes: '',
+    }
+    ```
+  - `EMPTY_SUB_FORM`:
+    ```javascript
+    {
+      package_id: '', start_date: getTodayStr(),
+      price: '', paid_amount: '', note: '',
+    }
+    ```
+  - Form validation & modal state: `isFormModalOpen`, `editingClient`, `addInitialMembership`, `subFormData`, `formError`, `submitting`, `newlyCreatedClient`, `clientToSettle`.
+- **Reception Shield Invariants**:
+  - `ACTIVE` KPI tab is omitted from the grid for reception (`isOwner ? 'lg:grid-cols-6' : 'lg:grid-cols-5'`).
+  - Initial tab or cached stored tab `ACTIVE` is automatically reset to `'ALL'` if `!isOwner`.
+  - In `DEBT` card, the total EGP sum (`{totalDebt.toLocaleString()} EGP Total`) is displayed only if `canViewFinancials` (`isOwner`). Reception sees only the member count.
+  - Table row delete button (`Trash2`) is rendered strictly if `isOwner`.
+- **Regions & Components Breakdown**:
+  1. **Post-Create WhatsApp Welcome Banner (L694-L735)**:
+     - Conditional banner when `newlyCreatedClient` is present. Green/emerald for active, rose for expired. Quick action button to trigger `openClientWhatsApp` with `WELCOME` or `EXPIRED` context override. Dismiss button resets `newlyCreatedClient(null)`.
+  2. **Page Header (L737-L748)**:
+     - Page title "Clients", total count subtitle, and "+ Add Client" primary button launching `openFormModal()`.
+  3. **KPI Filter Tabs Grid (L750-L835)**:
+     - Cards for `ALL`, `ACTIVE` (owner only), `FROZEN`, `EXPIRED`, `DEBT` (with EGP debt total for owner), `BIRTHDAYS`.
+  4. **Search & Filter Toolbar (L839-L868)**:
+     - Search input with search icon, result counter showing filtered vs total, active filter label, and "Clear Filter" reset button.
+  5. **Clients Table & Empty States (L870-L1004)**:
+     - Columns: `Code`, `Client Name` (with `ClientAvatar`, name, birthday badge, debt pill), `Phone`, `Status` (status badge), `Remaining Balance` (only when `DEBT` tab active), `Actions`.
+     - Row actions: Settle debt button (only in `DEBT` tab if debt > 0), `WhatsAppContextualButtons`, Edit button, Delete button (owner only), View Profile chevron navigating to `/clients/:id` with scroll/filter state preservation.
+     - Empty states for normal empty, debt empty, and birthdays empty.
+     - Footer showing result count and total registered athletes.
+  6. **Add / Edit Client Modal (L1006-L1283)**:
+     - Header with title and close button. Error alert display.
+     - Section 1: Personal Details (name, phone, birth_date via `DateInput`, area, height_cm, weight_kg, other_sports, injuries, has_conditions checkbox, medical_details, notes).
+     - Section 2: Optional Initial Membership (only for new client creation). Toggle switch, package select, start_date via `DateInput`, price, paid amount, visual pricing summary box (Package Price, Paid Amount, Remaining Debt), preview end date badge.
+     - Footer buttons: Cancel, Save & Print Receipt (when initial membership added), Save Changes / Create Record.
+  7. **Quick Settle Debt Modal (L1286-L1292)**:
+     - Mounted `<SettleDebtModal client={clientToSettle} onClose={...} onSettled={...} />`.
 
 ### 3. Client Profile Page (`src/pages/ClientProfile.jsx`, 1400+ LOC)
 - **Regions**: Profile header with photo upload and status banner, Personal info card, Subscription history table with freeze/unfreeze/delete actions, Payment history table, Attendance / Check-in history table, Body progress measurements and charts, Notes and alerts.
