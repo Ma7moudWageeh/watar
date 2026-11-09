@@ -11,6 +11,7 @@ import DateInput from '../components/DateInput';
 import SettleDebtModal from '../components/modals/SettleDebtModal';
 import { openClientWhatsApp } from '../utils/whatsapp';
 import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
+import { clientsApi, packagesApi, subscriptionsApi, printApi } from '../services/api';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -330,8 +331,8 @@ const Clients = () => {
 
   // ── fetch ──────────────────────────────────────────────────────────────────
   const fetchStats = async () => {
-    if (window.electronAPI?.clients?.getStats) {
-      const res = await window.electronAPI.clients.getStats();
+    if (clientsApi?.getStats) {
+      const res = await clientsApi.getStats();
       if (res?.success && res.counts) {
         setStatusCounts(res.counts);
         if (res.total !== undefined) {
@@ -344,9 +345,8 @@ const Clients = () => {
   const fetchClients = async (showLoading = false) => {
     if (showLoading) setLoading(true);
     try {
-      const apiFn = window.electronAPI?.clients?.getAll || window.electronAPI?.getAllClients;
-      if (apiFn) {
-        const result = await apiFn({ search: searchQuery, status: 'all' });
+      if (clientsApi?.getAll) {
+        const result = await clientsApi.getAll({ search: searchQuery, status: 'all' });
         const clientList = Array.isArray(result) ? result : (result?.clients || []);
         setClients(clientList);
 
@@ -380,7 +380,7 @@ const Clients = () => {
   };
 
   const fetchPackages = async () => {
-    const result = await window.electronAPI.packages.getAll();
+    const result = await packagesApi.getAll();
     if (result.success) setPackages(result.packages.filter(p => p.is_active === 1));
   };
 
@@ -547,7 +547,7 @@ const Clients = () => {
       let clientId, clientCode;
 
       if (editingClient) {
-        const res = await window.electronAPI.clients.update({
+        const res = await clientsApi.update({
           id: editingClient.id,
           name: clientFormData.name,
           phone: clientFormData.phone,
@@ -572,7 +572,7 @@ const Clients = () => {
       }
 
       // Create new client
-      const createRes = await window.electronAPI.clients.create({
+      const createRes = await clientsApi.create({
         name: clientFormData.name,
         phone: clientFormData.phone,
         birth_date: clientFormData.birth_date || null,
@@ -599,7 +599,7 @@ const Clients = () => {
         const paidAmount = Math.max(0, cleanPaid);
         const remainingAmount = Math.max(0, Number((planPrice - paidAmount).toFixed(2)));
 
-        const subRes = await window.electronAPI.subscriptions.create({
+        const subRes = await subscriptionsApi.create({
           client_id: clientId,
           package_id: parseInt(subFormData.package_id, 10),
           plan_id: parseInt(subFormData.package_id, 10),
@@ -620,7 +620,7 @@ const Clients = () => {
 
         // Auto-print receipt if requested
         if (printAfter) {
-          window.electronAPI.print.receipt({
+          printApi.receipt({
             payment_id: subRes.subscription_id || clientId,
             client_name: clientFormData.name,
             client_phone: clientFormData.phone,
@@ -675,7 +675,7 @@ const Clients = () => {
     e.stopPropagation();
     if (!isOwner) return;
     if (!window.confirm('Delete this client permanently? All their records will be removed.')) return;
-    const res = await window.electronAPI.clients.delete({ id, userRole: user.role });
+    const res = await clientsApi.delete({ id, userRole: user.role });
     if (res.success) {
       await fetchClients();
       if (typeof fetchStats === 'function') {
