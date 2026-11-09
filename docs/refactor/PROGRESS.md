@@ -307,6 +307,33 @@
 13.3 9040436 2026-11-09
 13.4 b4bba32 2026-11-09
 13.5 8b8a811 2026-11-09
+13.13 79d846d 2026-11-09
+13.14 tag-phase-13-done 2026-11-09
+
+## Phase 13: Client Profile Page Refactoring Summary
+- **Decomposition & LOC Reduction:**
+  - Original `src/pages/ClientProfile.jsx`: 1,775 LOC -> Replaced with a 1-line re-export shim: `export { default } from '../features/clientProfile/ClientProfilePage';`.
+  - Feature shell `src/features/clientProfile/ClientProfilePage.jsx`: 143 LOC (strictly below 150 LOC ceiling).
+- **Extracted Feature Modules (`src/features/clientProfile/`):**
+  - `utils/profileCalculations.js`: Pure calculations for age, date formatting, initials, pricing breakdown, renewal dates, weight delta trend, and status badge/label maps.
+  - `hooks/useClientProfileData.js`: Client demographic loading, packages list, active tab, photo upload/delete, toast timers, and back-navigation preserving scroll and router filters.
+  - `hooks/useSubscriptionActions.js`: Subscription actions (renew modal state, timed/indefinite freeze, unfreeze, edit subscription, delete subscription, reprint receipt).
+  - `hooks/useBodyProgress.js`: Body progress weight modal and entry deletion.
+  - `hooks/useProfileMutations.js`: Hook managing client profile update, client deletion with `purgeFinancials`, and debt settlement.
+  - `components/ProfileHeader.jsx`: Top navigation bar with Back button, client name, Edit, Delete Client (owner-only), and Renew/Add Subscription.
+  - `components/PersonalDetailsCard.jsx`: Avatar, photo uploader trigger, birthday badge, freeze/pending banners, WhatsApp CTA, medical notes.
+  - `components/OutstandingBalanceCard.jsx`: Debt balance warning with quick settle button.
+  - `components/ActiveSubscriptionCard.jsx`: Current package details, paid price, status badge, freeze and unfreeze buttons.
+  - `components/SubscriptionsHistoryTable.jsx`: Subscription history table with Edit button (all) and Delete button (owner-only).
+  - `components/PaymentsHistoryTable.jsx`: Payments history table with reprint receipt button.
+  - `components/BodyProgressCard.jsx`: Weight progress log table with trend indicators, entry deletion, and Log Weight CTA.
+  - `components/ProfileModals.jsx`: Modals aggregation container rendering edit client, subscription renew, edit subscription, freeze, photo lightbox, delete client/subscription confirmation dialogs, and weight logging modal.
+- **Verification & Parity:**
+  - 14 differential test suites in `src/__tests__/diff/clientProfile.diff.test.jsx` passing with 0 DOM divergence across owner and reception modes.
+  - Layer enforcement passing (`node scripts/verify/layers.cjs`).
+  - Full UI gate passing (`gate.cjs ui`).
+  - Full backend gate passing (`gate.cjs main` across all 17 scenarios).
+  - Git tag `phase-13-done` created.
 
 ## Phase 12: Clients Page Refactoring Summary
 - **Decomposition & LOC Reduction:**

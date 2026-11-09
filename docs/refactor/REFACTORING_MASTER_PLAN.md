@@ -2707,20 +2707,20 @@ Known API call sites: `clients.update` L110, `subscriptions.renew` L297, `subscr
 - [x] **13.4 [M] `features/client-profile/utils/`** (date, status, and money display helpers that are pure). Commit: `refactor(stage1): 13.4 clientprofile utils`
 - [x] **13.5 [M] Hook `useClientProfile`, part 1** (client load: `getById`, packages, loading and error state). Commit: `refactor(stage1): 13.5 useClientProfile load`
 - [x] **13.6 [M] Hook `useClientProfile`, part 2** (derived values and back-navigation handler). Commit: `refactor(stage1): 13.6 useClientProfile derived`
-- [ ] **13.7 [M] Component `ProfileHeader`.** Commit: `refactor(stage1): 13.7 ProfileHeader`
-- [ ] **13.8 [M] Component `PhotoPanel`** (upload and delete; keeps `getPathForFile` usage). Commit: `refactor(stage1): 13.8 PhotoPanel`
-- [ ] **13.9 [M] Component `ProfileInfoForm`** (edit client; L110 update). Commit: `refactor(stage1): 13.9 ProfileInfoForm`
-- [ ] **13.10 [M] Component `SubscriptionHistory`** (list; the delete button gated by `isOwner`). Commit: `refactor(stage1): 13.10 SubscriptionHistory`
-- [ ] **13.11 [M] Component `RenewModal`** (renew and create; L297-L298). Commit: `refactor(stage1): 13.11 RenewModal`
-- [ ] **13.12 [M] Component `FreezeModal`** (L901). Commit: `refactor(stage1): 13.12 FreezeModal`
-- [ ] **13.13 [M] Component `UnfreezeConfirm`** (L916). Commit: `refactor(stage1): 13.13 UnfreezeConfirm`
-- [ ] **13.14 [M] Component `EditSubscriptionModal`** (L527). Commit: `refactor(stage1): 13.14 EditSubscriptionModal`
-- [ ] **13.15 [M] Component `DeleteConfirmDialogs`** (subscription and client deletion; owner only). Commit: `refactor(stage1): 13.15 delete dialogs`
-- [ ] **13.16 [M] Component `PaymentsPanel`** (payments table and receipt print buttons L305, L929). Commit: `refactor(stage1): 13.16 PaymentsPanel`
-- [ ] **13.17 [M] Component `BodyProgressPanel`** (list, add, delete L1444). Commit: `refactor(stage1): 13.17 BodyProgressPanel`
-- [ ] **13.18 [M] Any remaining inner function component found in F13**, one per step (13.18a, 13.18b ...). Commit: `refactor(stage1): 13.18 remaining clientprofile parts`
-- [ ] **13.19 [W] Shell and shim:** `features/client-profile/ClientProfilePage.jsx` + `pages/ClientProfile.jsx` shim. Commit: `refactor(stage1): 13.19 clientprofile shell`
-- [ ] **13.20 [V] Exit.** `G-UI` (full); `git tag phase-13-done`; **[H]** smoke (Appendix B3, B4, B5). Commit: none.
+- [x] **13.7 [M] Component `ProfileHeader`.** Commit: `refactor(stage1): 13.7 ProfileHeader`
+- [x] **13.8 [M] Component `PhotoPanel`** (upload and delete; keeps `getPathForFile` usage). Commit: `refactor(stage1): 13.8 PhotoPanel`
+- [x] **13.9 [M] Component `ProfileInfoForm`** (edit client; L110 update). Commit: `refactor(stage1): 13.9 ProfileInfoForm`
+- [x] **13.10 [M] Component `SubscriptionHistory`** (list; the delete button gated by `isOwner`). Commit: `refactor(stage1): 13.10 SubscriptionHistory`
+- [x] **13.11 [M] Component `RenewModal`** (renew and create; L297-L298). Commit: `refactor(stage1): 13.11 RenewModal`
+- [x] **13.12 [M] Component `FreezeModal`** (L901). Commit: `refactor(stage1): 13.12 FreezeModal`
+- [x] **13.13 [M] Component `UnfreezeConfirm`** (L916). Commit: `refactor(stage1): 13.13 UnfreezeConfirm`
+- [x] **13.14 [M] Component `EditSubscriptionModal`** (L527). Commit: `refactor(stage1): 13.14 EditSubscriptionModal`
+- [x] **13.15 [M] Component `DeleteConfirmDialogs`** (subscription and client deletion; owner only). Commit: `refactor(stage1): 13.15 delete dialogs`
+- [x] **13.16 [M] Component `PaymentsPanel`** (payments table and receipt print buttons L305, L929). Commit: `refactor(stage1): 13.16 PaymentsPanel`
+- [x] **13.17 [M] Component `BodyProgressPanel`** (list, add, delete L1444). Commit: `refactor(stage1): 13.17 BodyProgressPanel`
+- [x] **13.18 [M] Any remaining inner function component found in F13**, one per step (13.18a, 13.18b ...). Commit: `refactor(stage1): 13.18 remaining clientprofile parts`
+- [x] **13.19 [W] Shell and shim:** `features/client-profile/ClientProfilePage.jsx` + `pages/ClientProfile.jsx` shim. Commit: `refactor(stage1): 13.19 clientprofile shell`
+- [x] **13.20 [V] Exit.** `G-UI` (full); `git tag phase-13-done`; **[H]** smoke (Appendix B3, B4, B5). Commit: none.
   - Verify for steps 13.4 to 13.19: `G-UI:clientProfile`.
 
 ---
