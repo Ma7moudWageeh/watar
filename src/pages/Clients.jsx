@@ -25,6 +25,7 @@ import { useClientsList } from '../features/clients/hooks/useClientsList';
 import { useClientFilters, readStoredViewState } from '../features/clients/hooks/useClientFilters';
 import { KpiFilterTabs } from '../features/clients/components/KpiFilterTabs';
 import { ClientsTable } from '../features/clients/components/ClientsTable';
+import { AddClientModal } from '../features/clients/components/AddClientModal';
 
 const EMPTY_CLIENT_FORM = {
   name: '', phone: '', birth_date: '', height_cm: '', weight_kg: '',
@@ -401,8 +402,26 @@ const Clients = () => {
         onSettleDebt={(client) => setClientToSettle(client)}
       />
 
-      {/* ═══════════════════ ADD / EDIT CLIENT MODAL ═══════════════════ */}
-      {isFormModalOpen && (
+      {/* ═══════════════════ ADD CLIENT MODAL ═══════════════════ */}
+      <AddClientModal
+        isOpen={isFormModalOpen && !editingClient}
+        onClose={() => setIsFormModalOpen(false)}
+        clientFormData={clientFormData}
+        setClientFormData={setClientFormData}
+        addInitialMembership={addInitialMembership}
+        setAddInitialMembership={setAddInitialMembership}
+        subFormData={subFormData}
+        setSubFormData={setSubFormData}
+        packages={packages}
+        handlePackageSelect={handlePackageSelect}
+        endDatePreview={endDatePreview}
+        formError={formError}
+        submitting={submitting}
+        onSubmit={handleClientSubmit}
+      />
+
+      {/* ═══════════════════ EDIT CLIENT MODAL ═══════════════════ */}
+      {isFormModalOpen && editingClient && (
         <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
           <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
             
