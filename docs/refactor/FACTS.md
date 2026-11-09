@@ -917,8 +917,79 @@ Source: `.baseline/electron/ipc/backup.ipc.js` (lines 520-532).
   9. **WeightModal (L1506-L1511)**:
      - Body progress measurement logging modal.
 
-### 4. Settings Page (`src/pages/Settings.jsx`, 800+ LOC)
-- **Regions**: Navigation tabs (General, Packages, Users, Backup, Telegram, System Info). General gym info form, Packages management grid (add/edit/toggle), Users management (owner only), Manual and automatic backup controls, Telegram notification test and credentials, System info diagnostics.
+### 4. Settings Page (`src/pages/Settings.jsx`, 1,840 LOC)
+- **Role & Access Controls (Reception Shield)**:
+  - Route: `/settings` inside `ProtectedRoute`.
+  - `isOwner = user?.role?.toLowerCase() === 'owner'`.
+  - Reception view restrictions:
+    - Tab bar: `backup` and `staff` tabs are strictly hidden (`isOwner && (...)`).
+    - Reception Banner: Renders an amber warning pill stating: "Staff View (Read-Only): You have read-only access to Settings. System configuration and dangerous operations require Owner permissions."
+    - Packages tab: "Add Package" header CTA button is hidden; Table "Actions" column (Edit, Delete, Toggle active) is completely omitted.
+    - Backup tab (if navigated or mounted directly): All actions disabled; Factory Reset section omitted.
+    - Staff tab: Entire tab and `isStaffModalOpen` dialog strictly guarded by `isOwner`.
+- **Top Navigation Bar & Action CTA (L625-L640)**:
+  - Header Title: "Settings" with subtitle "Manage system configurations, membership packages, and database backups."
+  - Action Button: "Add Package" (`activeTab === 'packages' && isOwner`), opens package creation modal.
+- **Tab Selection Bar (L642-L688)**:
+  - 4 tabs rendered inside a panel button strip:
+    1. `'packages'` (Database icon): "Package Management" (visible to all).
+    2. `'backup'` (Download icon): "Backup & Data Export" (`isOwner` only).
+    3. `'staff'` (Users icon): "Staff & Accounts" (`isOwner` only).
+    4. `'whatsapp'` (MessageSquare icon): "WhatsApp Templates" (visible to all).
+- **Tab Contents & Panels**:
+  1. **Packages Management Tab (L698-L797)**:
+     - Feedback notification banner (`packageMsg`).
+     - Packages Table: Title, Duration (days), Default Price (EGP), Status badge (Active/Inactive), Actions (Toggle switch, Edit button, Delete button).
+     - Empty state: "No packages found. Click 'Add Package' to create one."
+  2. **Backup & Data Export Tab (L799-L1338)**:
+     - Feedback notification banner (`backupMsg`).
+     - Auto-Backup Status Badge: Pulse indicator, latest snapshot timestamp and size, "Protected" badge.
+     - Local Daily Snapshots Panel:
+       - Backup folder path display with copy/open buttons (`backup.openBackupFolder`, `backup.getBackupPath`).
+       - List of recent daily auto-backups (`backup.getAutoBackupsList`) showing date, filename, size.
+     - Telegram Cloud Sync Panel:
+       - Status badge (Connected / Disconnected / Pending Sync).
+       - External Bot link (`system.openExternal` -> `https://t.me/AlphaSupportingBot`).
+       - Chat ID input field.
+       - Verification flow: Send code button (`backup.sendVerificationCode`), 6-digit OTP input, Confirm button (`backup.confirmVerificationCode`).
+       - Active state: Auto-sync toggle (`backup.saveTelegramConfig`), Test connection button (`backup.testTelegram`), Disconnect button (`backup.disconnectTelegram`).
+     - Manual Data Archive & Full Database Snapshot:
+       - Export Full Backup button (`backup.exportFull` / `backup.create`).
+       - Restore Full Backup button (`isRestoreConfirmOpen` modal -> `backup.restoreFull` / `backup.restore`).
+     - Structured Data Export (CSV & JSON):
+       - Export Clients CSV (`backup.exportClientsCsv`).
+       - Export Financials CSV (`backup.exportFinancialsCsv`).
+       - Export JSON (`backup.exportJson`).
+       - Import JSON (`backup.importJson`).
+     - Danger Zone (Factory Reset, Owner only):
+       - Irreversible data wipe warning.
+       - "Wipe All Data" button -> opens `isFactoryResetOpen` modal requiring typing `DELETE ALL DATA`.
+  3. **Staff & Accounts Tab (L1340-L1429, Owner only)**:
+     - Header: Staff & Reception Accounts, subtitle, "Add Staff Account" button (`setIsStaffModalOpen(true)`).
+     - Feedback alert (`staffMsg`).
+     - Staff Table: Full Name, Username, Role badge (`owner` = purple, `reception` = cyan), Created At date, Actions.
+     - Invariant I5 (Protected User 1): `id === 1` displays `Protected` badge (cannot be deleted); all other staff members show Delete button (`handleDeleteStaff`).
+  4. **WhatsApp Templates Tab (L1431-L1558)**:
+     - Header: Customizable automated message templates with dynamic tags.
+     - Dynamic Tag Helper Pills: `{client_name}`, `{gym_name}`, `{days_left}`, `{package_name}`, `{end_date}`, `{receipt_number}`.
+     - Feedback alert (`waMsg`).
+     - Template Textareas:
+       1. Birthday Greeting (`wa_template_birthday`)
+       2. Membership Expiring Soon (`wa_template_expiring`)
+       3. Membership Expired (`wa_template_expired`)
+       4. New Member Welcome (`wa_template_welcome`)
+     - Save Templates button (`settings.saveWhatsAppTemplates`).
+  5. **System Information Section (L1550-L1563, visible on all tabs)**:
+     - Gym Pro Management Software v{version}
+     - "View v{version} Release Notes" button -> opens `WhatsNewModal` with `forceDisplay={true}`.
+- **Modals & Dialogs (L1562-L1939)**:
+  1. `PackageModal` (L1562-L1638): Add or Edit package form (title, duration_days, default_price, description) with validation error.
+  2. `RestoreConfirmModal` (L1641-L1696): Warning confirmation dialog for database overwrite restoration.
+  3. `FactoryResetModal` (L1699-L1760): Danger modal requiring typing `DELETE ALL DATA` before calling `backup.factoryReset`.
+  4. `AddStaffModal` (L1763-L1824): Create new staff modal (fullName, username, password with show/hide toggle), creates reception account.
+  5. `DeletePackageModal` (L1827-L1886): Confirmation modal to permanently delete an unused package.
+  6. `LinkedRecordsNoticeModal` (L1889-L1939): Warning dialog shown when a package cannot be deleted because it is linked to subscriptions, with a direct CTA to deactivate the package instead.
+  7. `WhatsNewModal` (L1565): Version changelog modal.
 
 ### 5. Reports Page (`src/pages/Reports.jsx`, 650+ LOC)
 - **Regions**: Role gate (owner only, redirects or shields reception), Date range pickers (Today, Yesterday, Last 7 Days, This Month, Custom), Financial KPI summaries (Revenue, Expenses, Net Profit), Revenue by Package breakdown, Daily revenue chart, Transaction log with print export.
