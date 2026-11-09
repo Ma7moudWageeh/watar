@@ -2705,8 +2705,8 @@ Known API call sites: `clients.update` L110, `subscriptions.renew` L297, `subscr
 - [x] **13.2 [A] ClientProfile diff test** (`clientProfile.diff.test.jsx`): owner and reception; delete subscription and delete client controls absent for reception (I5); edit profile submit; renew; create subscription; freeze (timed and indefinite) and unfreeze; edit subscription; delete subscription (owner, confirm); delete client (owner); photo upload (stub `getPathForFile` and `File`) and delete photo; settle debt modal; body progress list and delete; print receipt from both L305 and L929 paths; back button: render with router state from Dashboard and from Clients and assert the navigation target equals baseline (I6). Verify: `G-UI:clientProfile`. Commit: `refactor(stage1): 13.2 clientprofile diff test`
 - [x] **13.3 [W] ClientProfile API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 13.3 clientprofile uses facade`
 - [x] **13.4 [M] `features/client-profile/utils/`** (date, status, and money display helpers that are pure). Commit: `refactor(stage1): 13.4 clientprofile utils`
-- [ ] **13.5 [M] Hook `useClientProfile`, part 1** (client load: `getById`, packages, loading and error state). Commit: `refactor(stage1): 13.5 useClientProfile load`
-- [ ] **13.6 [M] Hook `useClientProfile`, part 2** (derived values and back-navigation handler). Commit: `refactor(stage1): 13.6 useClientProfile derived`
+- [x] **13.5 [M] Hook `useClientProfile`, part 1** (client load: `getById`, packages, loading and error state). Commit: `refactor(stage1): 13.5 useClientProfile load`
+- [x] **13.6 [M] Hook `useClientProfile`, part 2** (derived values and back-navigation handler). Commit: `refactor(stage1): 13.6 useClientProfile derived`
 - [ ] **13.7 [M] Component `ProfileHeader`.** Commit: `refactor(stage1): 13.7 ProfileHeader`
 - [ ] **13.8 [M] Component `PhotoPanel`** (upload and delete; keeps `getPathForFile` usage). Commit: `refactor(stage1): 13.8 PhotoPanel`
 - [ ] **13.9 [M] Component `ProfileInfoForm`** (edit client; L110 update). Commit: `refactor(stage1): 13.9 ProfileInfoForm`
