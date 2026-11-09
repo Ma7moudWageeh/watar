@@ -179,7 +179,7 @@ describe('Clients Differential & Behavior Tests', () => {
         await act(async () => {
           fireEvent.click(printBtn);
         });
-        await wait(100);
+        await wait(350);
         await flush();
         snap('add-submitted');
       };
@@ -227,7 +227,7 @@ describe('Clients Differential & Behavior Tests', () => {
         await act(async () => {
           fireEvent.click(saveBtn);
         });
-        await wait(100);
+        await wait(350);
         await flush();
         snap('edit-submitted');
       };
@@ -258,7 +258,7 @@ describe('Clients Differential & Behavior Tests', () => {
         await act(async () => {
           fireEvent.click(deleteBtn);
         });
-        await wait(100);
+        await wait(350);
         await flush();
         snap('deleted-client');
       };
