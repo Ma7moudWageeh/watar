@@ -56,6 +56,11 @@ export const fixtures = {
       start_date: '2026-11-09',
       end_date: '2026-12-08'
     },
+    'subscriptions.create': {
+      success: true,
+      subscription_id: 201,
+      end_date: '2026-12-08'
+    },
     'print.receipt': {
       success: true
     },
@@ -75,6 +80,22 @@ export const fixtures = {
         { id: 4, client_code: 'AG-0004', name: 'Omar Khaled', phone: '01000000004', status: 'ACTIVE', remaining_debt: 0, weight_kg: 85, date_of_birth: '1990-08-15' },
         { id: 5, client_code: 'AG-0005', name: 'Mona Youssef', phone: '01000000005', status: 'ACTIVE', remaining_debt: 0, weight_kg: 55, date_of_birth: '1996-12-01' }
       ]
+    },
+    'clients.getStats': {
+      success: true,
+      counts: { all: 5, active: 5, frozen: 0, expired: 0 },
+      total: 5
+    },
+    'clients.create': {
+      success: true,
+      id: 6,
+      client_code: 'AG-0006'
+    },
+    'clients.update': {
+      success: true
+    },
+    'clients.delete': {
+      success: true
     },
     'clients.getTodayBirthdays': {
       success: true,
