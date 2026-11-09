@@ -138,6 +138,10 @@ describe('Clients Differential & Behavior Tests', () => {
   describe('Add Client with Initial Membership & Print Flow', () => {
     it('opens add client modal, fills form, toggles membership, and submits with print identically', async () => {
       const scenario = async (utils, snap) => {
+        // Wait for initial mount debounce timer to settle deterministically
+        await wait(350);
+        await flush();
+
         // Open Add Client modal
         const addBtn = Array.from(utils.container.querySelectorAll('button')).find(
           (b) => b.textContent.includes('Add Client')
@@ -206,6 +210,9 @@ describe('Clients Differential & Behavior Tests', () => {
   describe('Edit Client Flow', () => {
     it('opens edit modal for a client, updates details, and submits identically', async () => {
       const scenario = async (utils, snap) => {
+        await wait(350);
+        await flush();
+
         const editBtn = utils.container.querySelector('button[title="Edit"]');
         expect(editBtn).toBeTruthy();
         await act(async () => {
@@ -253,6 +260,9 @@ describe('Clients Differential & Behavior Tests', () => {
       window.confirm = vi.fn(() => true);
 
       const scenario = async (utils, snap) => {
+        await wait(350);
+        await flush();
+
         const deleteBtn = utils.container.querySelector('button[title="Delete"]');
         expect(deleteBtn).toBeTruthy();
         await act(async () => {

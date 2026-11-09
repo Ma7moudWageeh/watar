@@ -1,16 +1,8 @@
 import React, { useState, useEffect, useContext, useMemo, useRef } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import {
-  Search, Plus, Edit2, Trash2, User, X, Printer,
-  ChevronRight, Calendar, AlertCircle, CheckSquare, Square,
-  Users, Activity, Snowflake, MessageCircle, Cake
-} from 'lucide-react';
-import { formatDateDDMMYYYY, getAvatarGlowClass, getClientEffectiveStatus, getTodayStr, addDays, isClientBirthdayToday } from '../utils/dateFormat';
-import DateInput from '../components/DateInput';
+import { getClientEffectiveStatus, getTodayStr } from '../utils/dateFormat';
 import SettleDebtModal from '../components/modals/SettleDebtModal';
-import { openClientWhatsApp } from '../utils/whatsapp';
-import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
-import { clientsApi, packagesApi, subscriptionsApi, printApi } from '../services/api';
+import { clientsApi, subscriptionsApi, printApi } from '../services/api';
 import {
   calcAge,
   getInitials,
@@ -22,12 +14,14 @@ import {
   computeEndDatePreview,
 } from '../features/clients/utils/clientFilters';
 import { useClientsList } from '../features/clients/hooks/useClientsList';
-import { useClientFilters, readStoredViewState } from '../features/clients/hooks/useClientFilters';
+import { useClientFilters } from '../features/clients/hooks/useClientFilters';
 import { KpiFilterTabs } from '../features/clients/components/KpiFilterTabs';
 import { ClientsTable } from '../features/clients/components/ClientsTable';
 import { AddClientModal } from '../features/clients/components/AddClientModal';
 import { EditClientModal } from '../features/clients/components/EditClientModal';
 import { confirmDeleteClient } from '../features/clients/components/DeleteClientDialog';
+import { ClientWelcomeBanner } from '../features/clients/components/ClientWelcomeBanner';
+import { ClientsHeader } from '../features/clients/components/ClientsHeader';
 
 const EMPTY_CLIENT_FORM = {
   name: '', phone: '', birth_date: '', height_cm: '', weight_kg: '',
@@ -317,61 +311,16 @@ const Clients = () => {
   return (
     <div className="space-y-6">
       {/* Post-create WhatsApp welcome banner */}
-      {newlyCreatedClient && (
-        <div className={`flex items-center justify-between p-4 border rounded-xl text-sm ${
-          newlyCreatedClient.status === 'EXPIRED'
-            ? 'bg-rose-500/10 border-rose-500/30'
-            : 'bg-emerald-500/10 border-emerald-500/30'
-        }`}>
-          <div className={`flex items-center gap-2 ${
-            newlyCreatedClient.status === 'EXPIRED' ? 'text-rose-400' : 'text-emerald-400'
-          }`}>
-            <MessageCircle className="w-4 h-4 flex-shrink-0" />
-            <span>
-              <span className="font-bold">{newlyCreatedClient.name}</span> was added successfully.
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {newlyCreatedClient.phone && (
-              <button
-                onClick={() => openClientWhatsApp({
-                  client: newlyCreatedClient,
-                  contextOverride: newlyCreatedClient.status === 'EXPIRED' ? 'EXPIRED' : 'WELCOME',
-                })}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-lg transition-colors ${
-                  newlyCreatedClient.status === 'EXPIRED'
-                    ? 'bg-rose-500 hover:bg-rose-600'
-                    : 'bg-[#25D366] hover:bg-[#1da854]'
-                }`}
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                {newlyCreatedClient.status === 'EXPIRED'
-                  ? 'Send Expired Notice via WhatsApp'
-                  : 'Send Welcome Message via WhatsApp'}
-              </button>
-            )}
-            <button
-              onClick={() => setNewlyCreatedClient(null)}
-              className="p-1 text-slate-400 hover:text-white transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <ClientWelcomeBanner
+        client={newlyCreatedClient}
+        onDismiss={() => setNewlyCreatedClient(null)}
+      />
+
       {/* Page header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-black font-display text-white uppercase tracking-wider">Clients</h1>
-          <p className="text-slate-400 mt-1 uppercase tracking-widest text-xs font-bold">Total registered athletes: {totalCount}</p>
-        </div>
-        <button
-          onClick={() => openFormModal()}
-          className="flex items-center px-5 py-2.5 bg-[#CCFF00] hover:bg-[#b8e600] active:scale-95 text-black rounded-xl transition-all font-black uppercase tracking-wider text-sm"
-        >
-          <Plus className="w-5 h-5 mr-1" /> Add Client
-        </button>
-      </div>
+      <ClientsHeader
+        totalCount={totalCount}
+        onAddClient={() => openFormModal()}
+      />
 
       {/* KPI Cards Grid */}
       <KpiFilterTabs
