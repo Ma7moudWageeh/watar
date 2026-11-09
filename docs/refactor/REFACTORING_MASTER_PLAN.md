@@ -2731,7 +2731,7 @@ Known API call sites: `auth.getUsers` L112, `settings.getWhatsAppTemplates` L127
 
 - [x] **14.1 [V] Settings map** into F13: every inner component, the tab switch state, the system-info region. **CHECKPOINT:** print and wait for `CONTINUE`. Commit: `refactor(stage1): 14.1 settings map`
 - [x] **14.2 [A] Settings diff test** (`settings.diff.test.jsx`): owner renders every tab (click through all, snapshot each); Staff table: only `id === 1` shows `Protected`, others show action buttons (I5); add staff modal submit; delete staff; packages create/update/toggle; WhatsApp template save; backup tab: list, open folder, Telegram flow (send code, confirm, test, save, disconnect), CSV/JSON export, import, factory reset confirm. Also assert reception cannot reach Settings (route test already covers; add a direct render case). Verify: `G-UI:settings`. Commit: `refactor(stage1): 14.2 settings diff test`
-- [ ] **14.3 [W] Settings API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 14.3 settings uses facade`
+- [x] **14.3 [W] Settings API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 14.3 settings uses facade`
 
 Staff tab:
 - [ ] **14.4 [M] `settings/staff/useStaff.js`** (L112, L598, L616 state and handlers). Commit: `refactor(stage1): 14.4 useStaff`
