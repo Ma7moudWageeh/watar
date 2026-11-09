@@ -249,29 +249,65 @@ export const fixtures = {
     'payments.getRecent': [
       { id: 1, client_id: 1, client_name: 'Ahmed Ali', amount: 350, type: 'subscription', paid_at: '2026-11-07T09:30:00' }
     ],
-    'auth.getUsers': [
-      { id: 1, full_name: 'Owner Admin', username: 'admin', role: 'owner' },
-      { id: 2, full_name: 'Reception Staff', username: 'reception', role: 'reception' }
-    ],
+    'auth.getUsers': {
+      success: true,
+      users: [
+        { id: 1, full_name: 'Owner Admin', username: 'admin', role: 'owner', created_at: '2026-01-01T00:00:00' },
+        { id: 2, full_name: 'Reception Staff', username: 'reception', role: 'reception', created_at: '2026-01-02T00:00:00' }
+      ]
+    },
+    'auth.createAdmin': {
+      success: true,
+      user: { id: 3, full_name: 'New Staff', username: 'staff03', role: 'reception', created_at: '2026-01-03T00:00:00' }
+    },
+    'auth.deleteUser': { success: true },
     'auth.checkOwnerExists': true,
-    'backup.getBackupPath': 'C:\\Users\\Mock\\AppData\\Roaming\\gym-pro\\backups',
+    'packages.create': { success: true, package_id: 3 },
+    'packages.update': { success: true },
+    'packages.toggleActive': { success: true },
+    'packages.deletePackage': { success: true },
+    'packages.delete': { success: true },
+    'backup.getBackupPath': { success: true, path: 'C:\\Users\\Mock\\AppData\\Roaming\\gym-pro\\backups' },
     'backup.getTelegramConfig': {
       success: true,
-      chatId: '',
-      enabled: false,
-      verified: false,
+      chatId: '123456789',
+      enabled: true,
+      verified: true,
       pendingSync: false,
-      lastSentDate: null,
+      lastSentDate: '2026-11-08T10:00:00.000Z',
       officialBotUsername: 'AlphaSupportingBot'
     },
+    'backup.saveTelegramConfig': { success: true },
+    'backup.testTelegram': { success: true },
+    'backup.sendVerificationCode': { success: true },
+    'backup.confirmVerificationCode': { success: true },
+    'backup.disconnectTelegram': { success: true },
+    'backup.exportFull': { success: true },
+    'backup.create': { success: true },
+    'backup.restoreFull': { success: true },
+    'backup.restore': { success: true },
+    'backup.exportClientsCsv': { success: true },
+    'backup.exportFinancialsCsv': { success: true },
+    'backup.exportJson': { success: true },
+    'backup.importJson': { success: true },
+    'backup.factoryReset': { success: true },
+    'backup.openBackupFolder': { success: true },
+    'system.openExternal': { success: true },
     'backup.getAutoBackupsList': {
       success: true,
-      backups: []
+      latestBackup: { date: '2026-11-08 03:00', sizeMB: '1.2' },
+      backups: [
+        { id: 1, filename: 'gympro-backup-2026-11-08.zip', date: '2026-11-08 03:00', sizeMB: '1.2' }
+      ]
     },
     'settings.getAll': {},
     'settings.getWhatsAppTemplates': {
       success: true,
-      templates: {}
-    }
+      wa_template_birthday: 'Happy Birthday {client_name} from {gym_name}!',
+      wa_template_expiring: 'Hi {client_name}, your {package_name} expires in {days_left} days.',
+      wa_template_expired: 'Hi {client_name}, your subscription has expired.',
+      wa_template_welcome: 'Welcome to {gym_name}, {client_name}!'
+    },
+    'settings.saveWhatsAppTemplates': { success: true }
   }
 };
