@@ -97,6 +97,114 @@ export const fixtures = {
     'clients.delete': {
       success: true
     },
+    'clients.getById': {
+      success: true,
+      client: {
+        id: 1,
+        name: 'Ahmed Ali',
+        phone: '01000000001',
+        client_code: 'AG-0001',
+        date_of_birth: '1995-11-07',
+        height_cm: 180,
+        weight_kg: 80,
+        area: 'Dokki',
+        other_sports: 'Swimming',
+        injuries: 'None',
+        has_conditions: 0,
+        medical_details: '',
+        notes: 'VIP Member',
+        remaining_debt: 150,
+        profile_photo_url: null,
+        activeSubscription: {
+          id: 10,
+          client_id: 1,
+          package_id: 1,
+          package_title: 'Monthly Membership',
+          start_date: '2026-11-01',
+          end_date: '2026-11-30',
+          price: 350,
+          paid_amount: 350,
+          status: 'active',
+          freeze_reason: null,
+          freeze_mode: 'timed',
+          freeze_end_date: null
+        },
+        subscriptionHistory: [
+          {
+            id: 10,
+            client_id: 1,
+            package_id: 1,
+            package_title: 'Monthly Membership',
+            start_date: '2026-11-01',
+            end_date: '2026-11-30',
+            price: 350,
+            paid_amount: 350,
+            remaining_amount: 0,
+            status: 'active'
+          },
+          {
+            id: 9,
+            client_id: 1,
+            package_id: 1,
+            package_title: 'Monthly Membership',
+            start_date: '2026-10-01',
+            end_date: '2026-10-31',
+            price: 350,
+            paid_amount: 200,
+            remaining_amount: 150,
+            status: 'expired'
+          }
+        ],
+        payments: [
+          {
+            id: 1,
+            package_title: 'Monthly Membership',
+            amount: 350,
+            type: 'subscription',
+            paid_at: '2026-11-01 10:00:00',
+            note: 'Cash',
+            sub_start_date: '2026-11-01',
+            sub_end_date: '2026-11-30'
+          }
+        ],
+        bodyProgress: [
+          {
+            id: 1,
+            logged_at: '2026-11-01',
+            weight_kg: 80,
+            notes: 'Initial check'
+          },
+          {
+            id: 2,
+            logged_at: '2026-10-15',
+            weight_kg: 82,
+            notes: 'Starting training'
+          }
+        ]
+      }
+    },
+    'subscriptions.freeze': {
+      success: true
+    },
+    'subscriptions.unfreeze': {
+      success: true
+    },
+    'subscriptions.update': {
+      success: true
+    },
+    'subscriptions.delete': {
+      success: true
+    },
+    'bodyProgress.delete': {
+      success: true
+    },
+    'clients.uploadPhoto': {
+      success: true,
+      photoUrl: 'data:image/png;base64,mock'
+    },
+    'clients.deletePhoto': {
+      success: true
+    },
     'clients.getTodayBirthdays': {
       success: true,
       birthdays: [
