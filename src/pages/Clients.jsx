@@ -27,6 +27,7 @@ import { KpiFilterTabs } from '../features/clients/components/KpiFilterTabs';
 import { ClientsTable } from '../features/clients/components/ClientsTable';
 import { AddClientModal } from '../features/clients/components/AddClientModal';
 import { EditClientModal } from '../features/clients/components/EditClientModal';
+import { confirmDeleteClient } from '../features/clients/components/DeleteClientDialog';
 
 const EMPTY_CLIENT_FORM = {
   name: '', phone: '', birth_date: '', height_cm: '', weight_kg: '',
@@ -299,7 +300,7 @@ const Clients = () => {
   const handleDelete = async (e, id) => {
     e.stopPropagation();
     if (!isOwner) return;
-    if (!window.confirm('Delete this client permanently? All their records will be removed.')) return;
+    if (!confirmDeleteClient()) return;
     const res = await clientsApi.delete({ id, userRole: user.role });
     if (res.success) {
       await fetchClients();
