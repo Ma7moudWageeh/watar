@@ -2767,20 +2767,20 @@ Backup tab:
 
 Reports (505), Login (312), SetupWizard (201), TopNav (322), HistoricalArchive (278), Sidebar (82), AppShell (43), `utils/*`.
 
-- [ ] **15.1 [A] Reports diff test** (`reports.diff.test.jsx`: owner only; all 4 report calls, expenses create and delete L70 and L96, month switch, HistoricalArchive open). Verify: `G-UI:reports`. Commit: `refactor(stage1): 15.1 reports diff test`
-- [ ] **15.2 [W] Reports API calls through the facade** (L41-L45, L70, L96, payments L42, expenses L43), remove from `frontendExempt`. Commit: `refactor(stage1): 15.2 reports uses facade`
-- [ ] **15.3 [M] `features/reports/hooks/useReports.js`** (load effect and states). Commit: `refactor(stage1): 15.3 useReports`
-- [ ] **15.4 [M] Components** `ExpensesPanel`, `RevenueChart`, `DistributionChart`, `SummaryCards` (one per step 15.4a to 15.4d, names finalized from F13). Commit: `refactor(stage1): 15.4 reports components`
-- [ ] **15.5 [M] Move `components/HistoricalArchive.jsx` to `features/reports/components/HistoricalArchive.jsx`;** leave `components/HistoricalArchive.jsx` as a one-line re-export if anything else imports it. Commit: `refactor(stage1): 15.5 move HistoricalArchive`
-- [ ] **15.6 [W] Reports shell and shim** (`features/reports/ReportsPage.jsx`). Verify for 15.3 to 15.6: `G-UI:reports`. Commit: `refactor(stage1): 15.6 reports shell`
-- [ ] **15.7 [A] Login and SetupWizard diff tests** (`auth.diff.test.jsx`: login ok, wrong password, forgot-password PIN flow L66 and L90, setup owner L45 then auto-login L58). Verify: `G-UI:auth`. Commit: `refactor(stage1): 15.7 auth diff tests`
-- [ ] **15.8 [W] Login API calls through the facade** (L45, L66, L90, L102). Commit: `refactor(stage1): 15.8 login uses facade`
-- [ ] **15.9 [W] SetupWizard API calls through the facade** (L45, L58). Commit: `refactor(stage1): 15.9 setupwizard uses facade`
-- [ ] **15.10 [M] Login: extract components found in F13** (for example `ForgotPasswordPanel`), one per step. Commit: `refactor(stage1): 15.10 login components`
-- [ ] **15.11 [W] Login and SetupWizard shells and shims** (`features/auth/LoginPage.jsx`, `SetupWizardPage.jsx`). Verify for 15.8 to 15.11: `G-UI:auth`. Commit: `refactor(stage1): 15.11 auth shells`
-- [ ] **15.12 [M] `TopNav.jsx`: extract `NotificationsDropdown` and the update-badge region** (R-UI-MOVE/JSX), file under 200 lines afterwards. Verify: `G-UI` (TopNav is rendered by smoke and route tests; add a `topnav.diff.test.jsx` case with notification fixtures first, same step). Commit: `refactor(stage1): 15.12 split TopNav`
-- [ ] **15.13 [V] Sidebar and AppShell tests.** Add cases to `routes.diff.test.jsx`: `Sidebar` shows `Reports` and `Settings` only when `user.role === 'owner'` (I5). No code change unless a test fails. Verify: `G-UI:routes`. Commit: `refactor(stage1): 15.13 sidebar tests`
-- [ ] **15.14 [V] Phase 15 exit.** `G-UI` (full); `git tag phase-15-done`; **[H]** smoke (Appendix B, all). Commit: none.
+- [x] **15.1 [A] Reports diff test** (`reports.diff.test.jsx`: owner only; all 4 report calls, expenses create and delete L70 and L96, month switch, HistoricalArchive open). Verify: `G-UI:reports`. Commit: `refactor(stage1): 15.1 reports diff test`
+- [x] **15.2 [W] Reports API calls through the facade** (L41-L45, L70, L96, payments L42, expenses L43), remove from `frontendExempt`. Commit: `refactor(stage1): 15.2 reports uses facade`
+- [x] **15.3 [M] `features/reports/hooks/useReports.js`** (load effect and states). Commit: `refactor(stage1): 15.3 useReports`
+- [x] **15.4 [M] Components** `ExpensesPanel`, `RevenueChart`, `DistributionChart`, `SummaryCards` (one per step 15.4a to 15.4d, names finalized from F13). Commit: `refactor(stage1): 15.4 reports components`
+- [x] **15.5 [M] Move `components/HistoricalArchive.jsx` to `features/reports/components/HistoricalArchive.jsx`;** leave `components/HistoricalArchive.jsx` as a one-line re-export if anything else imports it. Commit: `refactor(stage1): 15.5 move HistoricalArchive`
+- [x] **15.6 [W] Reports shell and shim** (`features/reports/ReportsPage.jsx`). Verify for 15.3 to 15.6: `G-UI:reports`. Commit: `refactor(stage1): 15.6 reports shell`
+- [x] **15.7 [A] Login and SetupWizard diff tests** (`auth.diff.test.jsx`: login ok, wrong password, forgot-password PIN flow L66 and L90, setup owner L45 then auto-login L58). Verify: `G-UI:auth`. Commit: `refactor(stage1): 15.7 auth diff tests`
+- [x] **15.8 [W] Login API calls through the facade** (L45, L66, L90, L102). Commit: `refactor(stage1): 15.8 login uses facade`
+- [x] **15.9 [W] SetupWizard API calls through the facade** (L45, L58). Commit: `refactor(stage1): 15.9 setupwizard uses facade`
+- [x] **15.10 [M] Login: extract components found in F13** (for example `ForgotPasswordPanel`), one per step. Commit: `refactor(stage1): 15.10 login components`
+- [x] **15.11 [W] Login and SetupWizard shells and shims** (`features/auth/LoginPage.jsx`, `SetupWizardPage.jsx`). Verify for 15.8 to 15.11: `G-UI:auth`. Commit: `refactor(stage1): 15.11 auth shells`
+- [x] **15.12 [M] `TopNav.jsx`: extract `NotificationsDropdown` and the update-badge region** (R-UI-MOVE/JSX), file under 200 lines afterwards. Verify: `G-UI` (TopNav is rendered by smoke and route tests; add a `topnav.diff.test.jsx` case with notification fixtures first, same step). Commit: `refactor(stage1): 15.12 split TopNav`
+- [x] **15.13 [V] Sidebar and AppShell tests.** Add cases to `routes.diff.test.jsx`: `Sidebar` shows `Reports` and `Settings` only when `user.role === 'owner'` (I5). No code change unless a test fails. Verify: `G-UI:routes`. Commit: `refactor(stage1): 15.13 sidebar tests`
+- [x] **15.14 [V] Phase 15 exit.** `G-UI` (full); `git tag phase-15-done`; **[H]** smoke (Appendix B, all). Commit: none.
 
 ---
 

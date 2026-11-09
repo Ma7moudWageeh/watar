@@ -312,6 +312,35 @@
 14.1 37fc76c 2026-11-09
 14.2 3b3f25b 2026-11-09
 14.3 df4723a 2026-11-09
+14.22 tag-phase-14-done 2026-11-09
+15.1 d893c13 2026-11-09
+15.2 8d2481f 2026-11-09
+15.3 89d5830 2026-11-09
+15.4 31b19bb 2026-11-09
+15.5 gate-verified 2026-11-09
+15.6 tag-phase-15-done 2026-11-09
+
+## Phase 15: Remaining Frontend Pages & Components Summary
+- **Decomposition & LOC Reduction:**
+  - `src/pages/Reports.jsx` (504 LOC) -> feature modules under `src/features/reports/` with feature shell `ReportsPage.jsx` (95 LOC) and 1-line re-export shim.
+  - `src/pages/Login.jsx` (311 LOC) -> feature modules under `src/features/auth/` with `LoginPage.jsx` (110 LOC), `ForgotPasswordModal.jsx`, `useLogin.js`, and 1-line re-export shim.
+  - `src/pages/SetupWizard.jsx` (200 LOC) -> feature modules under `src/features/auth/` with `SetupWizardPage.jsx` (124 LOC), `useSetupWizard.js`, and 1-line re-export shim.
+  - `src/components/layout/TopNav.jsx` (321 LOC) -> modular layout shell (115 LOC, well under 200 LOC limit) with `NotificationsDropdown.jsx` and `useTopNavNotifications.js`.
+  - `src/components/HistoricalArchive.jsx` (277 LOC) -> moved to `src/features/reports/components/HistoricalArchive.jsx` with dedicated `useHistoricalArchive.js` hook, leaving a 1-line re-export shim in `src/components/`.
+- **Elimination of Direct `window.electronAPI` Calls:**
+  - Routed all remaining component call sites (`CheckInModal.jsx`, `SettleDebtModal.jsx`, `UpdateNotification.jsx`, `whatsapp.js`, `App.jsx`, `HistoricalArchive.jsx`) through API facade services (`subscriptionsApi`, `systemApi`, `updaterApi`, `settingsApi`, `authApi`, `backupApi`, `reportsApi`).
+  - Achieved exactly 0 direct occurrences of `electronAPI` in `src/` outside `src/services/api/` and `src/__tests__/`.
+  - Enabled `"frontendEnforce": true` with empty `"frontendExempt": []` in `docs/refactor/layers-enforced.json`.
+- **Test Suites & Invariants:**
+  - `reports.diff.test.jsx`: 8 test suites verifying initial render, Reception Shield restriction, timeframes (today/week/month/historical), ledger tabs, expense creation/deletion, and receipt printing.
+  - `auth.diff.test.jsx`: 8 test suites verifying login initial render, empty validation, API failure, successful login, forgot password two-step modal flow, setup wizard validation, and auto-login after setup.
+  - `topnav.diff.test.jsx`: 2 test suites verifying initial render for owner/reception, notification dropdown toggling, and notice dismissals.
+  - `routes.diff.test.jsx`: 3 test suites verifying Invariant I5 (Sidebar shows Reports and Settings for Owner, strictly hides Reports for Reception) and AppShell integration.
+- **Verification & Parity:**
+  - Full UI gate passed (`node scripts/verify/gate.cjs ui`).
+  - Full backend gate passed across all 17 scenarios (`node scripts/verify/gate.cjs main`).
+  - Architecture checks passed: `api-facade.cjs` (91 methods), `facade-coverage.cjs` (69 paths), `layers.cjs` (frontendEnforce: true, strict layer boundaries), `no-long-dash.cjs`.
+  - Tag `phase-15-done` created.
 
 ## Phase 14: Settings Page Refactoring Summary
 - **Decomposition & LOC Reduction:**
