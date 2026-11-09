@@ -837,8 +837,85 @@ Source: `.baseline/electron/ipc/backup.ipc.js` (lines 520-532).
   7. **Quick Settle Debt Modal (L1286-L1292)**:
      - Mounted `<SettleDebtModal client={clientToSettle} onClose={...} onSettled={...} />`.
 
-### 3. Client Profile Page (`src/pages/ClientProfile.jsx`, 1400+ LOC)
-- **Regions**: Profile header with photo upload and status banner, Personal info card, Subscription history table with freeze/unfreeze/delete actions, Payment history table, Attendance / Check-in history table, Body progress measurements and charts, Notes and alerts.
+### 3. Client Profile Page (`src/pages/ClientProfile.jsx`, 1,775 LOC)
+- **Route & Navigation Memory**:
+  - Route: `/clients/:id`. URL param `id` parsed with `parseInt(id, 10)`.
+  - Back Navigation (`handleBack`, L700-L706): checks `location.state?.from`. If present, navigates to the exact previous route with preserved view state, filter tabs, search queries, and scroll positions (e.g. `/dashboard` or `/clients`); falls back to `/clients`.
+- **Role Permissions & Reception Shield (RBAC)**:
+  - `isOwner = user?.role?.toLowerCase() === 'owner'`.
+  - `canDeleteSub = isOwner`.
+  - Delete Client Button (L1010-L1020): strictly hidden for reception (`{isOwner && <button>Delete Client</button>}`).
+  - Delete Subscription Button (L1335-L1345): strictly hidden for reception (`{canDeleteSub && <button>Delete Subscription</button>}`).
+  - Edit Subscription Button (L1324-L1332): visible to BOTH owner and reception.
+  - Settle Balance, Freeze/Unfreeze, and Add/Renew Membership buttons: visible to both roles.
+- **Data Loading & Refresh Mechanism**:
+  - `fetchClient` (L745-L759): calls `clients.getById({ id: parseInt(id, 10) })`. Populates client details, `profile_photo_url`, `subscriptionHistory`, `payments`, and `bodyProgress`.
+  - `fetchPackages` (L761-L764): calls `packages.getAll()` and filters active packages (`is_active === 1`).
+  - Refresh Dispatch: dispatches `window.dispatchEvent(new Event('dashboard-refresh'))` on client update, subscription renew/create, freeze/unfreeze, subscription deletion, client deletion, and debt settlement.
+- **Regions & Structural Breakdown**:
+  1. **Top Bar Header (L989-L1030)**:
+     - Back button (`handleBack`).
+     - Athlete name display with text truncation.
+     - Action buttons: "Edit" (opens `EditClientModal`), "Delete Client" (owner only, opens `showDeleteModal`), "Renew / Add Subscription" (opens `SubscriptionModal`).
+  2. **Left Column (Profile, Details, Notes) (L1036-L1190)**:
+     - **Profile Card & Photo Uploader**:
+       - Hidden file input (L1039-L1045) accepting PNG, JPEG, WebP.
+       - Avatar container with border glow (`getAvatarGlowClass`), initials fallback (`getInitials`), hover camera overlay.
+       - Click interaction: if photo exists, opens `showImageModal` (lightbox); if absent or broken, triggers file input.
+       - Athlete code display (`client.client_code`).
+       - Status badge (`StatusBadge` with `getClientEffectiveStatus`).
+       - Birthday alert pill with celebratory emoji (`isBirthdayToday`).
+       - Status banners: "Pending Activation" for pending check-in, "Freeze Reason" for frozen memberships with auto-unfreeze date or manual note.
+     - **Personal Details Card**: Phone (with `WhatsAppContextualButtons`), Date of Birth with age calculation (`calcAge`), Area, Weight, Height, Other Sports.
+     - **Medical Info Card**: Conditional on `injuries`, `has_conditions`, or `medical_details`.
+     - **Notes Card**: Conditional on `client.notes`.
+  3. **Right Column (Subscriptions, Payments, Body Progress) (L1193-L1461)**:
+     - **Outstanding Balance Warning Card (L1195-L1213)**:
+       - Displays when `Number(client.remaining_debt) > 0`.
+       - Shows total balance due and "Settle Balance" button opening `SettleDebtModal`.
+     - **Active Subscription Card (L1216-L1268)**:
+       - Active package title, dates range (`formatDateDDMMYYYY(start_date) -> formatDateDDMMYYYY(end_date)`), paid price in EGP, status badge.
+       - Freeze / Unfreeze controls: "Freeze Membership" (when active, opens `showFreezeModal`), "UNFREEZE MEMBERSHIP" (when frozen, calls `subscriptions.unfreeze`).
+     - **Tabs Selector (L1271-L1286)**:
+       - 'subscriptions': Subscriptions history table.
+       - 'payments': Payment history table.
+       - 'weight': Weight / Body progress history table.
+     - **Subscriptions Tab (L1289-L1354)**:
+       - Columns: Package, Start, End, Price, Paid, Remaining Debt, Status, Actions.
+       - Row Actions: Edit (`handleOpenEditSub`), Delete (`handleDeleteSub`, owner-only).
+     - **Payments Tab (L1357-L1396)**:
+       - Columns: # (ID), Package/Note, Amount (EGP), Type, Date, Receipt (Reprint button calling `print.receipt`).
+     - **Weight History Tab (L1399-L1460)**:
+       - Header: "Log Weight" button opening `showWeightModal`.
+       - Table columns: Date, Weight, Change (trend icon with +/- delta compared to previous log), Notes, Delete action (`bodyProgress.delete`).
+- **Modals & Dialogs**:
+  1. **EditClientModal (L86-L230)**:
+     - Form state: name, phone, birth_date, height_cm, weight_kg, area, other_sports, injuries, has_conditions, medical_details, notes.
+     - Validates name and phone; calls `clients.update`.
+  2. **SubscriptionModal (L233-L454)**:
+     - Handles both Renew (when active plan exists) and New Subscription.
+     - Stacking logic: `stackAfterCurrent` radio option to stack from `addDays(currentEndDate, 1)` or start immediately today.
+     - Pricing breakdown: Package Price, Paid Amount, Remaining Debt.
+     - Actions: Cancel, Save (calls `subscriptions.renew`/`create`), Save & Print (calls `print.receipt`).
+  3. **EditSubscriptionModal (L457-L689)**:
+     - Form state: package_id, start_date, end_date, price, paid_amount, note.
+     - Dynamic end_date adjustment on package select or start date change (`addDays(start_date, duration - 1)`).
+     - Calls `subscriptions.update`.
+  4. **FreezeModal (L1514-L1585)**:
+     - Modes: `timed` (freezeDays default 7) or `indefinite`.
+     - Reason textarea. Calls `subscriptions.freeze`.
+  5. **ImageModal / Lightbox (L1588-L1653)**:
+     - Fullscreen photo preview with Delete Photo (`clients.deletePhoto`) and Change Photo (triggers file input).
+  6. **DeleteClientModal (L1656-L1705)**:
+     - Owner-only permanent deletion modal.
+     - Includes `purgeFinancials` checkbox: purges payments and deducts revenue from reports. Calls `clients.delete`.
+  7. **DeleteSubscriptionModal (L1724-L1762)**:
+     - Owner-only subscription deletion modal.
+     - Explains financial rollback and date recovery. Calls `subscriptions.delete`.
+  8. **SettleDebtModal (L1493-L1503)**:
+     - Quick settle debt modal with payment recording.
+  9. **WeightModal (L1506-L1511)**:
+     - Body progress measurement logging modal.
 
 ### 4. Settings Page (`src/pages/Settings.jsx`, 800+ LOC)
 - **Regions**: Navigation tabs (General, Packages, Users, Backup, Telegram, System Info). General gym info form, Packages management grid (add/edit/toggle), Users management (owner only), Manual and automatic backup controls, Telegram notification test and credentials, System info diagnostics.
