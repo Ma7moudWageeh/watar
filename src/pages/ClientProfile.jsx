@@ -27,6 +27,9 @@ import {
   STATUS_BADGE_MAP,
   STATUS_LABEL_MAP,
 } from '../features/clientProfile/utils/profileCalculations';
+import { useClientProfileData } from '../features/clientProfile/hooks/useClientProfileData';
+import { useSubscriptionActions } from '../features/clientProfile/hooks/useSubscriptionActions';
+import { useBodyProgress } from '../features/clientProfile/hooks/useBodyProgress';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -679,76 +682,76 @@ const ClientProfile = () => {
   const isOwner = user?.role?.toLowerCase() === 'owner';
   const canDeleteSub = isOwner;
 
-  const handleBack = () => {
-    if (location.state?.from) {
-      navigate(location.state.from);
-    } else {
-      navigate('/clients');
-    }
-  };
+  const {
+    client,
+    setClient,
+    packages,
+    loading,
+    activeTab,
+    setActiveTab,
+    photoUrl,
+    setPhotoUrl,
+    photoBroken,
+    setPhotoBroken,
+    photoUploading,
+    showImageModal,
+    setShowImageModal,
+    fileInputRef,
+    toastMessage,
+    setToastMessage,
+    handleBack,
+    fetchClient,
+    handleFileSelected,
+    triggerFileInput,
+    handleDeletePhoto,
+  } = useClientProfileData(id);
 
-  const [client, setClient] = useState(null);
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('subscriptions');
-  const [photoUrl, setPhotoUrl] = useState(null);
-  const [photoBroken, setPhotoBroken] = useState(false);
-  const [photoUploading, setPhotoUploading] = useState(false);
-  const [showImageModal, setShowImageModal] = useState(false);
-  const fileInputRef = useRef(null);
+  const {
+    showSubModal,
+    setShowSubModal,
+    showFreezeModal,
+    setShowFreezeModal,
+    freezeReason,
+    setFreezeReason,
+    freezeMode,
+    setFreezeMode,
+    freezeDays,
+    setFreezeDays,
+    freezeError,
+    setFreezeError,
+    freezing,
+    selectedSubToEdit,
+    setSelectedSubToEdit,
+    selectedSubToVoid,
+    setSelectedSubToVoid,
+    voidingSub,
+    handleFreeze,
+    handleUnfreeze,
+    handleOpenEditSub,
+    handleDeleteSub,
+    handleConfirmVoidSubscription,
+    handleReprintPayment,
+  } = useSubscriptionActions({
+    client,
+    fetchClient,
+    canDeleteSub,
+    userRole: user?.role,
+    setToastMessage,
+  });
+
+  const {
+    showWeightModal,
+    setShowWeightModal,
+    handleDeleteBodyProgress,
+  } = useBodyProgress({ fetchClient });
 
   const [showEditModal, setShowEditModal] = useState(false);
-  const [showSubModal, setShowSubModal] = useState(false);
   const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [showWeightModal, setShowWeightModal] = useState(false);
-  const [showFreezeModal, setShowFreezeModal] = useState(false);
-  const [freezeReason, setFreezeReason] = useState('');
-  const [freezeMode, setFreezeMode] = useState('timed'); // timed | indefinite
-  const [freezeDays, setFreezeDays] = useState('7');
-  const [freezeError, setFreezeError] = useState('');
-  const [freezing, setFreezing] = useState(false);
 
-  // Selective client delete & subscription edit/delete states
+  // Selective client delete state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [purgeFinancials, setPurgeFinancials] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
-  const [selectedSubToEdit, setSelectedSubToEdit] = useState(null);
-  const [selectedSubToVoid, setSelectedSubToVoid] = useState(null);
-  const [voidingSub, setVoidingSub] = useState(false);
-
-  useEffect(() => {
-    if (toastMessage) {
-      const timer = setTimeout(() => setToastMessage(''), 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [toastMessage]);
-
-  const fetchClient = useCallback(async () => {
-    const res = await clientsApi.getById({ id: parseInt(id, 10) });
-    if (res.success) {
-      setClient(res.client);
-      // Use base64 URL sent from backend
-      if (res.client.profile_photo_url) {
-        setPhotoUrl(res.client.profile_photo_url);
-        setPhotoBroken(false);
-      } else {
-        setPhotoUrl(null);
-        setPhotoBroken(false);
-      }
-    }
-    setLoading(false);
-  }, [id]);
-
-  const fetchPackages = useCallback(async () => {
-    const res = await packagesApi.getAll();
-    if (res.success) setPackages(res.packages.filter(p => p.is_active === 1));
-  }, []);
-
-  useEffect(() => {
-    fetchClient();
-    fetchPackages();
-  }, [fetchClient, fetchPackages]);
 
   const handleConfirmDeleteClient = async () => {
     if (!isOwner || !client) return;
@@ -772,157 +775,6 @@ const ClientProfile = () => {
     } finally {
       setDeletingClient(false);
     }
-  };
-
-  const handleConfirmVoidSubscription = async () => {
-    if (!selectedSubToVoid || !client) return;
-    if (!canDeleteSub) {
-      alert('Unauthorized: Only gym owners can delete subscriptions');
-      return;
-    }
-    setVoidingSub(true);
-    try {
-      const res = await subscriptionsApi.delete({
-        clientId: client.id,
-        subscriptionId: selectedSubToVoid.id,
-        userRole: user?.role
-      });
-      if (res?.success) {
-        setSelectedSubToVoid(null);
-        await fetchClient();
-        window.dispatchEvent(new Event('dashboard-refresh'));
-        setToastMessage('Subscription deleted and financial records updated.');
-      } else {
-        alert(res?.error || 'Failed to delete subscription');
-      }
-    } catch (err) {
-      alert(err.message || 'Failed to delete subscription');
-    } finally {
-      setVoidingSub(false);
-    }
-  };
-
-  const handleOpenEditSub = (subscription) => {
-    setSelectedSubToEdit(subscription);
-  };
-
-  const handleDeleteSub = (subscriptionId) => {
-    if (!canDeleteSub) {
-      alert('Unauthorized: Only gym owners can delete subscriptions');
-      return;
-    }
-    const targetSub = typeof subscriptionId === 'object' && subscriptionId !== null
-      ? subscriptionId
-      : (client?.subscriptionHistory?.find(s => s.id === subscriptionId) || { id: subscriptionId });
-    setSelectedSubToVoid(targetSub);
-  };
-
-  const handleFileSelected = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-
-    const filePath = systemApi?.getPathForFile
-      ? (systemApi.getPathForFile(file) || file.path || undefined)
-      : (file.path || undefined);
-
-    setPhotoUploading(true);
-    const res = await clientsApi.uploadPhoto({
-      client_id: client.id,
-      filePath: filePath || undefined,
-      fromInput: true,
-    });
-    setPhotoUploading(false);
-
-    if (fileInputRef.current) fileInputRef.current.value = '';
-
-    if (res?.success) {
-      const url = res.photoUrl || res.profile_photo_url || res.photoPath;
-      if (url) {
-        setPhotoUrl(url);
-        setPhotoBroken(false);
-        setClient(prev => prev ? { ...prev, profile_photo_url: url, photoUrl: url } : prev);
-      } else {
-        await fetchClient();
-      }
-    } else if (res?.error) {
-      alert(`Failed to upload photo: ${res.error}`);
-    }
-  };
-
-  const triggerFileInput = (e) => {
-    if (e) e.stopPropagation();
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleDeletePhoto = async (e) => {
-    if (e) e.stopPropagation();
-    if (!window.confirm('Delete profile photo permanently?')) return;
-    const res = await clientsApi.deletePhoto(client.id);
-    if (res?.success) {
-      setPhotoUrl(null);
-      setPhotoBroken(false);
-      setClient(prev => prev ? { ...prev, profile_photo_url: null, photoUrl: null, profile_photo: null } : prev);
-      setShowImageModal(false);
-    } else {
-      alert(res?.error || 'Failed to delete photo');
-    }
-  };
-
-  const handleFreeze = async () => {
-    setFreezeError('');
-    if (freezeMode === 'timed') {
-      const days = parseInt(freezeDays, 10);
-      if (!days || days < 1) {
-        setFreezeError('Enter a valid number of freeze days.');
-        return;
-      }
-    }
-    setFreezing(true);
-    const res = await subscriptionsApi.freeze({
-      subscription_id: client.activeSubscription.id,
-      clientId: client.id,
-      reason: freezeReason,
-      mode: freezeMode,
-      freeze_days: freezeMode === 'timed' ? parseInt(freezeDays, 10) : undefined,
-    });
-    setFreezing(false);
-    if (res.error) { setFreezeError(res.error); return; }
-    setShowFreezeModal(false);
-    window.dispatchEvent(new Event('dashboard-refresh'));
-    fetchClient();
-  };
-
-  const handleUnfreeze = async () => {
-    const res = await subscriptionsApi.unfreeze({
-      subscription_id: client.activeSubscription.id,
-      clientId: client.id,
-    });
-    if (res.error) {
-      alert(res.error);
-    } else {
-      window.dispatchEvent(new Event('dashboard-refresh'));
-      fetchClient();
-    }
-  };
-
-  const handleReprintPayment = (payment) => {
-    printApi.receipt({
-      payment_id: payment.id,
-      client_name: client.name,
-      client_phone: client.phone,
-      client_age: calcAge(client.date_of_birth) ? String(calcAge(client.date_of_birth)) : '',
-      client_weight: client.weight_kg || '',
-      client_area: client.area || '',
-      client_code: client.client_code || '',
-      package_name: payment.package_title || 'Subscription',
-      amount: payment.amount,
-      paid_amount: payment.amount,
-      start_date: payment.sub_start_date || '',
-      end_date: payment.sub_end_date || '',
-      payment_date: payment.paid_at ? payment.paid_at.split(' ')[0] : '',
-    });
   };
 
   // ── loading ──────────────────────────────────────────────────────────────────
@@ -1421,11 +1273,7 @@ const ClientProfile = () => {
                             <td className="px-5 py-3.5 text-slate-400 max-w-[160px] truncate">{log.notes || '—'}</td>
                             <td className="px-5 py-3.5 text-right">
                               <button
-                                onClick={async () => {
-                                  if (!window.confirm('Delete this entry?')) return;
-                                  await bodyProgressApi.delete({ id: log.id });
-                                  fetchClient();
-                                }}
+                                onClick={() => handleDeleteBodyProgress(log.id)}
                                 className="text-slate-600 hover:text-red-400 transition-colors"
                               ><Trash2 className="w-4 h-4" /></button>
                             </td>
