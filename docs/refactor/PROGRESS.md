@@ -313,6 +313,39 @@
 14.2 3b3f25b 2026-11-09
 14.3 df4723a 2026-11-09
 
+## Phase 14: Settings Page Refactoring Summary
+- **Decomposition & LOC Reduction:**
+  - Original `src/pages/Settings.jsx`: 1,946 LOC -> Replaced with a 1-line re-export shim: `export { default } from '../features/settings/SettingsPage';`.
+  - Feature shell `src/features/settings/SettingsPage.jsx`: 126 LOC (strictly below 150 LOC ceiling).
+- **Extracted Feature Modules (`src/features/settings/`):**
+  - `utils/settingsCalculations.js`: Pure validation and formatting helpers for factory reset phrases, Telegram OTP validation, and date formatting.
+  - `hooks/usePackages.js`: Package fetching, modal state, create/update handlers, status toggle, delete with linked records prevention.
+  - `hooks/useStaff.js`: Staff accounts load (`auth.getUsers`), modal state, add staff (`auth.createAdmin`), delete staff (`auth.deleteUser`) with Invariant I5 protection.
+  - `hooks/useTemplates.js`: WhatsApp templates fetching (`settings.getWhatsAppTemplates`) and save (`settings.saveWhatsAppTemplates`).
+  - `hooks/useBackup.js`: Automated backups list, backup path retrieval, open backup folder in Explorer, full backup zip export, full backup zip restore, CSV exports (clients roster & financial ledger), JSON export & import, and factory reset wiping.
+  - `hooks/useTelegram.js`: Telegram Cloud Sync state machine: fetch config, open official bot chat, send verification code, confirm OTP code, disconnect, toggle auto-sync, and test dispatch.
+  - `components/SettingsHeader.jsx`: Settings page header with dynamic "Add Package" action visible only on packages tab for owners.
+  - `components/SettingsTabBar.jsx`: Tab switcher bar strictly omitting Backup & Data Export and Staff & Accounts tabs for Reception.
+  - `components/StaffReadOnlyBanner.jsx`: Amber warning banner informing Reception users that modifications are restricted to Owners.
+  - `components/SystemInfoSection.jsx`: System Information card with version and release notes viewer trigger.
+  - `packages/PackagesTab.jsx`: Membership plans table, edit, activate/deactivate, delete, and empty state.
+  - `packages/PackageFormModal.jsx`: Add new / edit package form modal.
+  - `packages/PackageDeleteModal.jsx`: Package deletion confirmation dialog.
+  - `packages/LinkedRecordsModal.jsx`: Active subscriptions constraint modal with one-click package deactivation.
+  - `staff/StaffTab.jsx`: Staff accounts table with Invariant I5 protection (ID 1 Protected, others deletable).
+  - `staff/AddStaffModal.jsx`: Staff account creation modal with password visibility toggle.
+  - `whatsapp/WhatsAppTab.jsx`: WhatsApp message template cards with dynamic variables guide.
+  - `backup/BackupTab.jsx`: Automated daily snapshot badge, local backup storage directory, Telegram cloud sync (State A unverified & State B verified), full snapshot export/restore, CSV exports, JSON transfer, and factory reset danger zone.
+  - `backup/RestoreConfirmModal.jsx`: Full snapshot overwrite warning dialog.
+  - `backup/FactoryResetModal.jsx`: Factory reset confirmation modal requiring phrase confirmation.
+- **Verification & Parity:**
+  - 12 differential test suites in `src/__tests__/diff/settings.diff.test.jsx` passing with 0 DOM divergence across owner and reception modes.
+  - Reception Shield invariants verified (backup/staff tabs hidden, package add/actions hidden, read-only banner displayed).
+  - Layer enforcement passing (`node scripts/verify/layers.cjs`).
+  - Full UI gate passing (`gate.cjs ui`).
+  - Full backend gate passing (`gate.cjs main` across all 17 scenarios).
+  - Git tag `phase-14-done` created.
+
 ## Phase 13: Client Profile Page Refactoring Summary
 - **Decomposition & LOC Reduction:**
   - Original `src/pages/ClientProfile.jsx`: 1,775 LOC -> Replaced with a 1-line re-export shim: `export { default } from '../features/clientProfile/ClientProfilePage';`.

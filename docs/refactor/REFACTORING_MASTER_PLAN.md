@@ -2734,31 +2734,31 @@ Known API call sites: `auth.getUsers` L112, `settings.getWhatsAppTemplates` L127
 - [x] **14.3 [W] Settings API calls through the facade**, remove from `frontendExempt`. Commit: `refactor(stage1): 14.3 settings uses facade`
 
 Staff tab:
-- [ ] **14.4 [M] `settings/staff/useStaff.js`** (L112, L598, L616 state and handlers). Commit: `refactor(stage1): 14.4 useStaff`
-- [ ] **14.5 [M] `StaffTable.jsx`** (rows; `Protected` only for `id === 1`). Commit: `refactor(stage1): 14.5 StaffTable`
-- [ ] **14.6 [M] `AddStaffModal.jsx`.** Commit: `refactor(stage1): 14.6 AddStaffModal`
-- [ ] **14.7 [M] `StaffTab.jsx`** composing the three. Commit: `refactor(stage1): 14.7 StaffTab`
+- [x] **14.4 [M] `settings/staff/useStaff.js`** (L112, L598, L616 state and handlers). Commit: `refactor(stage1): 14.4 useStaff`
+- [x] **14.5 [M] `StaffTable.jsx`** (rows; `Protected` only for `id === 1`). Commit: `refactor(stage1): 14.5 StaffTable`
+- [x] **14.6 [M] `AddStaffModal.jsx`.** Commit: `refactor(stage1): 14.6 AddStaffModal`
+- [x] **14.7 [M] `StaffTab.jsx`** composing the three. Commit: `refactor(stage1): 14.7 StaffTab`
 
 Packages tab:
-- [ ] **14.8 [M] `settings/packages/usePackages.js`** (L153, L253, L255). Commit: `refactor(stage1): 14.8 usePackages`
-- [ ] **14.9 [M] `PackageFormModal.jsx`.** Commit: `refactor(stage1): 14.9 PackageFormModal`
-- [ ] **14.10 [M] `PackagesTab.jsx`.** Commit: `refactor(stage1): 14.10 PackagesTab`
+- [x] **14.8 [M] `settings/packages/usePackages.js`** (L153, L253, L255). Commit: `refactor(stage1): 14.8 usePackages`
+- [x] **14.9 [M] `PackageFormModal.jsx`.** Commit: `refactor(stage1): 14.9 PackageFormModal`
+- [x] **14.10 [M] `PackagesTab.jsx`.** Commit: `refactor(stage1): 14.10 PackagesTab`
 
 WhatsApp tab:
-- [ ] **14.11 [M] `settings/whatsapp/useTemplates.js`** (L127, L141). Commit: `refactor(stage1): 14.11 useTemplates`
-- [ ] **14.12 [M] `WhatsAppTab.jsx`.** Commit: `refactor(stage1): 14.12 WhatsAppTab`
+- [x] **14.11 [M] `settings/whatsapp/useTemplates.js`** (L127, L141). Commit: `refactor(stage1): 14.11 useTemplates`
+- [x] **14.12 [M] `WhatsAppTab.jsx`.** Commit: `refactor(stage1): 14.12 WhatsAppTab`
 
 Backup tab:
-- [ ] **14.13 [M] `settings/backup/useBackup.js`** (L269, L278, L292, L513-L572 handlers). Commit: `refactor(stage1): 14.13 useBackup`
-- [ ] **14.14 [M] `LocalBackups.jsx`.** Commit: `refactor(stage1): 14.14 LocalBackups`
-- [ ] **14.15 [M] `useTelegram.js`** (L304-L443 state machine). Commit: `refactor(stage1): 14.15 useTelegram`
-- [ ] **14.16 [M] `TelegramPanel.jsx`** (keeps `system.openExternal` L330). Commit: `refactor(stage1): 14.16 TelegramPanel`
-- [ ] **14.17 [M] `DataExport.jsx`** (L513, L525, L537). Commit: `refactor(stage1): 14.17 DataExport`
-- [ ] **14.18 [M] `DangerZone.jsx`** (import L550, factory reset L572 with its confirmations). Commit: `refactor(stage1): 14.18 DangerZone`
-- [ ] **14.19 [M] `BackupTab.jsx`** composing them. Commit: `refactor(stage1): 14.19 BackupTab`
-- [ ] **14.20 [M] System info region** (component `SystemInfoTab` if F13 lists one). Commit: `refactor(stage1): 14.20 SystemInfoTab`
-- [ ] **14.21 [W] Shell and shim:** `features/settings/SettingsPage.jsx` (tab state and tab bar only) + `pages/Settings.jsx` shim. Commit: `refactor(stage1): 14.21 settings shell`
-- [ ] **14.22 [V] Exit.** `G-UI` (full); `git tag phase-14-done`; **[H]** smoke (Appendix B6, B7). Commit: none.
+- [x] **14.13 [M] `settings/backup/useBackup.js`** (L269, L278, L292, L513-L572 handlers). Commit: `refactor(stage1): 14.13 useBackup`
+- [x] **14.14 [M] `LocalBackups.jsx`.** Commit: `refactor(stage1): 14.14 LocalBackups`
+- [x] **14.15 [M] `useTelegram.js`** (L304-L443 state machine). Commit: `refactor(stage1): 14.15 useTelegram`
+- [x] **14.16 [M] `TelegramPanel.jsx`** (keeps `system.openExternal` L330). Commit: `refactor(stage1): 14.16 TelegramPanel`
+- [x] **14.17 [M] `DataExport.jsx`** (L513, L525, L537). Commit: `refactor(stage1): 14.17 DataExport`
+- [x] **14.18 [M] `DangerZone.jsx`** (import L550, factory reset L572 with its confirmations). Commit: `refactor(stage1): 14.18 DangerZone`
+- [x] **14.19 [M] `BackupTab.jsx`** composing them. Commit: `refactor(stage1): 14.19 BackupTab`
+- [x] **14.20 [M] System info region** (component `SystemInfoTab` if F13 lists one). Commit: `refactor(stage1): 14.20 SystemInfoTab`
+- [x] **14.21 [W] Shell and shim:** `features/settings/SettingsPage.jsx` (tab state and tab bar only) + `pages/Settings.jsx` shim. Commit: `refactor(stage1): 14.21 settings shell`
+- [x] **14.22 [V] Exit.** `G-UI` (full); `git tag phase-14-done`; **[H]** smoke (Appendix B6, B7). Commit: none.
   - Verify for steps 14.4 to 14.21: `G-UI:settings`.
 
 ---
