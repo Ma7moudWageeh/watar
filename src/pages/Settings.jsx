@@ -4,6 +4,7 @@ import { Plus, Edit2, Power, X, Database, Download, Upload, FileSpreadsheet, Shi
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import WhatsNewModal from '../components/modals/WhatsNewModal';
 import packageJson from '../../package.json';
+import { packagesApi, authApi, settingsApi, backupApi, systemApi } from '../services/api';
 
 function formatDateTime(isoStr) {
   if (!isoStr) return null;
@@ -100,7 +101,7 @@ const Settings = () => {
 
   const fetchPackages = async () => {
     setLoading(true);
-    const result = await window.electronAPI.packages.getAll();
+    const result = await packagesApi.getAll();
     if (result.success) {
       setPackages(result.packages);
     }
@@ -109,7 +110,7 @@ const Settings = () => {
 
   const fetchStaff = async () => {
     setStaffLoading(true);
-    const res = await window.electronAPI.auth.getUsers();
+    const res = await authApi.getUsers();
     if (res.success) setStaffList(res.users);
     setStaffLoading(false);
   };
@@ -124,7 +125,7 @@ const Settings = () => {
   }, [activeTab]);
 
   const fetchWaTemplates = async () => {
-    const res = await window.electronAPI.settings.getWhatsAppTemplates();
+    const res = await settingsApi.getWhatsAppTemplates();
     if (res.success) {
       setWaTemplates({
         wa_template_birthday: res.wa_template_birthday ?? '',
@@ -138,7 +139,7 @@ const Settings = () => {
   const handleSaveWaTemplates = async () => {
     setWaSaving(true);
     setWaMsg({ type: '', text: '' });
-    const res = await window.electronAPI.settings.saveWhatsAppTemplates(waTemplates);
+    const res = await settingsApi.saveWhatsAppTemplates(waTemplates);
     setWaSaving(false);
     if (res.success) {
       setWaMsg({ type: 'success', text: 'WhatsApp templates saved successfully' });
@@ -150,7 +151,7 @@ const Settings = () => {
 
   const handleToggle = async (id) => {
     if (!isOwner) return;
-    const result = await window.electronAPI.packages.toggleActive({ id });
+    const result = await packagesApi.toggleActive({ id });
     if (result.success) {
       fetchPackages();
     }
@@ -165,7 +166,7 @@ const Settings = () => {
     if (!pkgToDelete || !isOwner) return;
     setDeleteLoading(true);
     try {
-      const deleteFn = window.electronAPI?.packages?.deletePackage || window.electronAPI?.packages?.delete;
+      const deleteFn = packagesApi.deletePackage || packagesApi.delete;
       const result = await deleteFn(pkgToDelete.id);
       
       setDeleteLoading(false);
@@ -250,9 +251,9 @@ const Settings = () => {
 
     let result;
     if (editingPkg) {
-      result = await window.electronAPI.packages.update({ id: editingPkg.id, ...payload });
+      result = await packagesApi.update({ id: editingPkg.id, ...payload });
     } else {
-      result = await window.electronAPI.packages.create(payload);
+      result = await packagesApi.create(payload);
     }
 
     if (result.error) {
@@ -265,8 +266,8 @@ const Settings = () => {
 
   const fetchAutoBackups = async () => {
     try {
-      if (window.electronAPI?.backup?.getAutoBackupsList) {
-        const res = await window.electronAPI.backup.getAutoBackupsList();
+      if (backupApi.getAutoBackupsList) {
+        const res = await backupApi.getAutoBackupsList();
         if (res?.success) {
           setAutoBackupData({
             latestBackup: res.latestBackup,
@@ -274,8 +275,8 @@ const Settings = () => {
           });
         }
       }
-      if (window.electronAPI?.backup?.getBackupPath) {
-        const pathRes = await window.electronAPI.backup.getBackupPath();
+      if (backupApi.getBackupPath) {
+        const pathRes = await backupApi.getBackupPath();
         if (pathRes?.success) {
           setBackupFolderPath(pathRes.path);
         }
@@ -288,8 +289,8 @@ const Settings = () => {
   const handleOpenBackupFolder = async () => {
     setIsOpeningFolder(true);
     try {
-      if (window.electronAPI?.backup?.openBackupFolder) {
-        await window.electronAPI.backup.openBackupFolder();
+      if (backupApi.openBackupFolder) {
+        await backupApi.openBackupFolder();
       }
     } catch (e) {
       console.error('Failed to open backup folder:', e);
@@ -300,8 +301,8 @@ const Settings = () => {
 
   const fetchTelegramConfig = async () => {
     try {
-      if (window.electronAPI?.backup?.getTelegramConfig) {
-        const res = await window.electronAPI.backup.getTelegramConfig();
+      if (backupApi.getTelegramConfig) {
+        const res = await backupApi.getTelegramConfig();
         if (res?.success) {
           setTelegramConfig({
             chatId: res.chatId || '',
@@ -326,8 +327,8 @@ const Settings = () => {
 
   const handleOpenOfficialBot = async () => {
     try {
-      if (window.electronAPI?.system?.openExternal) {
-        await window.electronAPI.system.openExternal('https://t.me/AlphaSupportingBot');
+      if (systemApi.openExternal) {
+        await systemApi.openExternal('https://t.me/AlphaSupportingBot');
       } else {
         window.open('https://t.me/AlphaSupportingBot', '_blank');
       }
@@ -345,7 +346,7 @@ const Settings = () => {
     setIsSendingCode(true);
     setTelegramMsg({ type: '', text: '' });
     try {
-      const res = await window.electronAPI.backup.sendVerificationCode(telegramConfig.chatId.trim());
+      const res = await backupApi.sendVerificationCode(telegramConfig.chatId.trim());
       if (res?.success) {
         setOtpSent(true);
         setTelegramMsg({ type: 'success', text: 'A 6-digit code was sent to your Telegram. Enter it below:' });
@@ -368,7 +369,7 @@ const Settings = () => {
     setIsConfirmingCode(true);
     setTelegramMsg({ type: '', text: '' });
     try {
-      const res = await window.electronAPI.backup.confirmVerificationCode(otpCode.trim());
+      const res = await backupApi.confirmVerificationCode(otpCode.trim());
       if (res?.success) {
         setTelegramConfig(prev => ({
           ...prev,
@@ -395,7 +396,7 @@ const Settings = () => {
     setIsDisconnecting(true);
     setTelegramMsg({ type: '', text: '' });
     try {
-      const res = await window.electronAPI.backup.disconnectTelegram();
+      const res = await backupApi.disconnectTelegram();
       if (res?.success) {
         setTelegramConfig(prev => ({
           ...prev,
@@ -421,7 +422,7 @@ const Settings = () => {
     const newEnabled = !telegramConfig.enabled;
     setTelegramConfig(prev => ({ ...prev, enabled: newEnabled }));
     try {
-      await window.electronAPI.backup.saveTelegramConfig({ enabled: newEnabled });
+      await backupApi.saveTelegramConfig({ enabled: newEnabled });
     } catch (err) {
       console.warn('Failed to save auto-sync toggle:', err);
     }
@@ -440,7 +441,7 @@ const Settings = () => {
     setIsTestingTelegram(true);
     setTelegramMsg({ type: '', text: '' });
     try {
-      const res = await window.electronAPI.backup.testTelegram(telegramConfig);
+      const res = await backupApi.testTelegram(telegramConfig);
       if (res?.success) {
         setTelegramConfig(prev => ({ ...prev, lastSentDate: res.lastSentDate }));
         setTelegramMsg({
@@ -463,7 +464,7 @@ const Settings = () => {
     setBackupMsg({ type: '', text: '' });
     setIsExportingBackup(true);
     try {
-      const exportFn = window.electronAPI?.backup?.exportFull || window.electronAPI?.backup?.create;
+      const exportFn = backupApi.exportFull || backupApi.create;
       const result = await exportFn({ userRole: user.role });
       if (result?.canceled) return;
       if (result?.error) {
@@ -489,7 +490,7 @@ const Settings = () => {
     setBackupMsg({ type: '', text: '' });
     setIsRestoringBackup(true);
     try {
-      const restoreFn = window.electronAPI?.backup?.restoreFull || window.electronAPI?.backup?.restore;
+      const restoreFn = backupApi.restoreFull || backupApi.restore;
       const result = await restoreFn({ userRole: user.role });
       if (result?.canceled) return;
       if (result?.error) {
@@ -510,7 +511,7 @@ const Settings = () => {
   const handleExportClientsCsv = async () => {
     if (!isOwner) return;
     setBackupMsg({ type: '', text: '' });
-    const result = await window.electronAPI.backup.exportClientsCsv({ userRole: user.role });
+    const result = await backupApi.exportClientsCsv({ userRole: user.role });
     if (result.canceled) return;
     if (result.error) {
       setBackupMsg({ type: 'error', text: result.error });
@@ -522,7 +523,7 @@ const Settings = () => {
   const handleExportFinancialsCsv = async () => {
     if (!isOwner) return;
     setBackupMsg({ type: '', text: '' });
-    const result = await window.electronAPI.backup.exportFinancialsCsv({ userRole: user.role });
+    const result = await backupApi.exportFinancialsCsv({ userRole: user.role });
     if (result.canceled) return;
     if (result.error) {
       setBackupMsg({ type: 'error', text: result.error });
@@ -534,7 +535,7 @@ const Settings = () => {
   const handleExportJson = async () => {
     if (!isOwner) return;
     setBackupMsg({ type: '', text: '' });
-    const result = await window.electronAPI.backup.exportJson({ userRole: user.role });
+    const result = await backupApi.exportJson({ userRole: user.role });
     if (result.canceled) return;
     if (result.error) {
       setBackupMsg({ type: 'error', text: result.error });
@@ -547,7 +548,7 @@ const Settings = () => {
     if (!isOwner) return;
     if (!window.confirm('Importing JSON will upsert records into the current database. Continue?')) return;
     setBackupMsg({ type: '', text: '' });
-    const result = await window.electronAPI.backup.importJson({ userRole: user.role });
+    const result = await backupApi.importJson({ userRole: user.role });
     if (result.canceled) return;
     if (result.error) {
       setBackupMsg({ type: 'error', text: result.error });
@@ -555,7 +556,7 @@ const Settings = () => {
       const c = result.counts || {};
       setBackupMsg({
         type: 'success',
-        text: `Import complete — clients:${c.clients || 0}, subscriptions:${c.subscriptions || 0}, payments:${c.payments || 0}`,
+        text: `Import complete -- clients:${c.clients || 0}, subscriptions:${c.subscriptions || 0}, payments:${c.payments || 0}`,
       });
       fetchPackages();
     }
@@ -569,7 +570,7 @@ const Settings = () => {
       return;
     }
     setFactoryResetLoading(true);
-    const result = await window.electronAPI.backup.factoryReset({
+    const result = await backupApi.factoryReset({
       userRole: user.role,
       confirmationPhrase: factoryResetPhrase,
     });
@@ -595,7 +596,7 @@ const Settings = () => {
       setStaffFormError('Password must be at least 6 characters.');
       return;
     }
-    const res = await window.electronAPI.auth.createAdmin({
+    const res = await authApi.createAdmin({
       fullName: staffForm.fullName,
       username: staffForm.username,
       password: staffForm.password,
@@ -613,7 +614,7 @@ const Settings = () => {
 
   const handleDeleteStaff = async (id, username) => {
     if (!window.confirm(`Delete staff account "${username}"? This cannot be undone.`)) return;
-    const res = await window.electronAPI.auth.deleteUser({ id, requestingRole: user.role });
+    const res = await authApi.deleteUser({ id, requestingRole: user.role });
     if (res.error) {
       setStaffMsg({ type: 'error', text: res.error });
     } else {
@@ -1397,7 +1398,7 @@ const Settings = () => {
                               {isPrimaryAccount ? 'Owner' : 'Reception'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-slate-400 text-sm">{acc.created_at ? formatDateDDMMYYYY(acc.created_at) : '—'}</td>
+                          <td className="px-6 py-4 text-slate-400 text-sm">{acc.created_at ? formatDateDDMMYYYY(acc.created_at) : '-'}</td>
                           <td className="px-6 py-4 text-right">
                             {!isPrimaryAccount ? (
                               <button
