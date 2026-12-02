@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
-import { subscriptionsApi, printApi } from '../../services/api';
+import { subscriptionsApi, printApi, bodyProgressApi } from '../../services/api';
+import { getTodayStr } from '../../utils/dateFormat';
 import { useDashboardData } from './hooks/useDashboardData';
 import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import { filterValidExpiringClients } from './utils/dashboardMetrics';
@@ -39,12 +40,22 @@ export const DashboardPage = () => {
     pkgTitle,
     planPrice,
     paidAmount,
-    remainingAmount
+    remainingAmount,
+    currentWeight
   }) => {
     const result = await subscriptionsApi.renew(payload);
 
     if (result.error) {
       return result.error;
+    }
+
+    if (currentWeight !== null && currentWeight !== undefined && Number(currentWeight) > 0) {
+      await bodyProgressApi.add({
+        client_id: payload.client_id,
+        weight_kg: Number(currentWeight),
+        recorded_at: getTodayStr(),
+        notes: 'Recorded on renewal',
+      });
     }
 
     setRenewClient(null);

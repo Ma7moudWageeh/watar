@@ -10,6 +10,7 @@ function createAlertsRepository(db) {
           c.name as client_name,
           c.phone as client_phone,
           c.client_code,
+          c.weight_kg,
           p.title as package_title,
           CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_remaining,
           CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_left
@@ -41,6 +42,7 @@ function createAlertsRepository(db) {
           c.name as client_name,
           c.phone as client_phone,
           c.client_code,
+          c.weight_kg,
           p.title as package_title,
           CAST(julianday(DATE(?)) - julianday(DATE(s.end_date)) AS INT) as days_expired
         FROM subscriptions s

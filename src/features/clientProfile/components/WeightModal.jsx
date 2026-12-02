@@ -4,8 +4,12 @@ import { getTodayStr } from '../../../utils/dateFormat';
 import DateInput from '../../../components/DateInput';
 
 export const WeightModal = ({ client, onClose, onSave }) => {
-  const [weight, setWeight] = useState(client?.weight_kg ? String(client.weight_kg) : '');
-  const [loggedAt, setLoggedAt] = useState(getTodayStr());
+  const [weight, setWeight] = useState(
+    client?.weight_kg !== undefined && client?.weight_kg !== null && Number(client.weight_kg) > 0
+      ? String(client.weight_kg)
+      : ''
+  );
+  const [recordedAt, setRecordedAt] = useState(getTodayStr());
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -15,24 +19,33 @@ export const WeightModal = ({ client, onClose, onSave }) => {
     setError('');
 
     const parsedWeight = parseFloat(weight);
-    if (isNaN(parsedWeight) || parsedWeight <= 0) {
-      setError('Please enter a valid weight in kg.');
+    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+      setError('Please enter a valid positive weight in kg (e.g. 82.5).');
+      return;
+    }
+
+    if (!recordedAt || !/^\d{4}-\d{2}-\d{2}$/.test(String(recordedAt))) {
+      setError('Please enter a valid date (DD/MM/YYYY).');
       return;
     }
 
     setSaving(true);
     try {
       if (typeof onSave === 'function') {
-        await onSave({
+        const res = await onSave({
           client_id: client?.id,
           weight_kg: parsedWeight,
-          logged_at: loggedAt,
+          recorded_at: recordedAt,
           notes: notes.trim() || null,
         });
+        if (res?.error) {
+          setError(res.error);
+          return;
+        }
       }
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to record weight.');
+      setError(err?.message || 'Failed to record weight.');
     } finally {
       setSaving(false);
     }
@@ -47,6 +60,7 @@ export const WeightModal = ({ client, onClose, onSave }) => {
             Log Weight & Progress
           </h3>
           <button
+            type="button"
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors"
           >
@@ -54,7 +68,7 @@ export const WeightModal = ({ client, onClose, onSave }) => {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
           {error && (
             <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -65,8 +79,8 @@ export const WeightModal = ({ client, onClose, onSave }) => {
           <div className="space-y-1.5">
             <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Date *</label>
             <DateInput
-              value={loggedAt}
-              onChange={(iso) => setLoggedAt(iso)}
+              value={recordedAt}
+              onChange={(iso) => setRecordedAt(iso)}
               className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm"
             />
           </div>
@@ -76,13 +90,11 @@ export const WeightModal = ({ client, onClose, onSave }) => {
             <input
               type="number"
               step="0.1"
-              min="20"
-              max="300"
+              min="0.1"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
-              placeholder="e.g. 78.5"
+              placeholder="e.g. 82.5"
               className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
-              required
             />
           </div>
 

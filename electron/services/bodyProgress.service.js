@@ -13,20 +13,38 @@ function createBodyProgressService(deps) {
     }
   }
 
-  async function add({ client_id, weight_kg, notes, recorded_at }) {
+  async function add({ client_id, weight_kg, notes, recorded_at, logged_at }) {
     try {
-      const loggedAt = recorded_at || new Date().toISOString().replace('T', ' ').substring(0, 19);
+      const parsedWeight = parseFloat(weight_kg);
+      if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+        return { error: 'Please enter a valid positive weight in kg.' };
+      }
+
+      const now = new Date();
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      const defaultTs = `${todayStr} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+
+      const rawDate = recorded_at || logged_at;
+      const loggedAt = rawDate && String(rawDate).trim() ? String(rawDate).trim() : defaultTs;
+      const loggedDate = loggedAt.slice(0, 10);
 
       const result = withTransaction(db, () => {
         const res = repos.bodyProgress.insert(
           client_id,
-          parseFloat(weight_kg),
+          parsedWeight,
           notes || null,
           loggedAt
         );
 
-        // Update current weight in client record
-        repos.bodyProgress.updateClientWeight(client_id, parseFloat(weight_kg));
+        const latest = typeof repos.bodyProgress.getLatestByClient === 'function'
+          ? repos.bodyProgress.getLatestByClient(client_id)
+          : null;
+
+        // Sync client's weight_kg only if logged date is today or this is the newest entry
+        if (loggedDate === todayStr || !latest || Number(latest.id) === Number(res.lastInsertRowid)) {
+          repos.bodyProgress.updateClientWeight(client_id, parsedWeight);
+        }
 
         return res.lastInsertRowid;
       });

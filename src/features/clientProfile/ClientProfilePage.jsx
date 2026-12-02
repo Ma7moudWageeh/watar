@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
-import { bodyProgressApi } from '../../services/api';
 import { getClientEffectiveStatus } from '../../utils/dateFormat';
 import { useClientProfileData } from './hooks/useClientProfileData';
 import { useSubscriptionActions } from './hooks/useSubscriptionActions';
@@ -40,7 +39,7 @@ const ClientProfilePage = () => {
     handleOpenEditSub, handleDeleteSub, handleReprintPayment,
   } = subActions;
 
-  const bodyProgress = useBodyProgress({ fetchClient });
+  const bodyProgress = useBodyProgress({ fetchClient, setToastMessage: profileData.setToastMessage });
   const { showWeightModal, setShowWeightModal, handleDeleteBodyProgress } = bodyProgress;
 
   const mutations = useProfileMutations({
@@ -134,7 +133,7 @@ const ClientProfilePage = () => {
       <ProfileModals
         client={client} packages={packages} activeSub={activeSub}
         profileData={profileData} subActions={subActions} mutations={mutations}
-        bodyProgress={{ ...bodyProgress, handleSaveWeight: async (entry) => { await bodyProgressApi.add(entry); fetchClient(); } }}
+        bodyProgress={bodyProgress}
       />
     </div>
   );

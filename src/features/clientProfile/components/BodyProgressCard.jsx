@@ -1,14 +1,18 @@
 import React from 'react';
 import { Plus, Trash2, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { WeightTrendChart } from '../../../components/WeightTrendChart';
 
 export const BodyProgressCard = ({
   bodyProgress = [],
   onOpenWeightModal,
   onDeleteEntry,
 }) => {
+  const entries = Array.isArray(bodyProgress) ? bodyProgress : [];
+
   return (
     <div className="space-y-4">
+      <WeightTrendChart entries={entries} />
       <div className="flex justify-end">
         <button
           onClick={onOpenWeightModal}
@@ -29,10 +33,14 @@ export const BodyProgressCard = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800">
-            {bodyProgress.length > 0 ? (
-              bodyProgress.map((log, idx) => {
-                const prev = bodyProgress[idx + 1];
-                const diff = prev ? (log.weight_kg - prev.weight_kg).toFixed(1) : null;
+            {entries.length > 0 ? (
+              entries.map((log, idx) => {
+                const prev = entries[idx + 1];
+                const currW = Number(log?.weight_kg);
+                const prevW = prev ? Number(prev?.weight_kg) : NaN;
+                const diff = Number.isFinite(currW) && Number.isFinite(prevW)
+                  ? (currW - prevW).toFixed(1)
+                  : null;
                 return (
                   <tr key={log.id} className="hover:bg-[#202222]/20 transition-colors">
                     <td className="px-5 py-3.5 text-slate-300 font-mono text-xs">{formatDateDDMMYYYY(log.logged_at)}</td>

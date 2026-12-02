@@ -6,8 +6,17 @@ function createBodyProgressRepository(db) {
       return db.prepare(`
       SELECT * FROM body_progress 
       WHERE client_id = ? 
-      ORDER BY logged_at DESC, id DESC
+      ORDER BY DATE(logged_at) DESC, id DESC
     `).all(clientId);
+    },
+
+    getLatestByClient(clientId) {
+      return db.prepare(`
+      SELECT id, weight_kg, logged_at FROM body_progress
+      WHERE client_id = ?
+      ORDER BY DATE(logged_at) DESC, id DESC
+      LIMIT 1
+    `).get(clientId);
     },
 
     insert(clientId, weightKg, notes, loggedAt) {

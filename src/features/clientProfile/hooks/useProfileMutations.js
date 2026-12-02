@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { clientsApi, subscriptionsApi, printApi } from '../../../services/api';
+import { clientsApi, subscriptionsApi, printApi, bodyProgressApi } from '../../../services/api';
+import { getTodayStr } from '../../../utils/dateFormat';
 import { calcAge } from '../utils/profileCalculations';
 
 export function useProfileMutations({
@@ -62,10 +63,20 @@ export function useProfileMutations({
     remainingAmount,
     computedEndDate,
     formStartDate,
+    currentWeight,
   }) => {
     const fn = isRenew ? subscriptionsApi.renew : subscriptionsApi.create;
     const res = await fn(payload);
     if (res.error) return res;
+
+    if (currentWeight !== null && currentWeight !== undefined && Number(currentWeight) > 0) {
+      await bodyProgressApi.add({
+        client_id: client.id,
+        weight_kg: Number(currentWeight),
+        recorded_at: getTodayStr(),
+        notes: 'Recorded on renewal',
+      });
+    }
 
     if (withPrint) {
       printApi.receipt({
@@ -73,7 +84,9 @@ export function useProfileMutations({
         client_name: client.name,
         client_phone: client.phone,
         client_age: calcAge(client.date_of_birth) ? String(calcAge(client.date_of_birth)) : '',
-        client_weight: client.weight_kg || '',
+        client_weight: (currentWeight !== null && currentWeight !== undefined && Number(currentWeight) > 0)
+          ? Number(currentWeight)
+          : (client.weight_kg || ''),
         client_area: client.area || '',
         client_code: client.client_code || '',
         package_name: pkg ? pkg.title : 'Subscription',

@@ -16,7 +16,8 @@ export const RenewModal = ({
     start_date: new Date().toISOString().split('T')[0],
     price: '',
     paid_amount: '',
-    note: ''
+    note: '',
+    current_weight: ''
   });
   const [subError, setSubError] = useState('');
 
@@ -30,7 +31,8 @@ export const RenewModal = ({
         start_date: new Date().toISOString().split('T')[0],
         price: defaultPkg ? defaultPkg.default_price.toString() : '',
         paid_amount: defaultPkg ? defaultPkg.default_price.toString() : '',
-        note: 'Dashboard Renewal'
+        note: 'Dashboard Renewal',
+        current_weight: ''
       });
     }
   }, [renewClient, packages]);
@@ -73,6 +75,16 @@ export const RenewModal = ({
       return;
     }
 
+    const trimmedWeight = String(subFormData.current_weight || '').trim();
+    let parsedWeight = null;
+    if (trimmedWeight !== '') {
+      parsedWeight = parseFloat(trimmedWeight);
+      if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+        setSubError('Please enter a valid positive weight in kg, or leave blank.');
+        return;
+      }
+    }
+
     const pkgTitle = selectedPkg ? selectedPkg.title : 'Subscription';
     const { planPrice, paidAmount, remainingAmount } = computeSubscriptionPricing({
       price: subFormData.price,
@@ -98,7 +110,8 @@ export const RenewModal = ({
       pkgTitle,
       planPrice,
       paidAmount,
-      remainingAmount
+      remainingAmount,
+      currentWeight: parsedWeight
     });
 
     if (err) {
@@ -118,7 +131,7 @@ export const RenewModal = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="p-6 space-y-5">
           {subError && (
             <div className="bg-[#EF4444]/10 border border-[#EF4444] text-[#EF4444] p-3 rounded-xl text-xs font-bold uppercase tracking-wide">
               {subError}
@@ -220,15 +233,29 @@ export const RenewModal = ({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Note / Ref</label>
-            <input
-              type="text"
-              value={subFormData.note}
-              onChange={(e) => setSubFormData((prev) => ({ ...prev, note: e.target.value }))}
-              placeholder="CASH, CARD..."
-              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all uppercase placeholder-slate-600"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Current Weight (kg)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0.1"
+                value={subFormData.current_weight}
+                onChange={(e) => setSubFormData((prev) => ({ ...prev, current_weight: e.target.value }))}
+                placeholder={renewClient?.weight_kg > 0 ? `Optional (Current: ${renewClient.weight_kg} kg)` : 'Optional (e.g. 82.5)'}
+                className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all placeholder-slate-500 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Note / Ref</label>
+              <input
+                type="text"
+                value={subFormData.note}
+                onChange={(e) => setSubFormData((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="CASH, CARD..."
+                className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all uppercase placeholder-slate-600 text-sm"
+              />
+            </div>
           </div>
 
           <div className="flex justify-end space-x-3 pt-6">

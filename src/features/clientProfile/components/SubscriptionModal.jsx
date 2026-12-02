@@ -17,6 +17,7 @@ export const SubscriptionModal = ({
     price: defaultPkg ? defaultPkg.default_price.toString() : '',
     paid_amount: defaultPkg ? defaultPkg.default_price.toString() : '',
     note: '',
+    current_weight: '',
   });
   const [stackAfterCurrent, setStackAfterCurrent] = useState(true);
   const [error, setError] = useState('');
@@ -61,6 +62,17 @@ export const SubscriptionModal = ({
       setError('Package and price are required.');
       return;
     }
+
+    const trimmedWeight = String(form.current_weight || '').trim();
+    let parsedWeight = null;
+    if (trimmedWeight !== '') {
+      parsedWeight = parseFloat(trimmedWeight);
+      if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+        setError('Please enter a valid positive weight in kg, or leave blank.');
+        return;
+      }
+    }
+
     setSaving(true);
 
     const chosenStartDate = hasActivePlan && stackAfterCurrent ? computedStartDate : form.start_date;
@@ -85,6 +97,7 @@ export const SubscriptionModal = ({
       remainingAmount,
       computedEndDate,
       formStartDate: form.start_date,
+      currentWeight: parsedWeight,
     });
     setSaving(false);
 
@@ -220,15 +233,31 @@ export const SubscriptionModal = ({
               <Calendar className="w-4 h-4" /> Ends on: <strong>{formatDateDDMMYYYY(computedEndDate)}</strong>
             </div>
           )}
-          <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
-            <input
-              type="text"
-              value={form.note}
-              onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))}
-              placeholder="Cash, Card, etc."
-              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+                Current Weight (kg)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0.1"
+                value={form.current_weight}
+                onChange={(e) => setForm((p) => ({ ...p, current_weight: e.target.value }))}
+                placeholder={client?.weight_kg > 0 ? `Optional (Current: ${client.weight_kg} kg)` : 'Optional (e.g. 82.5)'}
+                className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
+              <input
+                type="text"
+                value={form.note}
+                onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))}
+                placeholder="Cash, Card, etc."
+                className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+              />
+            </div>
           </div>
         </div>
         <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3">
