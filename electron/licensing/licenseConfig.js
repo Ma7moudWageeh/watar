@@ -9,13 +9,13 @@ const DEFAULT_PUBLIC_KEY_SPKI_PEM = (
   process.env.GYMPRO_LICENSE_PUBLIC_KEY ||
   [
     '-----BEGIN PUBLIC KEY-----',
-    'MCowBQYDK2VwAyEAGcu5G4EsHMKxgWbCYBKI2CT1axXW0eTuwM4Wb8JgHHI=',
+    'MCowBQYDK2VwAyEAslyxKfSB72dCVho2l76YWVPW39FmoRpPi3SIqyf7bFE=',
     '-----END PUBLIC KEY-----',
   ].join('\n')
 ).trim();
 
-const DEFAULT_SUPABASE_URL = '';
-const DEFAULT_SUPABASE_ANON_KEY = '';
+const DEFAULT_SUPABASE_URL = 'https://sairervispwruyljyfmo.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhaXJlcnZpc3B3cnV5bGp5Zm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDc2NTQsImV4cCI6MjExMTgyMzY1NH0.cuVmI6NDz3dDVhahfVjH0rq13mob5OAF1ufBVptrA7M';
 
 const REGISTRY_KEY_PATH = 'HKCU\\Software\\GymPro\\Vault';
 const REGISTRY_VALUE_NAME = 'VaultBlob';

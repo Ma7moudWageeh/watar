@@ -4,6 +4,7 @@ dist-electron/
 dist-tsc/
 .env
 .env.*
+.env.stage2.local
 !.env.example
 npm-debug.log*
 yarn-debug.log*
@@ -27,4 +28,5 @@ release/
 scripts/publish-release.js
 .baseline/
 .tmp-verify/
+supabase/.temp/
 
