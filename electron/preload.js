@@ -163,4 +163,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   system: {
     openExternal: (url) => ipcRenderer.invoke('system:openExternal', url),
   },
+  license: {
+    getStatus: (args) => ipcRenderer.invoke('license:get-status', args),
+    activate: (payload) => ipcRenderer.invoke('license:activate', payload),
+    heartbeat: (payload) => ipcRenderer.invoke('license:heartbeat', payload),
+    getOwnerBanner: (args) => ipcRenderer.invoke('license:get-owner-banner', args),
+    onStatusChanged: (callback) => {
+      const listener = (_e, data) => callback(data);
+      ipcRenderer.on('license:status-changed', listener);
+      return () => ipcRenderer.removeListener('license:status-changed', listener);
+    },
+  },
 });

@@ -14,3 +14,4 @@ export { printApi } from './printApi.js';
 export { updaterApi } from './updaterApi.js';
 export { settingsApi } from './settingsApi.js';
 export { systemApi } from './systemApi.js';
+export { licenseApi } from './licenseApi.js';

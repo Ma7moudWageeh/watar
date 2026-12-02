@@ -30,7 +30,11 @@ app.whenReady().then(async () => {
   const { registerAllIpc } = require('./bootstrap/registerIpc');
   registerAllIpc();
 
-  const gate = await require('./bootstrap/startupGates').runStartupGates();
+  const { registerGate, runStartupGates } = require('./bootstrap/startupGates');
+  const { evaluateLicenseStartupGate } = require('./bootstrap/gates/licenseGate');
+  registerGate(evaluateLicenseStartupGate);
+
+  const gate = await runStartupGates();
   if (!gate.ok) { app.quit(); return; }
 
   createWindow();
@@ -39,6 +43,22 @@ app.whenReady().then(async () => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+});
+
+let quitFlushDone = false;
+app.on('before-quit', (event) => {
+  if (quitFlushDone) return;
+  try {
+    const svc = require('./bootstrap/container').getContainer()?.services?.license;
+    if (!svc || typeof svc.shutdown !== 'function') return;
+    event.preventDefault();
+    quitFlushDone = true;
+    Promise.resolve(svc.shutdown())
+      .catch(() => {})
+      .finally(() => app.quit());
+  } catch {
+    quitFlushDone = true;
+  }
 });
 
 app.on('window-all-closed', () => {

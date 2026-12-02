@@ -15,6 +15,7 @@ function registerAllIpc() {
   require('../ipc/updater.ipc');
   require('../ipc/shell.ipc');
   require('../ipc/settings.ipc');
+  require('../ipc/license.ipc');
 }
 
 module.exports = { registerAllIpc };

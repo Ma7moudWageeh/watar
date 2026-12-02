@@ -1,5 +1,5 @@
 {
-  "electron/preload.js": "43fef86c2f5a41d111ad30705b07d1690605e9401bb06cd63a72fe3902f46ab8",
+  "electron/preload.js": "7a5850bebf47dce27685c6ec460a3e4c41335b662aa25a547105ce4ff9b21bdd",
   "electron/package.json": "d18f120db5a99372058690f86a1332484253e3cdbdbddbc0f5effa6a392b26e0",
   "bill/bill.html": "b4924a78d13193f467433c1aef07dda860919489563c56065e4e073376673447",
   "bill/logo.png": "9259dd2a67f9c1ec3e77251e06b281038dedb8afdff1cf7e2c47e169f028116f",

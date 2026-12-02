@@ -194,7 +194,18 @@ function install(opts) {
     createFromBuffer: () => ({ isEmpty: () => true }),
     createFromDataURL: () => ({ isEmpty: () => true }),
   };
-  const electronStub = loose({ app, BrowserWindow, ipcMain, dialog, shell, net, nativeImage, clipboard: { writeText: noop('clipboard.writeText') } }, (p) => hole('electron.' + p));
+  const testLicenseService = {
+    initialize: async () => ({ state: 'ACTIVE', allowAppAccess: true, allowBackupExport: true, ownerBanner: null }),
+    getStatus: async () => ({ state: 'ACTIVE', allowAppAccess: true, allowBackupExport: true, ownerBanner: null }),
+    activate: async () => ({ success: true }),
+    heartbeat: async () => ({ ok: true }),
+    getOwnerBanner: async () => null,
+    syncTelegramChatId: async () => ({ ok: true }),
+    onStatusChange: () => () => {},
+    shutdown: async () => {},
+  };
+
+  const electronStub = loose({ app, BrowserWindow, ipcMain, dialog, shell, net, nativeImage, clipboard: { writeText: noop('clipboard.writeText') }, __testLicenseService: testLicenseService }, (p) => hole('electron.' + p));
 
   const origLoad = Module._load;
   Module._load = function (request) {

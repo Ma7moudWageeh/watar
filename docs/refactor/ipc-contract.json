@@ -14,6 +14,7 @@
     "settings:getWhatsAppTemplates","settings:saveWhatsAppTemplates",
     "shell:openExternal",
     "subscriptions:create","subscriptions:renew","subscriptions:freeze","subscriptions:unfreeze","subscriptions:checkIn","checkin:create","subscriptions:getHistory","subscriptions:update","subscriptions:delete",
-    "updater:check","updater:download","updater:quitAndInstall"
+    "updater:check","updater:download","updater:quitAndInstall",
+    "license:get-status","license:activate","license:heartbeat","license:get-owner-banner"
   ]
 }

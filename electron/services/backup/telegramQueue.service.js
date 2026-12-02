@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getUserDataDir } = require('../../core/paths');
+const { EVENTS } = require('../../core/events');
 const {
   OFFICIAL_BOT_TOKEN,
   sendBackupToTelegram
@@ -15,7 +16,8 @@ function createTelegramQueueService({
   repos = {},
   platform,
   userDataDir,
-  telegramClient
+  telegramClient,
+  events
 } = {}) {
   const resolveUserData = () => userDataDir || (platform && platform.getPath ? platform.getPath('userData') : getUserDataDir());
 
@@ -94,6 +96,10 @@ function createTelegramQueueService({
         if (typeof repos.backupData.setPendingSync === 'function') {
           repos.backupData.setPendingSync(false);
         }
+      }
+
+      if (events && typeof events.emit === 'function') {
+        events.emit(EVENTS.BACKUP_DISPATCHED, { path: newestSnapshot.fullPath, timestamp: nowIso });
       }
 
       console.log(`[AutoBackup] Successfully synced newest snapshot (${newestSnapshot.name}) to Telegram. Pending sync cleared.`);

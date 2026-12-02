@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const { getUserDataDir } = require('../../core/paths');
+const { EVENTS } = require('../../core/events');
 const {
   OFFICIAL_BOT_TOKEN,
   OFFICIAL_BOT_USERNAME,
@@ -20,7 +21,9 @@ function createTelegramConfigService({
   platform,
   userDataDir,
   zipBackupService,
-  telegramClient
+  telegramClient,
+  events,
+  onTelegramChatIdChanged
 } = {}) {
   let pendingVerification = {
     chatId: null,
@@ -130,6 +133,13 @@ function createTelegramConfigService({
 
       pendingVerification = { chatId: null, code: null, expiresAt: 0 };
 
+      if (events && typeof events.emit === 'function') {
+        events.emit(EVENTS.TELEGRAM_LINK_CHANGED, { chatId: verifiedChatId });
+      }
+      if (typeof onTelegramChatIdChanged === 'function') {
+        Promise.resolve(onTelegramChatIdChanged(verifiedChatId)).catch(() => {});
+      }
+
       return { success: true, chatId: verifiedChatId };
     } catch (err) {
       console.error('[backup:confirmVerificationCode] Error:', err);
@@ -145,6 +155,13 @@ function createTelegramConfigService({
       }
 
       pendingVerification = { chatId: null, code: null, expiresAt: 0 };
+
+      if (events && typeof events.emit === 'function') {
+        events.emit(EVENTS.TELEGRAM_LINK_CHANGED, { chatId: null });
+      }
+      if (typeof onTelegramChatIdChanged === 'function') {
+        Promise.resolve(onTelegramChatIdChanged(null)).catch(() => {});
+      }
 
       return { success: true };
     } catch (err) {
