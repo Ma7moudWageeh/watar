@@ -10,6 +10,7 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import AppShell from './components/layout/AppShell';
 import UpdateNotification from './components/UpdateNotification';
+import AppGate from './app/AppGate';
 import logo from './assets/logo.png';
 import { authApi } from './services/api/authApi';
 import { backupApi } from './services/api/backupApi';
@@ -99,7 +100,7 @@ function App() {
   }, []);
 
   return (
-    <>
+    <AppGate>
       <UpdateNotification />
       <Routes>
         <Route path="/" element={<AppEntry />} />
@@ -117,7 +118,7 @@ function App() {
         
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
+    </AppGate>
   );
 }
 

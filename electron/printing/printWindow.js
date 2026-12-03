@@ -2,13 +2,28 @@
 const path = require('path');
 const fs = require('fs');
 const { app, BrowserWindow } = require('electron');
+const { getPaperSpec } = require('./brandingProvider');
 
-async function printHtml(htmlContent, options = {}) {
+function buildPrintJobOptions(options = {}) {
   const {
     silent = false,
     printBackground = true,
+    paperSize = '80mm'
+  } = options || {};
+  const spec = getPaperSpec(paperSize);
+
+  return {
+    silent,
+    printBackground,
+    margins: { marginType: 'none' },
+    pageSize: spec.electronPageSize
+  };
+}
+
+async function printHtml(htmlContent, options = {}) {
+  const {
     delayMs = 600
-  } = options;
+  } = options || {};
 
   const tmpFileName = `gym-pro-receipt-${Date.now()}.html`;
   const tmpPath = path.join(app.getPath('temp'), tmpFileName);
@@ -27,7 +42,8 @@ async function printHtml(htmlContent, options = {}) {
   // Wait for assets to render cleanly before printing
   await new Promise((resolve) => setTimeout(resolve, delayMs));
 
-  printWin.webContents.print({ silent, printBackground }, (success, errorType) => {
+  const printOpts = buildPrintJobOptions(options);
+  printWin.webContents.print(printOpts, () => {
     if (printWin) {
       printWin.close();
       printWin = null;
@@ -44,4 +60,4 @@ async function printHtml(htmlContent, options = {}) {
   return { success: true };
 }
 
-module.exports = { printHtml };
+module.exports = { printHtml, buildPrintJobOptions };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Download, Users, MessageSquare } from 'lucide-react';
+import { Database, Download, Users, MessageSquare, Printer } from 'lucide-react';
 
 export function SettingsTabBar({ activeTab, setActiveTab, isOwner }) {
   return (
@@ -48,6 +48,18 @@ export function SettingsTabBar({ activeTab, setActiveTab, isOwner }) {
       >
         <MessageSquare className="w-4 h-4 mr-2" /> WhatsApp Templates
       </button>
+      {isOwner && (
+        <button
+          onClick={() => setActiveTab('receipt')}
+          className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center ${
+            activeTab === 'receipt'
+              ? 'bg-[#202222] text-white shadow'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Printer className="w-4 h-4 mr-2" /> Receipt Branding
+        </button>
+      )}
     </div>
   );
 }

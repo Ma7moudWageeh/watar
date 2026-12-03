@@ -80,6 +80,24 @@ function createZipBackupService({
         allSettings = repos.backupData.getAllSettings();
       }
 
+      const brandingDir = path.join(userData, 'branding');
+      const stagingBranding = path.join(tempStaging, 'branding');
+      let brandingFilesCount = 0;
+      if (fs.existsSync(brandingDir)) {
+        for (const f of fs.readdirSync(brandingDir)) {
+          const src = path.join(brandingDir, f);
+          if (fs.existsSync(src) && fs.statSync(src).isFile()) {
+            if (!fs.existsSync(stagingBranding)) {
+              fs.mkdirSync(stagingBranding, { recursive: true });
+            }
+            try {
+              fs.copyFileSync(src, path.join(stagingBranding, f));
+              brandingFilesCount++;
+            } catch (copyErr) {}
+          }
+        }
+      }
+
       const appVersion = (platform && platform.getVersion && platform.getVersion()) || '1.0.15';
       const manifest = {
         app: 'Gym Pro',
@@ -88,6 +106,7 @@ function createZipBackupService({
         timestamp: Date.now(),
         totalMembers,
         photosCount,
+        brandingFilesCount,
         settings: allSettings
       };
 
@@ -99,6 +118,9 @@ function createZipBackupService({
       }
       if (fs.existsSync(stagingPhotos)) {
         zip.addLocalFolder(stagingPhotos, 'photos');
+      }
+      if (brandingFilesCount > 0 && fs.existsSync(stagingBranding)) {
+        zip.addLocalFolder(stagingBranding, 'branding');
       }
       zip.addLocalFile(path.join(tempStaging, 'manifest.json'));
 
@@ -161,6 +183,18 @@ function createZipBackupService({
           const src = path.join(livePhotos, f);
           if (fs.statSync(src).isFile()) {
             fs.copyFileSync(src, path.join(backupPhotos, f));
+          }
+        }
+      }
+
+      const liveBranding = path.join(userData, 'branding');
+      if (fs.existsSync(liveBranding)) {
+        const backupBranding = path.join(preRestoreBackup, 'branding');
+        fs.mkdirSync(backupBranding, { recursive: true });
+        for (const f of fs.readdirSync(liveBranding)) {
+          const src = path.join(liveBranding, f);
+          if (fs.statSync(src).isFile()) {
+            fs.copyFileSync(src, path.join(backupBranding, f));
           }
         }
       }
@@ -229,6 +263,27 @@ function createZipBackupService({
           if (fs.statSync(src).isFile()) {
             fs.copyFileSync(src, path.join(targetDir, f));
           }
+        }
+      }
+    }
+
+    const unpackedBranding = path.join(tempVerify, 'branding');
+    const targetBrandingDir = path.join(userData, 'branding');
+    if (fs.existsSync(unpackedBranding)) {
+      if (!fs.existsSync(targetBrandingDir)) {
+        fs.mkdirSync(targetBrandingDir, { recursive: true });
+      } else {
+        for (const oldFile of fs.readdirSync(targetBrandingDir)) {
+          const oldPath = path.join(targetBrandingDir, oldFile);
+          try {
+            if (fs.statSync(oldPath).isFile()) fs.unlinkSync(oldPath);
+          } catch (e) {}
+        }
+      }
+      for (const f of fs.readdirSync(unpackedBranding)) {
+        const src = path.join(unpackedBranding, f);
+        if (fs.statSync(src).isFile()) {
+          fs.copyFileSync(src, path.join(targetBrandingDir, f));
         }
       }
     }

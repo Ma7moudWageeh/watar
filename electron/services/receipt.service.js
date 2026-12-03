@@ -6,7 +6,7 @@ const { buildReceiptHtml, calcAge } = require('../printing/receiptTemplate');
 const { printHtml } = require('../printing/printWindow');
 
 function createReceiptService(deps = {}) {
-  const { repos, fsAdapter, printWindowAdapter } = deps;
+  const { repos, fsAdapter, printWindowAdapter, receiptBrandingService } = deps;
   const fsImpl = fsAdapter || fs;
   const printFn = (printWindowAdapter && printWindowAdapter.printHtml) || printHtml;
 
@@ -73,17 +73,38 @@ function createReceiptService(deps = {}) {
         }
       }
 
-      // Read logo image and convert to Base64 data URI
-      const logoPath = getBillAssetPath('logo.png');
-      let logoDataUri = '';
-      if (fsImpl.existsSync(logoPath)) {
-        const logoBase64 = fsImpl.readFileSync(logoPath).toString('base64');
-        logoDataUri = `data:image/png;base64,${logoBase64}`;
+      let branding = { paperSize: '80mm' };
+      let customLogoUri = '';
+      if (receiptBrandingService && typeof receiptBrandingService.getReceiptBranding === 'function') {
+        try {
+          const brandingRes = await receiptBrandingService.getReceiptBranding();
+          if (brandingRes && brandingRes.success) {
+            branding = {
+              gymName: brandingRes.gymName,
+              gymContact: brandingRes.gymContact,
+              paperSize: brandingRes.paperSize,
+              logoFilename: brandingRes.logoFilename
+            };
+            customLogoUri = brandingRes.logoDataUri || '';
+          }
+        } catch {
+          // Fallback cleanly to default branding
+        }
+      }
+
+      // Resolve custom logo first, falling back to default bundled logo.png
+      let logoDataUri = customLogoUri;
+      if (!logoDataUri) {
+        const logoPath = getBillAssetPath('logo.png');
+        if (fsImpl.existsSync(logoPath)) {
+          const logoBase64 = fsImpl.readFileSync(logoPath).toString('base64');
+          logoDataUri = `data:image/png;base64,${logoBase64}`;
+        }
       }
 
       // Read exact master bill.html file from disk
       const templatePath = getBillAssetPath('bill.html');
-      const templateHtml = fsImpl.readFileSync(templatePath, 'utf-8');
+      const templateHtml = fsImpl.existsSync(templatePath) ? fsImpl.readFileSync(templatePath, 'utf-8') : '';
 
       const receiptPayload = {
         ...data,
@@ -102,9 +123,9 @@ function createReceiptService(deps = {}) {
         payment_date
       };
 
-      const htmlContent = buildReceiptHtml(templateHtml, receiptPayload, logoDataUri);
+      const htmlContent = buildReceiptHtml(templateHtml, receiptPayload, logoDataUri, branding);
 
-      return await printFn(htmlContent);
+      return await printFn(htmlContent, { paperSize: branding.paperSize });
     } catch (err) {
       return { error: err.message };
     }

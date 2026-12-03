@@ -86,9 +86,10 @@ function buildContainer() {
   const { createSubscriptionsRepository } = require('../repositories/subscriptions.repo'); repos.subscriptions = createSubscriptionsRepository(db);
   const { createCheckinsRepository } = require('../repositories/checkins.repo'); repos.checkins = createCheckinsRepository(db);
   const { createSubscriptionsService } = require('../services/subscriptions.service'); services.subscriptions = createSubscriptionsService({ db, repos, clock, events });
-  const { createReceiptRepository } = require('../repositories/receipt.repo'); repos.receipt = createReceiptRepository(db);
-  const { createReceiptService } = require('../services/receipt.service'); services.receipt = createReceiptService({ db, repos, clock, events });
   const { createElectronPlatform } = require('../core/platform/electronPlatform'); const platform = createElectronPlatform();
+  const { createReceiptBrandingService } = require('../services/receiptBranding.service'); services.receiptBranding = createReceiptBrandingService({ db, repos, platform });
+  const { createReceiptRepository } = require('../repositories/receipt.repo'); repos.receipt = createReceiptRepository(db);
+  const { createReceiptService } = require('../services/receipt.service'); services.receipt = createReceiptService({ db, repos, clock, events, receiptBrandingService: services.receiptBranding });
   const { createBackupDataRepository } = require('../repositories/backupData.repo'); repos.backupData = createBackupDataRepository(db);
   const { createBackupPaths } = require('../services/backup/backupPaths'); services.backupPaths = createBackupPaths({ platform });
   const { createZipBackupService } = require('../services/backup/zipBackup.service'); services.zipBackup = createZipBackupService({ db, repos, platform });

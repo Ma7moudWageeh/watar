@@ -159,6 +159,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   settings: {
     getWhatsAppTemplates: () => ipcRenderer.invoke('settings:getWhatsAppTemplates'),
     saveWhatsAppTemplates: (templates) => ipcRenderer.invoke('settings:saveWhatsAppTemplates', templates),
+    getReceiptBranding: () => ipcRenderer.invoke('settings:getReceiptBranding'),
+    saveReceiptBranding: (payload) => ipcRenderer.invoke('settings:saveReceiptBranding', payload),
+    uploadReceiptLogo: (options) => ipcRenderer.invoke('settings:uploadReceiptLogo', options),
+    removeReceiptLogo: () => ipcRenderer.invoke('settings:removeReceiptLogo'),
   },
   system: {
     openExternal: (url) => ipcRenderer.invoke('system:openExternal', url),

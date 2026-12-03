@@ -1,7 +1,10 @@
 'use strict';
-const { formatDateDDMMYYYY } = require('../utils/dateFormat');
 
-const DASH = '\u2014';
+const { formatDateDDMMYYYY } = require('../utils/dateFormat');
+const { getBranding } = require('./brandingProvider');
+const { buildThermalHtml, buildSheetHtml } = require('./receiptLayouts');
+
+const DASH = '-';
 
 function calcAge(birthDate) {
   if (!birthDate) return '';
@@ -13,81 +16,65 @@ function calcAge(birthDate) {
   return age > 0 ? String(age) : '';
 }
 
-function buildReceiptHtml(templateHtml, receiptData = {}, logoDataUri = '') {
-  let {
-    payment_id = 'N/A',
-    client_name = 'Member',
-    client_phone = DASH,
-    client_age = DASH,
-    client_weight = DASH,
-    client_area = DASH,
-    client_code = 'AG-0000',
-    package_name = 'Membership Subscription',
-    amount,
-    paid_amount,
-    start_date,
-    end_date,
-    payment_date,
-    planPrice,
-    paidAmount,
-    price,
-    remainingAmount,
-    remaining_amount
-  } = receiptData || {};
+function normalizeReceiptFields(receiptData = {}) {
+  const data = receiptData && typeof receiptData === 'object' ? receiptData : {};
+  const paymentId = data.payment_id || 'N/A';
+  const clientName = data.client_name || 'Member';
+  const clientPhone = data.client_phone || DASH;
+  const clientAge = data.client_age !== undefined && data.client_age !== null && data.client_age !== ''
+    ? String(data.client_age)
+    : DASH;
+  const clientWeight = data.client_weight
+    ? (String(data.client_weight).includes('kg') ? String(data.client_weight) : `${data.client_weight} kg`)
+    : DASH;
+  const clientArea = data.client_area || DASH;
+  const clientCode = data.client_code || 'AG-0000';
+  const packageName = data.package_name || 'Membership Subscription';
+  const paymentDateRaw = data.payment_date || new Date().toISOString().split('T')[0];
+  const startDateRaw = data.start_date || paymentDateRaw;
+  const endDateRaw = data.end_date || DASH;
 
-  client_name = client_name || 'Member';
-  client_phone = client_phone || DASH;
-  client_age = client_age !== undefined && client_age !== null && client_age !== '' ? String(client_age) : DASH;
-  client_weight = client_weight ? (String(client_weight).includes('kg') ? client_weight : `${client_weight} kg`) : DASH;
-  client_area = client_area || DASH;
-  client_code = client_code || 'AG-0000';
-  package_name = package_name || 'Membership Subscription';
-  payment_date = payment_date || new Date().toISOString().split('T')[0];
-
-  start_date = start_date || payment_date;
-  end_date = end_date || DASH;
-
-  const safePrice = Number(parseFloat(planPrice ?? price ?? amount ?? paid_amount ?? 0).toFixed(2));
-  const safePaid = Number(parseFloat(paidAmount ?? paid_amount ?? paid_amount ?? safePrice).toFixed(2));
-  const safeRemaining = (remainingAmount !== undefined && remainingAmount !== null && remainingAmount !== '')
-    ? Number(parseFloat(remainingAmount).toFixed(2))
-    : (remaining_amount !== undefined && remaining_amount !== null && remaining_amount !== '')
-      ? Number(parseFloat(remaining_amount).toFixed(2))
+  const safePrice = Number(parseFloat(data.planPrice ?? data.price ?? data.amount ?? data.paid_amount ?? 0).toFixed(2));
+  const safePaid = Number(parseFloat(data.paidAmount ?? data.paid_amount ?? safePrice).toFixed(2));
+  const hasExplicitRemaining = data.remainingAmount !== undefined && data.remainingAmount !== null && data.remainingAmount !== '';
+  const hasExplicitSnakeRemaining = data.remaining_amount !== undefined && data.remaining_amount !== null && data.remaining_amount !== '';
+  const safeRemaining = hasExplicitRemaining
+    ? Number(parseFloat(data.remainingAmount).toFixed(2))
+    : hasExplicitSnakeRemaining
+      ? Number(parseFloat(data.remaining_amount).toFixed(2))
       : Math.max(0, Number((safePrice - safePaid).toFixed(2)));
 
   const isFullyPaid = safeRemaining <= 0;
 
-  const replacements = {
-    '{{LOGO_BASE64}}':    logoDataUri || '',
-    '{{CLIENT_NAME}}':    client_name,
-    '{{CLIENT_PHONE}}':   client_phone,
-    '{{CLIENT_AGE}}':     client_age,
-    '{{CLIENT_WEIGHT}}':  client_weight,
-    '{{CLIENT_AREA}}':    client_area,
-    '{{CLIENT_CODE}}':    client_code,
-    '{{PACKAGE_NAME}}':   package_name,
-    '{{PLAN_PRICE}}':     `${safePrice.toFixed(2)}`,
-    '{{PACKAGE_PRICE}}':  `${safePrice.toFixed(2)}`,
-    '{{START_DATE}}':     formatDateDDMMYYYY(start_date) || start_date,
-    '{{END_DATE}}':       end_date === DASH ? DASH : (formatDateDDMMYYYY(end_date) || end_date),
-    '{{AMOUNT_PAID}}':    `${safePaid.toFixed(2)}`,
-    '{{RESIDUAL_LABEL}}': isFullyPaid ? 'Status' : 'Amount residual',
-    '{{AMOUNT_RESIDUAL}}': isFullyPaid ? 'Fully Paid' : `${safeRemaining.toFixed(2)} EGP`,
-    '{{PAYMENT_DATE}}':   formatDateDDMMYYYY(payment_date) || payment_date,
-    '{{TRANSACTION_ID}}': String(payment_id),
+  return {
+    paymentId: String(paymentId),
+    clientName: String(clientName),
+    clientPhone: String(clientPhone),
+    clientAge: String(clientAge),
+    clientWeight: String(clientWeight),
+    clientArea: String(clientArea),
+    clientCode: String(clientCode),
+    packageName: String(packageName),
+    paymentDate: formatDateDDMMYYYY(paymentDateRaw) || paymentDateRaw,
+    startDate: formatDateDDMMYYYY(startDateRaw) || startDateRaw,
+    endDate: endDateRaw === DASH ? DASH : (formatDateDDMMYYYY(endDateRaw) || endDateRaw),
+    planPrice: safePrice.toFixed(2),
+    amountPaid: safePaid.toFixed(2),
+    residualLabel: isFullyPaid ? 'Status' : 'Amount residual',
+    amountResidual: isFullyPaid ? 'Fully Paid' : `${safeRemaining.toFixed(2)} EGP`
   };
-
-  let html = templateHtml;
-  for (const [token, value] of Object.entries(replacements)) {
-    const safeVal = value !== undefined && value !== null ? String(value) : '';
-    html = html.split(token).join(safeVal);
-  }
-
-  if (logoDataUri && html.includes('src="logo.png"')) {
-    html = html.replace('src="logo.png"', `src="${logoDataUri}"`);
-  }
-
-  return html;
 }
 
-module.exports = { buildReceiptHtml, calcAge };
+function buildReceiptHtml(_templateHtml, receiptData = {}, logoDataUri = '', brandingOptions = {}) {
+  const fields = normalizeReceiptFields(receiptData);
+  const branding = getBranding(brandingOptions, {
+    logoDataUri: logoDataUri || (brandingOptions && brandingOptions.logoDataUri) || ''
+  });
+
+  if (branding.isThermal) {
+    return buildThermalHtml(fields, branding);
+  }
+  return buildSheetHtml(fields, branding);
+}
+
+module.exports = { buildReceiptHtml, calcAge, normalizeReceiptFields };

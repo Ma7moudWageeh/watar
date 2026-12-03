@@ -5,6 +5,7 @@ import { useStaff } from './hooks/useStaff';
 import { useTemplates } from './hooks/useTemplates';
 import { useBackup } from './hooks/useBackup';
 import { useTelegram } from './hooks/useTelegram';
+import { useReceiptBranding } from './hooks/useReceiptBranding';
 import { SettingsHeader } from './components/SettingsHeader';
 import { SettingsTabBar } from './components/SettingsTabBar';
 import { StaffReadOnlyBanner } from './components/StaffReadOnlyBanner';
@@ -13,6 +14,7 @@ import { PackagesTab } from './packages/PackagesTab';
 import { StaffTab } from './staff/StaffTab';
 import { WhatsAppTab } from './whatsapp/WhatsAppTab';
 import { BackupTab } from './backup/BackupTab';
+import { ReceiptBrandingTab } from './receipt/ReceiptBrandingTab';
 import { PackageFormModal } from './packages/PackageFormModal';
 import { PackageDeleteModal } from './packages/PackageDeleteModal';
 import { LinkedRecordsModal } from './packages/LinkedRecordsModal';
@@ -31,6 +33,7 @@ const SettingsPage = () => {
   const templatesHook = useTemplates();
   const backupHook = useBackup({ user, isOwner, fetchPackages: packagesHook.fetchPackages });
   const telegramHook = useTelegram({ isOwner });
+  const receiptBrandingHook = useReceiptBranding({ isOwner });
 
   useEffect(() => {
     packagesHook.fetchPackages();
@@ -39,6 +42,7 @@ const SettingsPage = () => {
   useEffect(() => {
     if (activeTab === 'staff' && isOwner) staffHook.fetchStaff();
     if (activeTab === 'whatsapp') templatesHook.fetchWaTemplates();
+    if (activeTab === 'receipt' && isOwner) receiptBrandingHook.fetchReceiptBranding();
     if (activeTab === 'backup') {
       backupHook.fetchAutoBackups();
       telegramHook.fetchTelegramConfig();
@@ -55,6 +59,9 @@ const SettingsPage = () => {
       {activeTab === 'backup' && <BackupTab backupHook={backupHook} telegramHook={telegramHook} isOwner={isOwner} />}
       {activeTab === 'staff' && isOwner && <StaffTab staffHook={staffHook} isOwner={isOwner} />}
       {activeTab === 'whatsapp' && <WhatsAppTab templatesHook={templatesHook} />}
+      {activeTab === 'receipt' && isOwner && (
+        <ReceiptBrandingTab receiptBrandingHook={receiptBrandingHook} isOwner={isOwner} />
+      )}
 
       <SystemInfoSection />
 

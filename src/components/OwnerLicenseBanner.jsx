@@ -1,0 +1,120 @@
+import React, { useContext, useEffect, useState, useCallback } from 'react';
+import { AlertTriangle, Clock, X } from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
+import { licenseApi } from '../services/api';
+
+function isRenderableBanner(banner) {
+  return Boolean(
+    banner &&
+    typeof banner === 'object' &&
+    (banner.type === 'expiring_soon' || banner.type === 'grace_period')
+  );
+}
+
+export function OwnerLicenseBanner() {
+  const auth = useContext(AuthContext);
+  const role = auth?.user?.role?.toLowerCase() || '';
+  const isOwner = role === 'owner';
+
+  const [banner, setBanner] = useState(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  const loadBanner = useCallback(async () => {
+    if (!isOwner) {
+      setBanner(null);
+      return;
+    }
+    try {
+      if (!licenseApi || typeof licenseApi.getOwnerBanner !== 'function') {
+        setBanner(null);
+        return;
+      }
+      const res = await licenseApi.getOwnerBanner('owner');
+      setBanner(isRenderableBanner(res) ? res : null);
+    } catch {
+      setBanner(null);
+    }
+  }, [isOwner]);
+
+  useEffect(() => {
+    if (!isOwner) {
+      setBanner(null);
+      return undefined;
+    }
+
+    let active = true;
+    loadBanner();
+
+    const unsubscribe = typeof licenseApi?.onStatusChanged === 'function'
+      ? licenseApi.onStatusChanged((nextStatus) => {
+          if (!active) return;
+          if (isRenderableBanner(nextStatus?.ownerBanner)) {
+            setBanner(nextStatus.ownerBanner);
+          } else {
+            loadBanner();
+          }
+        })
+      : null;
+
+    return () => {
+      active = false;
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, [isOwner, loadBanner]);
+
+  if (!isOwner || !isRenderableBanner(banner)) {
+    return null;
+  }
+
+  if (banner.type === 'expiring_soon' && dismissed) {
+    return null;
+  }
+
+  const isGrace = banner.type === 'grace_period';
+
+  return (
+    <div
+      role="status"
+      data-banner-type={banner.type}
+      className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-4 ${
+        isGrace
+          ? 'bg-red-500/10 border-red-500/30 text-red-200'
+          : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+      }`}
+    >
+      <div className="flex items-center gap-3 text-sm">
+        {isGrace ? (
+          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+        ) : (
+          <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+        )}
+        <p className="font-medium">
+          {isGrace ? (
+            <>
+              Grace Period Active: <span className="font-bold">{banner.graceDaysRemaining}</span>{' '}
+              {banner.graceDaysRemaining === 1 ? 'day' : 'days'} remaining before app access locks. Please renew your subscription.
+            </>
+          ) : (
+            <>
+              License Expiring Soon: <span className="font-bold">{banner.daysRemaining}</span>{' '}
+              {banner.daysRemaining === 1 ? 'day' : 'days'} left in your active subscription.
+            </>
+          )}
+        </p>
+      </div>
+
+      {!isGrace && (
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          aria-label="Dismiss license expiration warning"
+          className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-300 transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default OwnerLicenseBanner;

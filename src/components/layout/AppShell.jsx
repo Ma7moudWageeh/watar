@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopNav from './TopNav';
 import WhatsNewModal from '../modals/WhatsNewModal';
+import OwnerLicenseBanner from '../OwnerLicenseBanner';
 import packageJson from '../../../package.json';
 
 const AppShell = () => {
@@ -27,6 +28,7 @@ const AppShell = () => {
       <TopNav />
       <main className="ml-64 pt-24 pb-8 px-8 min-h-screen">
         <div className="max-w-7xl mx-auto space-y-6">
+          <OwnerLicenseBanner />
           <Outlet />
         </div>
       </main>

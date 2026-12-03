@@ -11,7 +11,7 @@
     "payments:getAll","payments:getByClient",
     "print:receipt",
     "reports:getSummary","reports:getDashboardMetrics","reports:getClientDistribution","reports:getHistoricalMonthlyData",
-    "settings:getWhatsAppTemplates","settings:saveWhatsAppTemplates",
+    "settings:getWhatsAppTemplates","settings:saveWhatsAppTemplates","settings:getReceiptBranding","settings:saveReceiptBranding","settings:uploadReceiptLogo","settings:removeReceiptLogo",
     "shell:openExternal",
     "subscriptions:create","subscriptions:renew","subscriptions:freeze","subscriptions:unfreeze","subscriptions:checkIn","checkin:create","subscriptions:getHistory","subscriptions:update","subscriptions:delete",
     "updater:check","updater:download","updater:quitAndInstall",
