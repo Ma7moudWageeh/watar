@@ -1,8 +1,9 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 import { StaffTable } from './StaffTable';
+import { OwnerPasswordCard } from '../components/OwnerPasswordCard';
 
-export function StaffTab({ staffHook, isOwner }) {
+export function StaffTab({ staffHook, ownerSecurityHook, isOwner }) {
   const {
     staffList,
     staffLoading,
@@ -58,6 +59,8 @@ export function StaffTab({ staffHook, isOwner }) {
           <StaffTable staffList={staffList} onDeleteStaff={handleDeleteStaff} />
         )}
       </div>
+
+      <OwnerPasswordCard ownerSecurityHook={ownerSecurityHook} isOwner={isOwner} />
     </div>
   );
 }

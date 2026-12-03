@@ -26,6 +26,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getUsers: (args) => ipcRenderer.invoke('auth:getUsers', args),
     createAdmin: (args) => ipcRenderer.invoke('auth:createAdmin', args),
     deleteUser: (args) => ipcRenderer.invoke('auth:deleteUser', args),
+    requestChangePasswordOtp: (args) => ipcRenderer.invoke('auth:request-change-password-otp', args),
+    confirmChangePassword: (args) => ipcRenderer.invoke('auth:confirm-change-password', args),
+    requestPasswordResetOtp: () => ipcRenderer.invoke('auth:request-password-reset-otp'),
+    confirmPasswordReset: (args) => ipcRenderer.invoke('auth:confirm-password-reset', args),
   },
   packages: {
     getAll: (args) => ipcRenderer.invoke('packages:getAll', args),
@@ -122,6 +126,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     sendVerificationCode: (chatId) => ipcRenderer.invoke('backup:sendVerificationCode', chatId),
     confirmVerificationCode: (code) => ipcRenderer.invoke('backup:confirmVerificationCode', code),
     disconnectTelegram: () => ipcRenderer.invoke('backup:disconnectTelegram'),
+    requestTelegramDisconnectOtp: () => ipcRenderer.invoke('backup:request-telegram-disconnect-otp'),
+    confirmTelegramDisconnect: (payload) => ipcRenderer.invoke('backup:confirm-telegram-disconnect', payload),
   },
   print: {
     receipt: (args) => ipcRenderer.invoke('print:receipt', args),

@@ -6,6 +6,7 @@ import { useTemplates } from './hooks/useTemplates';
 import { useBackup } from './hooks/useBackup';
 import { useTelegram } from './hooks/useTelegram';
 import { useReceiptBranding } from './hooks/useReceiptBranding';
+import { useOwnerSecurity } from './hooks/useOwnerSecurity';
 import { SettingsHeader } from './components/SettingsHeader';
 import { SettingsTabBar } from './components/SettingsTabBar';
 import { StaffReadOnlyBanner } from './components/StaffReadOnlyBanner';
@@ -34,13 +35,17 @@ const SettingsPage = () => {
   const backupHook = useBackup({ user, isOwner, fetchPackages: packagesHook.fetchPackages });
   const telegramHook = useTelegram({ isOwner });
   const receiptBrandingHook = useReceiptBranding({ isOwner });
+  const ownerSecurityHook = useOwnerSecurity({ user, isOwner });
 
   useEffect(() => {
     packagesHook.fetchPackages();
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'staff' && isOwner) staffHook.fetchStaff();
+    if (activeTab === 'staff' && isOwner) {
+      staffHook.fetchStaff();
+      ownerSecurityHook.refreshTelegramLink();
+    }
     if (activeTab === 'whatsapp') templatesHook.fetchWaTemplates();
     if (activeTab === 'receipt' && isOwner) receiptBrandingHook.fetchReceiptBranding();
     if (activeTab === 'backup') {
@@ -57,7 +62,9 @@ const SettingsPage = () => {
 
       {activeTab === 'packages' && <PackagesTab packagesHook={packagesHook} isOwner={isOwner} />}
       {activeTab === 'backup' && <BackupTab backupHook={backupHook} telegramHook={telegramHook} isOwner={isOwner} />}
-      {activeTab === 'staff' && isOwner && <StaffTab staffHook={staffHook} isOwner={isOwner} />}
+      {activeTab === 'staff' && isOwner && (
+        <StaffTab staffHook={staffHook} ownerSecurityHook={ownerSecurityHook} isOwner={isOwner} />
+      )}
       {activeTab === 'whatsapp' && <WhatsAppTab templatesHook={templatesHook} />}
       {activeTab === 'receipt' && isOwner && (
         <ReceiptBrandingTab receiptBrandingHook={receiptBrandingHook} isOwner={isOwner} />

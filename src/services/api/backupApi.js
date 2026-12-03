@@ -19,4 +19,6 @@ export const backupApi = {
   sendVerificationCode: (...args) => window.electronAPI.backup.sendVerificationCode(...args),
   confirmVerificationCode: (...args) => window.electronAPI.backup.confirmVerificationCode(...args),
   disconnectTelegram: (...args) => window.electronAPI.backup.disconnectTelegram(...args),
+  requestTelegramDisconnectOtp: (...args) => window.electronAPI.backup.requestTelegramDisconnectOtp(...args),
+  confirmTelegramDisconnect: (...args) => window.electronAPI.backup.confirmTelegramDisconnect(...args),
 };

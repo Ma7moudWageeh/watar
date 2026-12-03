@@ -37,3 +37,20 @@ ipcMain.handle('auth:createAdmin', async (event, { fullName, username, password,
 ipcMain.handle('auth:deleteUser', async (event, { id, requestingRole }) => {
   return getContainer().services.auth.deleteUser({ id, requestingRole });
 });
+
+// Owner Password Security (Telegram 2FA OTP)
+ipcMain.handle('auth:request-change-password-otp', async (_event, payload = {}) => {
+  return getContainer().services.ownerPasswordSecurity.requestChangePasswordOtp(payload);
+});
+
+ipcMain.handle('auth:confirm-change-password', async (_event, payload = {}) => {
+  return getContainer().services.ownerPasswordSecurity.confirmChangePassword(payload);
+});
+
+ipcMain.handle('auth:request-password-reset-otp', async () => {
+  return getContainer().services.ownerPasswordSecurity.requestPasswordResetOtp();
+});
+
+ipcMain.handle('auth:confirm-password-reset', async (_event, payload = {}) => {
+  return getContainer().services.ownerPasswordSecurity.confirmPasswordReset(payload);
+});

@@ -18,6 +18,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { formatDateTime } from '../utils/settingsCalculations';
+import { TelegramDisconnectModal } from '../components/TelegramDisconnectModal';
 
 export function BackupTab({
   backupHook,
@@ -59,6 +60,15 @@ export function BackupTab({
     handleSendVerificationCode,
     handleConfirmVerificationCode,
     handleDisconnectTelegram,
+    handleOpenDisconnectModal,
+    handleConfirmDisconnect,
+    handleCloseDisconnectModal,
+    disconnectModalOpen,
+    disconnectOtpCode,
+    setDisconnectOtpCode,
+    disconnectCooldown,
+    disconnectMaskedChatId,
+    disconnectError,
     handleToggleAutoSync,
     handleTestTelegramBackup,
   } = telegramHook;
@@ -595,6 +605,19 @@ export function BackupTab({
           </button>
         </div>
       )}
+
+      <TelegramDisconnectModal
+        isOpen={Boolean(disconnectModalOpen)}
+        otpCode={disconnectOtpCode || ''}
+        setOtpCode={setDisconnectOtpCode}
+        cooldownSeconds={disconnectCooldown || 0}
+        maskedChatId={disconnectMaskedChatId || ''}
+        busy={Boolean(isDisconnecting)}
+        error={disconnectError || ''}
+        onResendOtp={handleOpenDisconnectModal || handleDisconnectTelegram}
+        onConfirm={handleConfirmDisconnect}
+        onClose={handleCloseDisconnectModal}
+      />
     </div>
   );
 }

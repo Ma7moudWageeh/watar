@@ -20,6 +20,8 @@ export default function LoginPage() {
     resetStep,
     setResetStep,
     resetData,
+    resetCooldown,
+    resetMaskedChatId,
     resetError,
     setResetError,
     resetLoading,
@@ -28,7 +30,7 @@ export default function LoginPage() {
     openReset,
     closeReset,
     handleLoginSubmit,
-    handleVerifyPin,
+    handleSendRecoveryOtp,
     handleResetSubmit,
   } = useLogin({ login, navigate });
 
@@ -118,12 +120,14 @@ export default function LoginPage() {
         resetStep={resetStep}
         setResetStep={setResetStep}
         resetData={resetData}
+        resetCooldown={resetCooldown}
+        resetMaskedChatId={resetMaskedChatId}
         resetError={resetError}
         setResetError={setResetError}
         resetLoading={resetLoading}
         handleResetChange={handleResetChange}
         closeReset={closeReset}
-        handleVerifyPin={handleVerifyPin}
+        handleSendRecoveryOtp={handleSendRecoveryOtp}
         handleResetSubmit={handleResetSubmit}
       />
     </div>

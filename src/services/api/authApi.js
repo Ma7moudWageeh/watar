@@ -8,4 +8,8 @@ export const authApi = {
   getUsers: (...args) => window.electronAPI.auth.getUsers(...args),
   createAdmin: (...args) => window.electronAPI.auth.createAdmin(...args),
   deleteUser: (...args) => window.electronAPI.auth.deleteUser(...args),
+  requestChangePasswordOtp: (...args) => window.electronAPI.auth.requestChangePasswordOtp(...args),
+  confirmChangePassword: (...args) => window.electronAPI.auth.confirmChangePassword(...args),
+  requestPasswordResetOtp: (...args) => window.electronAPI.auth.requestPasswordResetOtp(...args),
+  confirmPasswordReset: (...args) => window.electronAPI.auth.confirmPasswordReset(...args),
 };

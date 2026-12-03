@@ -69,6 +69,14 @@ ipcMain.handle('backup:disconnectTelegram', async () => {
   return getContainer().services.telegramConfig.disconnectTelegram();
 });
 
+ipcMain.handle('backup:request-telegram-disconnect-otp', async () => {
+  return getContainer().services.telegramConfig.requestTelegramDisconnectOtp();
+});
+
+ipcMain.handle('backup:confirm-telegram-disconnect', async (_event, payload = {}) => {
+  return getContainer().services.telegramConfig.confirmTelegramDisconnect(payload);
+});
+
 ipcMain.handle('backup:testTelegram', async (_event, data = {}) => {
   return getContainer().services.telegramConfig.testTelegram(data);
 });

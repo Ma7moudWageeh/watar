@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { backupApi, systemApi } from '../../../services/api';
 
 export function useTelegram({ isOwner }) {
@@ -16,6 +16,19 @@ export function useTelegram({ isOwner }) {
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [telegramMsg, setTelegramMsg] = useState({ type: '', text: '' });
+  const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
+  const [disconnectOtpCode, setDisconnectOtpCode] = useState('');
+  const [disconnectCooldown, setDisconnectCooldown] = useState(0);
+  const [disconnectMaskedChatId, setDisconnectMaskedChatId] = useState('');
+  const [disconnectError, setDisconnectError] = useState('');
+
+  useEffect(() => {
+    if (disconnectCooldown <= 0) return undefined;
+    const timer = setInterval(() => {
+      setDisconnectCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [disconnectCooldown]);
 
   const fetchTelegramConfig = async () => {
     try {
@@ -102,30 +115,71 @@ export function useTelegram({ isOwner }) {
     }
   };
 
-  const handleDisconnectTelegram = async () => {
+  const handleOpenDisconnectModal = async () => {
     if (!isOwner) return;
+    setDisconnectError('');
+    setDisconnectOtpCode('');
+    setDisconnectModalOpen(true);
     setIsDisconnecting(true);
-    setTelegramMsg({ type: '', text: '' });
     try {
-      const res = await backupApi.disconnectTelegram();
+      const res = await backupApi.requestTelegramDisconnectOtp();
       if (res?.success) {
-        setTelegramConfig((prev) => ({
-          ...prev,
-          verified: false,
-          enabled: false,
-        }));
-        setOtpSent(false);
-        setOtpCode('');
-        setTelegramMsg({ type: 'success', text: 'Telegram account disconnected.' });
-        setTimeout(() => setTelegramMsg({ type: '', text: '' }), 4000);
+        setDisconnectCooldown(res.cooldownSeconds || 60);
+        setDisconnectMaskedChatId(res.maskedChatId || '');
       } else {
-        setTelegramMsg({ type: 'error', text: res?.error || 'Failed to disconnect.' });
+        if (res?.cooldownSeconds) setDisconnectCooldown(res.cooldownSeconds);
+        setDisconnectError(res?.error || 'Could not send disconnect verification code.');
       }
     } catch (err) {
-      setTelegramMsg({ type: 'error', text: err.message || 'Failed to disconnect.' });
+      setDisconnectError(err?.message || 'Could not send disconnect verification code.');
     } finally {
       setIsDisconnecting(false);
     }
+  };
+
+  const handleConfirmDisconnect = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!isOwner) return;
+    setDisconnectError('');
+    if (!/^\d{6}$/.test(disconnectOtpCode.trim())) {
+      setDisconnectError('Enter the 6-digit verification code from Telegram.');
+      return;
+    }
+    setIsDisconnecting(true);
+    try {
+      const res = await backupApi.confirmTelegramDisconnect({ otpCode: disconnectOtpCode.trim() });
+      if (res?.success) {
+        setTelegramConfig((prev) => ({
+          ...prev,
+          chatId: '',
+          verified: false,
+          enabled: false,
+        }));
+        setDisconnectModalOpen(false);
+        setDisconnectOtpCode('');
+        setDisconnectCooldown(0);
+        setOtpSent(false);
+        setOtpCode('');
+        setTelegramMsg({ type: 'success', text: 'Telegram account verified and disconnected.' });
+        setTimeout(() => setTelegramMsg({ type: '', text: '' }), 4000);
+      } else {
+        setDisconnectError(res?.error || 'Invalid or expired verification code.');
+      }
+    } catch (err) {
+      setDisconnectError(err?.message || 'Failed to disconnect.');
+    } finally {
+      setIsDisconnecting(false);
+    }
+  };
+
+  const handleCloseDisconnectModal = () => {
+    setDisconnectModalOpen(false);
+    setDisconnectOtpCode('');
+    setDisconnectError('');
+  };
+
+  const handleDisconnectTelegram = async () => {
+    await handleOpenDisconnectModal();
   };
 
   const handleToggleAutoSync = async () => {
@@ -187,6 +241,15 @@ export function useTelegram({ isOwner }) {
     handleSendVerificationCode,
     handleConfirmVerificationCode,
     handleDisconnectTelegram,
+    handleOpenDisconnectModal,
+    handleConfirmDisconnect,
+    handleCloseDisconnectModal,
+    disconnectModalOpen,
+    disconnectOtpCode,
+    setDisconnectOtpCode,
+    disconnectCooldown,
+    disconnectMaskedChatId,
+    disconnectError,
     handleToggleAutoSync,
     handleTestTelegramBackup,
   };

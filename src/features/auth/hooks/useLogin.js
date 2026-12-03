@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { authApi } from '../../../services/api/authApi';
 
 export function useLogin({ login, navigate }) {
@@ -9,9 +9,19 @@ export function useLogin({ login, navigate }) {
 
   const [showReset, setShowReset] = useState(false);
   const [resetStep, setResetStep] = useState(1);
-  const [resetData, setResetData] = useState({ username: '', masterPin: '', newPassword: '', confirmPassword: '' });
+  const [resetData, setResetData] = useState({ otpCode: '', newPassword: '', confirmPassword: '' });
+  const [resetCooldown, setResetCooldown] = useState(0);
+  const [resetMaskedChatId, setResetMaskedChatId] = useState('');
   const [resetError, setResetError] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return undefined;
+    const timer = setInterval(() => {
+      setResetCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resetCooldown]);
 
   const handleLoginChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -31,7 +41,9 @@ export function useLogin({ login, navigate }) {
     setShowReset(false);
     setResetStep(1);
     setResetError('');
-    setResetData({ username: '', masterPin: '', newPassword: '', confirmPassword: '' });
+    setResetCooldown(0);
+    setResetMaskedChatId('');
+    setResetData({ otpCode: '', newPassword: '', confirmPassword: '' });
   };
 
   const handleLoginSubmit = async (e) => {
@@ -55,64 +67,68 @@ export function useLogin({ login, navigate }) {
     }
   };
 
-  const handleVerifyPin = async (e) => {
-    e.preventDefault();
+  const handleSendRecoveryOtp = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
     setResetError('');
-    if (!resetData.username || !resetData.masterPin) {
-      setResetError('Username and Security PIN are required.');
-      return;
-    }
     setResetLoading(true);
-    const result = await authApi.verifyCredentialsPin({
-      username: resetData.username,
-      pin: resetData.masterPin,
-    });
-    setResetLoading(false);
-    if (result.error) {
-      setResetError(result.error);
-      return;
+    try {
+      const res = await authApi.requestPasswordResetOtp();
+      if (res?.success) {
+        setResetStep(2);
+        setResetCooldown(res.cooldownSeconds || 60);
+        setResetMaskedChatId(res.maskedChatId || '');
+      } else {
+        if (res?.cooldownSeconds) setResetCooldown(res.cooldownSeconds);
+        setResetError(res?.error || 'Could not send recovery code to Telegram.');
+      }
+    } catch (err) {
+      setResetError(err?.message || 'Could not send recovery code to Telegram.');
+    } finally {
+      setResetLoading(false);
     }
-    setResetStep(2);
   };
 
   const handleResetSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     setResetError('');
-    if (!resetData.newPassword) {
-      setResetError('New password is required.');
+
+    const cleanOtp = (resetData.otpCode || '').trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setResetError('Enter the 6-digit recovery code sent to your Telegram.');
+      return;
+    }
+    if (!resetData.newPassword || resetData.newPassword.length < 6) {
+      setResetError('New password must be at least 6 characters.');
       return;
     }
     if (resetData.newPassword !== resetData.confirmPassword) {
       setResetError('Passwords do not match.');
       return;
     }
+
     setResetLoading(true);
-    const result = await authApi.resetPassword({
-      username: resetData.username,
-      pin: resetData.masterPin,
-      newPassword: resetData.newPassword,
-    });
-    if (result.error) {
+    try {
+      const result = await authApi.confirmPasswordReset({
+        otpCode: cleanOtp,
+        newPassword: resetData.newPassword,
+        confirmPassword: resetData.confirmPassword,
+      });
+      if (!result?.success) {
+        setResetLoading(false);
+        setResetError(result?.error || 'Failed to reset owner password.');
+        return;
+      }
+
+      if (result.user) {
+        login(result.user);
+      }
       setResetLoading(false);
-      setResetError(result.error);
-      return;
+      closeReset();
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setResetLoading(false);
+      setResetError(err?.message || 'Failed to reset owner password.');
     }
-
-    // Seamless auto-login with new credentials
-    const loginResult = await authApi.login({
-      username: resetData.username,
-      password: resetData.newPassword,
-    });
-    setResetLoading(false);
-
-    if (loginResult.error) {
-      setResetError(loginResult.error);
-      return;
-    }
-
-    login(loginResult.user || result.user);
-    closeReset();
-    navigate('/dashboard', { replace: true });
   };
 
   return {
@@ -125,6 +141,8 @@ export function useLogin({ login, navigate }) {
     resetStep,
     setResetStep,
     resetData,
+    resetCooldown,
+    resetMaskedChatId,
     resetError,
     setResetError,
     resetLoading,
@@ -133,7 +151,7 @@ export function useLogin({ login, navigate }) {
     openReset,
     closeReset,
     handleLoginSubmit,
-    handleVerifyPin,
+    handleSendRecoveryOtp,
     handleResetSubmit,
   };
 }

@@ -91,9 +91,11 @@ function buildContainer() {
   const { createReceiptRepository } = require('../repositories/receipt.repo'); repos.receipt = createReceiptRepository(db);
   const { createReceiptService } = require('../services/receipt.service'); services.receipt = createReceiptService({ db, repos, clock, events, receiptBrandingService: services.receiptBranding });
   const { createBackupDataRepository } = require('../repositories/backupData.repo'); repos.backupData = createBackupDataRepository(db);
+  const { createOwnerSecurityOtpService } = require('../services/auth/ownerSecurityOtp.service'); services.ownerSecurityOtp = createOwnerSecurityOtpService({ repos });
+  const { createOwnerPasswordSecurityService } = require('../services/auth/ownerPasswordSecurity.service'); services.ownerPasswordSecurity = createOwnerPasswordSecurityService({ repos, otpService: services.ownerSecurityOtp });
   const { createBackupPaths } = require('../services/backup/backupPaths'); services.backupPaths = createBackupPaths({ platform });
   const { createZipBackupService } = require('../services/backup/zipBackup.service'); services.zipBackup = createZipBackupService({ db, repos, platform });
-  const { createTelegramConfigService } = require('../services/backup/telegramConfig.service'); services.telegramConfig = createTelegramConfigService({ db, repos, platform, zipBackupService: services.zipBackup, events });
+  const { createTelegramConfigService } = require('../services/backup/telegramConfig.service'); services.telegramConfig = createTelegramConfigService({ db, repos, platform, zipBackupService: services.zipBackup, ownerSecurityOtpService: services.ownerSecurityOtp, events });
   const { createTelegramQueueService } = require('../services/backup/telegramQueue.service'); services.telegramQueue = createTelegramQueueService({ repos, platform, events });
   const { createAutoBackupService } = require('../services/backup/autoBackup.service'); services.autoBackup = createAutoBackupService({ db, repos, platform, zipBackupService: services.zipBackup, events });
   const { createBackupScheduler } = require('../services/backup/backupScheduler'); services.backupScheduler = createBackupScheduler({ autoBackupService: services.autoBackup, telegramQueueService: services.telegramQueue, events });

@@ -461,11 +461,16 @@ describe('Phase S2.3: LicenseApiClient & LicenseService Integration', () => {
     events.on(events.EVENTS.TELEGRAM_LINK_CHANGED, listener);
 
     try {
+      let capturedDisconnectCode = '';
       const tgService = createTelegramConfigService({
         repos,
         events,
         telegramClient: {
-          sendMessage: async () => ({ success: true }),
+          sendMessage: async ({ text } = {}) => {
+            const m = String(text || '').match(/\*(\d{6})\*/);
+            if (m) capturedDisconnectCode = m[1];
+            return { success: true };
+          },
           sendBackupToTelegram: async () => ({ success: true }),
         },
       });
@@ -479,7 +484,13 @@ describe('Phase S2.3: LicenseApiClient & LicenseService Integration', () => {
       expect(heartbeatBodies.length).toBeGreaterThanOrEqual(1);
       expect(heartbeatBodies[heartbeatBodies.length - 1].telegram_chat_id).toBe('555111222');
 
-      await tgService.disconnectTelegram();
+      const blocked = await tgService.disconnectTelegram();
+      expect(blocked.success).toBe(false);
+      expect(blocked.code).toBe('OTP_REQUIRED');
+
+      const otpReq = await tgService.requestTelegramDisconnectOtp();
+      expect(otpReq.success).toBe(true);
+      await tgService.confirmTelegramDisconnect({ otpCode: capturedDisconnectCode });
       await new Promise((r) => setTimeout(r, 20));
       expect(heartbeatBodies[heartbeatBodies.length - 1].telegram_chat_id).toBeNull();
     } finally {
