@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.license-daily-alerts]
 verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false
