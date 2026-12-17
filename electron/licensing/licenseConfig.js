@@ -6,6 +6,7 @@
  * NEVER place private signing keys in client code.
  */
 const DEFAULT_PUBLIC_KEY_SPKI_PEM = (
+  process.env.WATAR_LICENSE_PUBLIC_KEY ||
   process.env.GYMPRO_LICENSE_PUBLIC_KEY ||
   [
     '-----BEGIN PUBLIC KEY-----',
@@ -48,13 +49,13 @@ function getSupabaseConfig(override = {}) {
   const url = String(
     override.supabaseUrl !== undefined
       ? override.supabaseUrl
-      : (process.env.GYMPRO_SUPABASE_URL || process.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL),
+      : (process.env.WATAR_SUPABASE_URL || process.env.GYMPRO_SUPABASE_URL || process.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL),
   ).trim().replace(/\/+$/, '');
 
   const anonKey = String(
     override.supabaseAnonKey !== undefined
       ? override.supabaseAnonKey
-      : (process.env.GYMPRO_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY),
+      : (process.env.WATAR_SUPABASE_ANON_KEY || process.env.GYMPRO_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY),
   ).trim();
 
   return { url, anonKey };

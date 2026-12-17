@@ -178,10 +178,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
     activate: (payload) => ipcRenderer.invoke('license:activate', payload),
     heartbeat: (payload) => ipcRenderer.invoke('license:heartbeat', payload),
     getOwnerBanner: (args) => ipcRenderer.invoke('license:get-owner-banner', args),
+    getAdminMessages: (args) => ipcRenderer.invoke('license:get-admin-messages', args),
+    markAdminMessageRead: (id) => ipcRenderer.invoke('license:mark-admin-message-read', id),
+    dismissAdminBanner: (id) => ipcRenderer.invoke('license:dismiss-admin-banner', id),
     onStatusChanged: (callback) => {
       const listener = (_e, data) => callback(data);
       ipcRenderer.on('license:status-changed', listener);
       return () => ipcRenderer.removeListener('license:status-changed', listener);
+    },
+    onMessagesUpdated: (callback) => {
+      const listener = (_e, data) => callback(data);
+      ipcRenderer.on('license:messages-updated', listener);
+      return () => ipcRenderer.removeListener('license:messages-updated', listener);
     },
   },
 });

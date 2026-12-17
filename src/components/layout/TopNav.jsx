@@ -19,17 +19,22 @@ const TopNav = () => {
     notificationOpen,
     setNotificationOpen,
     unreadCount,
-    activeNotices,
+    totalVisibleItems,
     isUpdateVisible,
     isReleaseVisible,
-    updateDownloaded,
-    updateInfo,
-    updateProgress,
+    updaterStatus,
+    updaterVersion,
+    updaterPercent,
+    updaterError,
+    adminMessages,
+    readAdminMessageIds,
     latestRelease,
     toggleNotificationDropdown,
     handleClearAll,
     handleDownloadUpdate,
     handleInstallUpdate,
+    handleRetryUpdate,
+    handleMarkAdminMessageRead,
   } = useTopNavNotifications();
 
   const handleOpenReleaseModal = (version) => {
@@ -49,16 +54,21 @@ const TopNav = () => {
         <div className="flex-1" />
 
         <div className="flex items-center space-x-5">
-          {/* System Updates & Releases Bell */}
+          {/* System Updates, Admin Messages & Releases Bell */}
           <div className="relative" ref={notificationRef}>
             <button
+              type="button"
               onClick={toggleNotificationDropdown}
               className="relative p-2 text-[#868989] hover:text-white hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
               title="System Notices and Updates"
+              aria-label="System Notices and Updates"
             >
               <Bell className="w-5 h-5" strokeWidth={2} />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#CCFF00] text-[#111111] text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161717] watar-numeric">
+                <span
+                  data-testid="bell-badge"
+                  className="absolute -top-1 -right-1 bg-[#CCFF00] text-[#111111] text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161717] watar-numeric"
+                >
                   {unreadCount}
                 </span>
               )}
@@ -66,16 +76,21 @@ const TopNav = () => {
 
             <NotificationsDropdown
               isOpen={notificationOpen}
-              activeNotices={activeNotices}
+              totalVisibleItems={totalVisibleItems}
               isUpdateVisible={isUpdateVisible}
               isReleaseVisible={isReleaseVisible}
-              updateDownloaded={updateDownloaded}
-              updateInfo={updateInfo}
-              updateProgress={updateProgress}
+              updaterStatus={updaterStatus}
+              updaterVersion={updaterVersion}
+              updaterPercent={updaterPercent}
+              updaterError={updaterError}
+              adminMessages={adminMessages}
+              readAdminMessageIds={readAdminMessageIds}
               latestRelease={latestRelease}
               handleClearAll={handleClearAll}
               handleDownloadUpdate={handleDownloadUpdate}
               handleInstallUpdate={handleInstallUpdate}
+              handleRetryUpdate={handleRetryUpdate}
+              handleMarkAdminMessageRead={handleMarkAdminMessageRead}
               handleOpenReleaseModal={handleOpenReleaseModal}
             />
           </div>
@@ -93,9 +108,11 @@ const TopNav = () => {
               </p>
             </div>
             <button
+              type="button"
               onClick={handleLogout}
               className="p-2 text-[#868989] hover:text-[#F43F5E] hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
               title="Logout"
+              aria-label="Logout"
             >
               <LogOut className="w-5 h-5" strokeWidth={2} />
             </button>

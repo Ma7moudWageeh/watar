@@ -1,86 +1,59 @@
 import { useState, useEffect, useRef } from 'react';
-import { updaterApi } from '../../services/api/updaterApi';
 import { CHANGELOG_DATA } from '../../data/changelog';
+import { useUpdater } from '../../context/UpdaterContext';
+import { useAdminMessages } from '../../context/AdminMessagesContext';
+
+const CLEARED_KEY = 'watar_cleared_system_notices';
+const VIEWED_KEY = 'watar_viewed_system_notices';
+
+function readStoredIds(key, legacyKey) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || (legacyKey ? localStorage.getItem(legacyKey) : null) || '[]');
+  } catch {
+    return [];
+  }
+}
 
 export function useTopNavNotifications() {
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [updateInfo, setUpdateInfo] = useState(null);
-  const [updateProgress, setUpdateProgress] = useState(null);
-  const [updateDownloaded, setUpdateDownloaded] = useState(false);
   const notificationRef = useRef(null);
 
-  useEffect(() => {
-    updaterApi.onUpdateAvailable?.((info) => {
-      setUpdateInfo(info);
-    });
-    updaterApi.onDownloadProgress?.((progress) => {
-      setUpdateProgress(progress.percent);
-    });
-    updaterApi.onUpdateDownloaded?.(() => {
-      setUpdateDownloaded(true);
-    });
-    updaterApi.check?.();
-  }, []);
+  const updater = useUpdater();
+  const adminMessages = useAdminMessages();
 
   const latestRelease = CHANGELOG_DATA?.[0] || {
     version: '1.0.0',
-    title: 'الثيم الرمادي الداكن العصري، توحيد الصلاحيات وحماية البيانات المالية',
-    releaseDate: 'نوفمبر 2026',
+    title: 'الإصدار الرسمي الأول لنظام WATAR لإدارة الجيمات والأندية الرياضية',
+    releaseDate: 'ديسمبر 2026',
   };
 
-  const [clearedNotices, setClearedNotices] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem('watar_cleared_system_notices') ||
-        localStorage.getItem('gym_cleared_system_notices') ||
-        '[]'
-      );
-    } catch {
-      return [];
-    }
-  });
+  const [clearedNotices, setClearedNotices] = useState(() =>
+    readStoredIds(CLEARED_KEY, 'gym_cleared_system_notices'),
+  );
+  const [viewedNotices, setViewedNotices] = useState(() =>
+    readStoredIds(VIEWED_KEY, 'gym_viewed_system_notices'),
+  );
 
-  const [viewedNotices, setViewedNotices] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem('watar_viewed_system_notices') ||
-        localStorage.getItem('gym_viewed_system_notices') ||
-        '[]'
-      );
-    } catch {
-      return [];
-    }
-  });
-
-  const isUpdateVisible = updateInfo && !clearedNotices.includes('system_update');
   const releaseNoticeId = `release_v${latestRelease.version}`;
+  const isUpdateVisible = updater.hasActiveUpdate;
   const isReleaseVisible = !clearedNotices.includes(releaseNoticeId);
 
-  const activeNotices = [];
-  if (isUpdateVisible) {
-    activeNotices.push({
-      id: 'system_update',
-      type: 'update',
-      title: updateDownloaded ? 'Update Ready to Install' : `Update Available (v${updateInfo?.version || 'New'})`,
-      desc: updateDownloaded ? 'Update downloaded. Restart the app to apply.' : 'A new official version of WATAR is ready.',
-      isDownloaded: updateDownloaded,
-      progress: updateProgress,
-    });
-  }
-  if (isReleaseVisible) {
-    activeNotices.push({
-      id: releaseNoticeId,
-      type: 'release',
-      version: latestRelease.version,
-      title: `Official Release v${latestRelease.version}`,
-      desc: `${latestRelease.title} (${latestRelease.releaseDate})`,
-      categories: latestRelease.categories || [],
-    });
-  }
+  const visibleAdminMessages = adminMessages.messages || [];
+  const readAdminMessageIds = adminMessages.readIds || [];
+  const unreadAdminCount = adminMessages.unreadCount || 0;
 
-  const unreadCount = notificationOpen
-    ? 0
-    : activeNotices.filter((n) => !viewedNotices.includes(n.id)).length;
+  const totalVisibleItems =
+    (isUpdateVisible ? 1 : 0) +
+    visibleAdminMessages.length +
+    (isReleaseVisible ? 1 : 0);
+
+  const unviewedReleaseCount =
+    isReleaseVisible && !viewedNotices.includes(releaseNoticeId) ? 1 : 0;
+
+  const unreadCount =
+    (isUpdateVisible ? 1 : 0) +
+    unreadAdminCount +
+    (notificationOpen ? 0 : unviewedReleaseCount);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -97,12 +70,12 @@ export function useTopNavNotifications() {
   const toggleNotificationDropdown = () => {
     const willOpen = !notificationOpen;
     setNotificationOpen(willOpen);
-    if (willOpen) {
-      const currentIds = activeNotices.map((n) => n.id);
+    if (willOpen && isReleaseVisible) {
       setViewedNotices((prev) => {
-        const next = Array.from(new Set([...prev, ...currentIds]));
+        if (prev.includes(releaseNoticeId)) return prev;
+        const next = [...prev, releaseNoticeId];
         try {
-          localStorage.setItem('watar_viewed_system_notices', JSON.stringify(next));
+          localStorage.setItem(VIEWED_KEY, JSON.stringify(next));
         } catch {}
         return next;
       });
@@ -110,20 +83,16 @@ export function useTopNavNotifications() {
   };
 
   const handleClearAll = () => {
-    const allIds = activeNotices.map((n) => n.id);
-    const next = Array.from(new Set([...clearedNotices, ...allIds]));
-    setClearedNotices(next);
-    try {
-      localStorage.setItem('watar_cleared_system_notices', JSON.stringify(next));
-    } catch {}
-  };
-
-  const handleDownloadUpdate = () => {
-    updaterApi.download?.();
-  };
-
-  const handleInstallUpdate = () => {
-    updaterApi.quitAndInstall?.();
+    if (isReleaseVisible) {
+      const next = Array.from(new Set([...clearedNotices, releaseNoticeId]));
+      setClearedNotices(next);
+      try {
+        localStorage.setItem(CLEARED_KEY, JSON.stringify(next));
+      } catch {}
+    }
+    if (unreadAdminCount > 0) {
+      void adminMessages.markAllRead();
+    }
   };
 
   return {
@@ -131,16 +100,21 @@ export function useTopNavNotifications() {
     notificationOpen,
     setNotificationOpen,
     unreadCount,
-    activeNotices,
+    totalVisibleItems,
     isUpdateVisible,
     isReleaseVisible,
-    updateDownloaded,
-    updateInfo,
-    updateProgress,
+    updaterStatus: updater.status,
+    updaterVersion: updater.version,
+    updaterPercent: updater.percent,
+    updaterError: updater.error,
+    adminMessages: visibleAdminMessages,
+    readAdminMessageIds,
     latestRelease,
     toggleNotificationDropdown,
     handleClearAll,
-    handleDownloadUpdate,
-    handleInstallUpdate,
+    handleDownloadUpdate: updater.downloadUpdate,
+    handleInstallUpdate: updater.installUpdate,
+    handleRetryUpdate: updater.retryDownload,
+    handleMarkAdminMessageRead: adminMessages.markRead,
   };
 }

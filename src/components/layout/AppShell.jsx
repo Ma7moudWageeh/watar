@@ -4,25 +4,32 @@ import Sidebar from './Sidebar';
 import TopNav from './TopNav';
 import WhatsNewModal from '../modals/WhatsNewModal';
 import OwnerLicenseBanner from '../OwnerLicenseBanner';
+import AdminUrgentBanner from '../AdminUrgentBanner';
 import packageJson from '../../../package.json';
 
-const LAST_SEEN_KEY = 'watar_last_seen_version';
-const LEGACY_LAST_SEEN_KEY = 'alpha_gym_last_seen_version';
+export const LAST_SEEN_KEY = 'watar_last_seen_version';
+
+export function resolveWhatsNewStartup(storage, currentAppVersion) {
+  const existing = storage.getItem(LAST_SEEN_KEY);
+  if (!existing) {
+    storage.setItem(LAST_SEEN_KEY, currentAppVersion);
+    return false;
+  }
+  return existing !== currentAppVersion;
+}
 
 const AppShell = () => {
   const [showWhatsNew, setShowWhatsNew] = useState(false);
   const currentAppVersion = packageJson.version;
 
   useEffect(() => {
-    const lastSeenVersion = localStorage.getItem(LAST_SEEN_KEY) || localStorage.getItem(LEGACY_LAST_SEEN_KEY);
-    if (lastSeenVersion !== currentAppVersion) {
+    if (resolveWhatsNewStartup(localStorage, currentAppVersion)) {
       setShowWhatsNew(true);
     }
   }, [currentAppVersion]);
 
   const handleDismiss = () => {
     localStorage.setItem(LAST_SEEN_KEY, currentAppVersion);
-    localStorage.removeItem(LEGACY_LAST_SEEN_KEY);
     setShowWhatsNew(false);
   };
 
@@ -32,6 +39,7 @@ const AppShell = () => {
       <TopNav />
       <main className="ml-64 pt-24 pb-8 px-8 min-h-screen">
         <div className="max-w-7xl mx-auto space-y-6">
+          <AdminUrgentBanner />
           <OwnerLicenseBanner />
           <Outlet />
         </div>

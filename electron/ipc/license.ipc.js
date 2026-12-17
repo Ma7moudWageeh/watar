@@ -22,3 +22,18 @@ ipcMain.handle('license:get-owner-banner', async (_event, args = {}) => {
     : (args && typeof args === 'object' ? (args.role ?? args.userRole) : undefined);
   return getContainer().services.license.getOwnerBanner(role);
 });
+
+ipcMain.handle('license:get-admin-messages', async (_event, args = {}) => {
+  const role = typeof args === 'string'
+    ? args
+    : (args && typeof args === 'object' ? (args.role ?? args.userRole) : undefined);
+  return getContainer().services.license.getAdminMessages(role);
+});
+
+ipcMain.handle('license:mark-admin-message-read', async (_event, id) => {
+  return getContainer().services.license.markAdminMessageRead(id);
+});
+
+ipcMain.handle('license:dismiss-admin-banner', async (_event, id) => {
+  return getContainer().services.license.dismissAdminBanner(id);
+});

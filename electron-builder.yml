@@ -43,5 +43,5 @@ nsis:
 publish:
   provider: github
   owner: "Ma7moudWageeh"
-  repo: "gym-pro"
+  repo: "watar"
   releaseType: release

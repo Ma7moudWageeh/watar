@@ -1,6 +1,8 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { AuthContext } from './context/AuthContext';
+import { UpdaterProvider } from './context/UpdaterContext';
+import { AdminMessagesProvider } from './context/AdminMessagesContext';
 import SetupWizard from './pages/SetupWizard';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -103,25 +105,29 @@ function App() {
   }, []);
 
   return (
-    <AppGate>
-      <UpdateNotification />
-      <Routes>
-        <Route path="/" element={<AppEntry />} />
-        <Route path="/setup" element={<SetupWizard />} />
-        <Route path="/login" element={<Login />} />
-        
-        {/* Protected App Shell Routes */}
-        <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/clients" element={<Clients />} />
-          <Route path="/clients/:id" element={<ClientProfile />} />
-          <Route path="/reports" element={<OwnerRoute><Reports /></OwnerRoute>} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-        
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppGate>
+    <UpdaterProvider>
+      <AdminMessagesProvider>
+        <AppGate>
+          <UpdateNotification />
+          <Routes>
+            <Route path="/" element={<AppEntry />} />
+            <Route path="/setup" element={<SetupWizard />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Protected App Shell Routes */}
+            <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/clients" element={<Clients />} />
+              <Route path="/clients/:id" element={<ClientProfile />} />
+              <Route path="/reports" element={<OwnerRoute><Reports /></OwnerRoute>} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+            
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AppGate>
+      </AdminMessagesProvider>
+    </UpdaterProvider>
   );
 }
 

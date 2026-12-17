@@ -11,7 +11,7 @@ try {
 const TOKEN = process.env.GH_TOKEN;
 if (!process.env.GH_TOKEN) { console.error('GH_TOKEN environment variable is required'); process.exit(1); }
 const OWNER = 'Ma7moudWageeh';
-const REPO = 'gym-pro';
+const REPO = 'watar';
 const TAG = 'v1.0.0';
 const VERSION = '1.0.0';
 
@@ -54,7 +54,7 @@ function uploadAsset(uploadUrlTemplate, filePath, contentType) {
       method: 'POST',
       headers: {
         'Authorization': `token ${TOKEN}`,
-        'User-Agent': 'AlphaGymReleasePublisher',
+        'User-Agent': 'WatarReleasePublisher',
         'Content-Type': contentType,
         'Content-Length': stat.size,
       },
@@ -110,20 +110,17 @@ async function main() {
       method: 'POST',
       headers: {
         'Authorization': `token ${TOKEN}`,
-        'User-Agent': 'AlphaGymReleasePublisher',
+        'User-Agent': 'WatarReleasePublisher',
         'Content-Type': 'application/json',
       }
     }, JSON.stringify({
       tag_name: TAG,
-      name: `Gym Pro v${VERSION}`,
-      body: `### What's New in v1.0.8:
-- **Complete Color Synchronization Across UI**:
-  - **Birthday Today**: Refined Gold theme (\`yellow-400\`) across templates, avatar glow, and WhatsApp actions.
-  - **Expiring Soon**: Deep Orange theme (\`orange-500\`) applied across Settings, WhatsApp buttons, avatar frames, and Dashboard table widgets for clear contrast against Gold.
-  - **Expired**: Rose Red theme (\`rose-500\`) across badges, avatar glow, and notice buttons.
-  - **New Member (Day 1)**: Pure White theme (\`text-white\`) replacing legacy green.
-  - **Default Chat**: Emerald Green WhatsApp action reserved strictly for clean, unpopulated chats.
-- **Dashboard Synchronization**: Integrated the deep orange badge theme and non-templated default chat handlers into the Expiring Soon dashboard table.`,
+      name: `WATAR v${VERSION}`,
+      body: `### WATAR v${VERSION} - Official Release
+- Unified WATAR desktop gym management system with flat charcoal and Volt Lime interface.
+- Hybrid offline-first licensing with Ed25519 verification and automatic sync.
+- Multi-paper receipt printing (80mm, 58mm, A5, A4) with custom gym branding.
+- Automated local and Telegram ZIP backups with OTP protection.`,
       draft: true,
       prerelease: false,
     }));
@@ -132,9 +129,9 @@ async function main() {
   console.log(`Release ID: ${release.id}`);
 
   const files = [
-    { file: path.resolve('dist/installers/Gym-Pro-Setup-1.0.0.exe.blockmap'), type: 'application/octet-stream' },
+    { file: path.resolve(`dist/installers/WATAR-Setup-${VERSION}.exe.blockmap`), type: 'application/octet-stream' },
     { file: path.resolve('dist/installers/latest.yml'), type: 'text/yaml' },
-    { file: path.resolve('dist/installers/Gym-Pro-Setup-1.0.0.exe'), type: 'application/vnd.microsoft.portable-executable' },
+    { file: path.resolve(`dist/installers/WATAR-Setup-${VERSION}.exe`), type: 'application/vnd.microsoft.portable-executable' },
   ];
 
   for (const { file, type } of files) {
@@ -148,7 +145,7 @@ async function main() {
         method: 'DELETE',
         headers: {
           'Authorization': `token ${TOKEN}`,
-          'User-Agent': 'AlphaGymReleasePublisher',
+          'User-Agent': 'WatarReleasePublisher',
         }
       });
     }

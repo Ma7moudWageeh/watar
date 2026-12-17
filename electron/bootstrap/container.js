@@ -15,10 +15,20 @@ function createLicenseStack({ db, repos, electronMod }) {
   const licenseEvaluator = require('../licensing/licenseEvaluator');
   const { createLicenseApiClient } = require('../licensing/licenseApiClient');
   const { createLicenseService } = require('../licensing/licenseService');
+  const { createAdminMessagesStore } = require('../licensing/adminMessagesStore');
 
   const vaultStorage = createVaultStorage();
   const monotonicClock = createMonotonicClock({ vaultStorage });
   const apiClient = createLicenseApiClient();
+  const adminMessagesStore = createAdminMessagesStore({
+    getUserDataDir: () => {
+      try {
+        return electronMod?.app?.getPath?.('userData') || null;
+      } catch {
+        return null;
+      }
+    },
+  });
 
   return createLicenseService({
     vaultStorage,
@@ -26,6 +36,7 @@ function createLicenseStack({ db, repos, electronMod }) {
     monotonicClock,
     licenseEvaluator,
     apiClient,
+    adminMessagesStore,
     db,
     repos,
     getAppVersion: () => {
@@ -47,6 +58,20 @@ function broadcastLicenseStatus(electronMod, status) {
     for (const win of BrowserWindow.getAllWindows()) {
       if (win && !win.isDestroyed?.() && win.webContents && typeof win.webContents.send === 'function') {
         win.webContents.send('license:status-changed', safePayload);
+      }
+    }
+  } catch {
+    // Ignore broadcast errors during window close
+  }
+}
+
+function broadcastAdminMessagesUpdated(electronMod, payload) {
+  try {
+    const BrowserWindow = electronMod?.BrowserWindow;
+    if (!BrowserWindow || typeof BrowserWindow.getAllWindows !== 'function') return;
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (win && !win.isDestroyed?.() && win.webContents && typeof win.webContents.send === 'function') {
+        win.webContents.send('license:messages-updated', payload || { updatedAt: Date.now() });
       }
     }
   } catch {
@@ -107,6 +132,9 @@ function buildContainer() {
 
   if (services.license && typeof services.license.onStatusChange === 'function') {
     services.license.onStatusChange((status) => broadcastLicenseStatus(electronMod, status));
+  }
+  if (services.license && typeof services.license.onMessagesUpdated === 'function') {
+    services.license.onMessagesUpdated((payload) => broadcastAdminMessagesUpdated(electronMod, payload));
   }
 
   events.on(EVENTS.APP_LAUNCHED, () => {

@@ -4,11 +4,13 @@ const os = require('os');
 const { CLOCK_TICK_INTERVAL_MS, HEARTBEAT_INTERVAL_MS } = require('./licenseConfig');
 const { getOwnerBannerForRole } = require('./licenseEvaluator');
 const { queryLatestDbTimestampUtc, normalizeDbTimestampToIso } = require('./dbTimestampReader');
+const { createAdminMessagesStore } = require('./adminMessagesStore');
 
 function createLicenseService(deps = {}) {
   const {
     vaultStorage, tokenVerifier, monotonicClock, licenseEvaluator, apiClient,
     db, repos = {}, getAppVersion, deviceLabelProvider,
+    adminMessagesStore = createAdminMessagesStore(),
     clockIntervalMs = CLOCK_TICK_INTERVAL_MS,
     heartbeatIntervalMs = HEARTBEAT_INTERVAL_MS,
   } = deps;
@@ -21,6 +23,7 @@ function createLicenseService(deps = {}) {
   let pendingTelegramSync = { hasPending: false, chatId: undefined };
   let lastEmittedKey = null;
   const statusListeners = new Set();
+  const messageListeners = new Set();
 
   const resolveAppVersion = () => (typeof getAppVersion === 'function' ? String(getAppVersion() || '1.0.0') : '1.0.0');
 
@@ -228,6 +231,14 @@ function createLicenseService(deps = {}) {
       }
       const syncedClock = await monotonicClock.syncFromServer(nextVerified.payload.server_utc, { persist: false });
       cachedVault = await vaultStorage.saveLease({ leaseToken: res.data.token, signature: nextVerified.signature, clockState: syncedClock });
+      if (Array.isArray(res.data.messages) && adminMessagesStore) {
+        const synced = adminMessagesStore.syncFromHeartbeat(res.data.messages);
+        if (synced.changed || res.data.messages.length > 0) {
+          for (const fn of messageListeners) {
+            try { fn({ updatedAt: Date.now() }); } catch {}
+          }
+        }
+      }
       const status = evaluateSnapshot(cachedVault);
       notifyListeners(status, true);
       return { ok: true, status };
@@ -252,17 +263,23 @@ function createLicenseService(deps = {}) {
     if (typeof fn === 'function') statusListeners.add(fn);
     return () => statusListeners.delete(fn);
   }
+  function onMessagesUpdated(fn) {
+    if (typeof fn === 'function') messageListeners.add(fn);
+    return () => messageListeners.delete(fn);
+  }
+  const getAdminMessages = (role) => adminMessagesStore.getForRole(role);
+  const markAdminMessageRead = (id) => adminMessagesStore.markRead(id);
+  const dismissAdminBanner = (id) => adminMessagesStore.dismissBanner(id);
 
   async function shutdown() {
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-    if (initialized) {
-      try { await monotonicClock.flush(); } catch {}
-    }
+    if (initialized) { try { await monotonicClock.flush(); } catch {} }
   }
 
   return {
-    initialize, getStatus, getOwnerBanner, activate, heartbeat, syncTelegramChatId, onStatusChange, shutdown,
+    initialize, getStatus, getOwnerBanner, activate, heartbeat, syncTelegramChatId,
+    onStatusChange, onMessagesUpdated, getAdminMessages, markAdminMessageRead, dismissAdminBanner, shutdown,
   };
 }
 

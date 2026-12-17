@@ -15,6 +15,6 @@
     "shell:openExternal",
     "subscriptions:create","subscriptions:renew","subscriptions:freeze","subscriptions:unfreeze","subscriptions:checkIn","checkin:create","subscriptions:getHistory","subscriptions:update","subscriptions:delete",
     "updater:check","updater:download","updater:quitAndInstall",
-    "license:get-status","license:activate","license:heartbeat","license:get-owner-banner"
+    "license:get-status","license:activate","license:heartbeat","license:get-owner-banner","license:get-admin-messages","license:mark-admin-message-read","license:dismiss-admin-banner"
   ]
 }
