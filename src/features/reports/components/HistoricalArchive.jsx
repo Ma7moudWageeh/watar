@@ -57,68 +57,62 @@ export default function HistoricalArchive() {
 
       {monthDetails && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Revenue</p>
-            <h3 className="text-2xl font-black font-display uppercase text-brand-success mt-1">{monthDetails.totalIncome.toFixed(2)} EGP</h3>
+          <div className="card-elevated p-5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Total Revenue</p>
+            <h3 className="text-2xl font-extrabold uppercase text-[#10B981] mt-1 watar-numeric">{monthDetails.totalIncome.toFixed(2)} EGP</h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Expenses</p>
-            <h3 className="text-2xl font-black font-display uppercase text-brand-danger mt-1">{monthDetails.totalExpenses.toFixed(2)} EGP</h3>
+          <div className="card-elevated p-5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Total Expenses</p>
+            <h3 className="text-2xl font-extrabold uppercase text-[#F43F5E] mt-1 watar-numeric">{monthDetails.totalExpenses.toFixed(2)} EGP</h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#2a2c2c] border-t-2" style={{ borderTopColor: monthDetails.netProfit >= 0 ? '#10B981' : '#EF4444' }}>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Net Profit</p>
-            <h3 className={`text-2xl font-black font-display uppercase mt-1 ${monthDetails.netProfit >= 0 ? 'text-brand-success' : 'text-brand-danger'}`}>
+          <div className="card-elevated p-5 border-t-2" style={{ borderTopColor: monthDetails.netProfit >= 0 ? '#10B981' : '#F43F5E' }}>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Net Profit</p>
+            <h3 className={`text-2xl font-extrabold uppercase mt-1 watar-numeric ${monthDetails.netProfit >= 0 ? 'text-[#10B981]' : 'text-[#F43F5E]'}`}>
               {monthDetails.netProfit.toFixed(2)} EGP
             </h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Subscriptions</p>
-            <h3 className="text-2xl font-black font-display uppercase text-white mt-1">{monthDetails.subscriptionCount}</h3>
+          <div className="card-elevated p-5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Active Subscriptions</p>
+            <h3 className="text-2xl font-extrabold uppercase text-white mt-1 watar-numeric">{monthDetails.subscriptionCount}</h3>
           </div>
         </div>
       )}
 
       {/* Visual Analytics Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="card p-5 bg-brand-panel border-[#2a2c2c] h-80 flex flex-col">
-          <h3 className="text-sm font-black font-display tracking-wider uppercase text-white mb-4">Revenue vs Expenses</h3>
+        <div className="card p-5 h-80 flex flex-col">
+          <h3 className="text-sm font-bold tracking-wider uppercase text-white mb-4">Revenue vs Expenses</h3>
           <div className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={historicalData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#2a2c2c" vertical={false} />
-                <XAxis dataKey="month" stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <RechartsTooltip 
-                  cursor={{ fill: '#202222' }} 
-                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2a2c2c', color: '#fff', borderRadius: '8px' }} 
+                <CartesianGrid strokeDasharray="3 3" stroke="#2A2C2C" vertical={false} />
+                <XAxis dataKey="month" stroke="#868989" tick={{ fill: '#868989', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="#868989" tick={{ fill: '#868989', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <RechartsTooltip
+                  cursor={{ fill: '#202222' }}
+                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2A2C2C', color: '#FFFFFF', borderRadius: '8px' }}
                   itemStyle={{ fontWeight: 'bold' }}
                 />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '10px' }} />
-                <Bar dataKey="totalIncome" name="Income" fill="#10B981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="totalExpenses" name="Expenses" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', color: '#B4B8B8' }} />
+                <Bar dataKey="totalIncome" name="Income" fill="#CCFF00" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="totalExpenses" name="Expenses" fill="#F43F5E" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
-        
-        <div className="card p-5 bg-brand-panel border-[#2a2c2c] h-80 flex flex-col">
-          <h3 className="text-sm font-black font-display tracking-wider uppercase text-white mb-4">Net Profit Trend</h3>
+
+        <div className="card p-5 h-80 flex flex-col">
+          <h3 className="text-sm font-bold tracking-wider uppercase text-white mb-4">Net Profit Trend</h3>
           <div className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={historicalData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <defs>
-                  <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#CCFF00" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#CCFF00" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#2a2c2c" vertical={false} />
-                <XAxis dataKey="month" stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <RechartsTooltip 
-                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2a2c2c', color: '#fff', borderRadius: '8px' }}
+                <CartesianGrid strokeDasharray="3 3" stroke="#2A2C2C" vertical={false} />
+                <XAxis dataKey="month" stroke="#868989" tick={{ fill: '#868989', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="#868989" tick={{ fill: '#868989', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <RechartsTooltip
+                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2A2C2C', color: '#FFFFFF', borderRadius: '8px' }}
                 />
-                <Area type="monotone" dataKey="netProfit" name="Net Profit" stroke="#CCFF00" strokeWidth={3} fillOpacity={1} fill="url(#colorProfit)" />
+                <Area type="monotone" dataKey="netProfit" name="Net Profit" stroke="#CCFF00" strokeWidth={2.5} fill="#CCFF00" fillOpacity={0.14} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

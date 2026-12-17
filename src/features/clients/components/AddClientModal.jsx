@@ -26,7 +26,7 @@ export function AddClientModal({
 
   return (
     <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
-      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-6 py-5 border-b border-[#2a2c2c] bg-[#161717] flex justify-between items-center flex-shrink-0">
           <h3 className="text-lg font-black font-display tracking-wider uppercase text-white">
@@ -289,7 +289,7 @@ export function AddClientModal({
               type="button"
               disabled={submitting}
               onClick={(e) => onSubmit(e, true)}
-              className="px-5 py-2.5 bg-[#8B5CF6] hover:bg-[#7c3aed] disabled:opacity-60 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-[#8B5CF6]/20 transition-all active:scale-95 flex items-center gap-2"
+              className="px-5 py-2.5 bg-[#8B5CF6] hover:bg-[#7c3aed] disabled:opacity-60 text-white rounded-xl text-xs font-bold uppercase tracking-wider/20 transition-all active:scale-95 flex items-center gap-2"
             >
               <Printer className="w-4 h-4" />
               {submitting ? 'Saving…' : 'Save & Print Receipt'}
@@ -299,7 +299,7 @@ export function AddClientModal({
               type="button"
               disabled={submitting}
               onClick={(e) => onSubmit(e, false)}
-              className="px-5 py-2.5 bg-[#CCFF00] hover:bg-[#b8e600] disabled:opacity-60 text-black rounded-xl text-xs font-black uppercase tracking-wider shadow-lg shadow-[#CCFF00]/20 transition-all active:scale-95"
+              className="px-5 py-2.5 bg-[#CCFF00] hover:bg-[#b8e600] disabled:opacity-60 text-black rounded-xl text-xs font-black uppercase tracking-wider/20 transition-all active:scale-95"
             >
               {submitting ? 'Processing…' : 'Create Record'}
             </button>

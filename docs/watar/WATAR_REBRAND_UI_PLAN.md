@@ -147,14 +147,14 @@
 
 **Objective:** Polish all operational screens and update the 4-format receipt engine to `Powered by WATAR`.
 
-- [ ] **4.1 Dashboard (`src/features/dashboard/`):**
+- [x] **4.1 Dashboard (`src/features/dashboard/`):**
   - Apply flat `#202222` KPI cards with `1px solid #2A2C2C` borders and large `Inter` bold `tabular-nums` metrics.
   - Align `ExpiringSoonTable` and activity tables to flat dark rows and semantic status badges (`#F97316` Expiring, `#F43F5E` Expired, `#10B981` Active, `#FACC15` Birthday).
   - Preserve Reception Shield (zero financial totals visible to `reception`).
-- [ ] **4.2 Clients & Client Profile (`src/features/clients/` & `src/features/clientProfile/`):**
+- [x] **4.2 Clients & Client Profile (`src/features/clients/` & `src/features/clientProfile/`):**
   - Standardize filter cards, status badges, WhatsApp contextual buttons, debt badges, and `WeightTrendChart` styling to WATAR tokens.
   - Strip any remaining gradients or neon glows from avatars and modals (`FreezeModal`, `RenewModal`, `SettleDebtModal`).
-- [ ] **4.3 Reports (`src/features/reports/`):**
+- [x] **4.3 Reports (`src/features/reports/`):**
   - Align Recharts colors, archive dropdown, and financial summary cards with WATAR dark surfaces and `#CCFF00` / semantic accents.
 - [ ] **4.4 Settings (`src/features/settings/`):**
   - Polish all tabs (`General`, `Packages`, `Expenses`, `Staff`, `Backup`, `WhatsApp`, `Receipt Branding`, `About`).

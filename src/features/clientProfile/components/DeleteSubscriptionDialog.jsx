@@ -10,8 +10,8 @@ export const DeleteSubscriptionDialog = ({
   if (!subscription) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-3 text-rose-500">
           <span className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xl">⚠️</span>
           <h3 className="text-lg font-bold text-slate-100">Delete Subscription</h3>
@@ -54,7 +54,7 @@ export const DeleteSubscriptionDialog = ({
             type="button"
             onClick={onConfirmDelete}
             disabled={voidingSub}
-            className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-lg transition-colors shadow-lg shadow-rose-600/20 disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-lg transition-colors shadow-rose-600/20 disabled:opacity-50 cursor-pointer"
           >
             {voidingSub ? 'Deleting...' : 'Confirm Delete'}
           </button>

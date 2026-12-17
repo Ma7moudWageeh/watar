@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Activity, Snowflake, AlertCircle, Cake } from 'lucide-react';
+import { Users, Activity, Snowflake, AlertCircle, DollarSign, Cake } from 'lucide-react';
 
 /**
  * Filter tabs displaying client status KPI metrics.
@@ -22,86 +22,86 @@ export function KpiFilterTabs({
 }) {
   return (
     <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${isOwner ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-4 mb-6`}>
-      <div 
+      <div
         onClick={() => setActiveTab('ALL')}
-        className={`card p-5 bg-[#161717] border ${activeTab === 'ALL' ? 'border-slate-400 bg-[#242626]' : 'border-[#2a2c2c] hover:border-slate-600'} cursor-pointer transition-colors`}
+        className={`card p-5 cursor-pointer transition-colors ${activeTab === 'ALL' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#363939]'}`}
       >
         <div className="flex justify-between items-start">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-400">All Clients</p>
-          <Users className="w-4 h-4 text-slate-500" />
+          <p className="text-xs font-bold uppercase tracking-widest text-[#868989]">All Clients</p>
+          <Users className="w-4 h-4 text-[#868989]" strokeWidth={2} />
         </div>
-        <h3 className="text-3xl font-black font-display text-white mt-2">{totalCount}</h3>
+        <h3 className="text-3xl font-extrabold text-white mt-2 watar-numeric">{totalCount}</h3>
       </div>
 
-      {/* Active Metric Card — Owner Only */}
+      {/* Active Metric Card - Owner Only */}
       {isOwner && (
-        <div 
+        <div
           onClick={() => setActiveTab('ACTIVE')}
-          className={`card p-5 bg-[#161717] border ${activeTab === 'ACTIVE' ? 'border-emerald-500 bg-emerald-500/10' : 'border-[#2a2c2c] hover:border-emerald-500/50'} cursor-pointer transition-colors`}
+          className={`card p-5 cursor-pointer transition-colors ${activeTab === 'ACTIVE' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#10B981]/60'}`}
         >
           <div className="flex justify-between items-start">
-            <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-400'}`}>Active</p>
-            <Activity className={`w-4 h-4 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-500'}`} />
+            <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'ACTIVE' ? 'text-[#10B981]' : 'text-[#868989]'}`}>Active</p>
+            <Activity className={`w-4 h-4 ${activeTab === 'ACTIVE' ? 'text-[#10B981]' : 'text-[#868989]'}`} strokeWidth={2} />
           </div>
-          <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-[#CCFF00]'}`}>
+          <h3 className="text-3xl font-extrabold mt-2 text-[#10B981] watar-numeric">
             {activeCount}
           </h3>
         </div>
       )}
 
-      <div 
+      <div
         onClick={() => setActiveTab('FROZEN')}
-        className={`card p-5 bg-[#161717] border ${activeTab === 'FROZEN' ? 'border-cyan-500 bg-cyan-500/10' : 'border-[#2a2c2c] hover:border-cyan-500/50'} cursor-pointer transition-colors`}
+        className={`card p-5 cursor-pointer transition-colors ${activeTab === 'FROZEN' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#38BDF8]/60'}`}
       >
         <div className="flex justify-between items-start">
-          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'FROZEN' ? 'text-cyan-400' : 'text-slate-400'}`}>Frozen</p>
-          <Snowflake className={`w-4 h-4 ${activeTab === 'FROZEN' ? 'text-cyan-400' : 'text-slate-500'}`} />
+          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'FROZEN' ? 'text-[#38BDF8]' : 'text-[#868989]'}`}>Frozen</p>
+          <Snowflake className={`w-4 h-4 ${activeTab === 'FROZEN' ? 'text-[#38BDF8]' : 'text-[#868989]'}`} strokeWidth={2} />
         </div>
-        <h3 className="text-3xl font-black font-display mt-2 text-cyan-400">
+        <h3 className="text-3xl font-extrabold mt-2 text-[#38BDF8] watar-numeric">
           {frozenCount}
         </h3>
       </div>
 
-      <div 
+      <div
         onClick={() => setActiveTab('EXPIRED')}
-        className={`card p-5 bg-[#161717] border ${activeTab === 'EXPIRED' ? 'border-red-500 bg-red-500/10' : 'border-[#2a2c2c] hover:border-red-500/50'} cursor-pointer transition-colors`}
+        className={`card p-5 cursor-pointer transition-colors ${activeTab === 'EXPIRED' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#F43F5E]/60'}`}
       >
         <div className="flex justify-between items-start">
-          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'EXPIRED' ? 'text-red-400' : 'text-slate-400'}`}>Expired</p>
-          <AlertCircle className={`w-4 h-4 ${activeTab === 'EXPIRED' ? 'text-red-400' : 'text-slate-500'}`} />
+          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'EXPIRED' ? 'text-[#F43F5E]' : 'text-[#868989]'}`}>Expired</p>
+          <AlertCircle className={`w-4 h-4 ${activeTab === 'EXPIRED' ? 'text-[#F43F5E]' : 'text-[#868989]'}`} strokeWidth={2} />
         </div>
-        <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'EXPIRED' ? 'text-red-400' : 'text-[#EF4444]'}`}>
+        <h3 className="text-3xl font-extrabold mt-2 text-[#F43F5E] watar-numeric">
           {expiredCount}
         </h3>
       </div>
 
-      <div 
+      <div
         onClick={() => setActiveTab('DEBT')}
-        className={`card p-5 bg-[#161717] border ${activeTab === 'DEBT' ? 'border-amber-500 bg-amber-500/10' : 'border-[#2a2c2c] hover:border-amber-500/50'} cursor-pointer transition-colors`}
+        className={`card p-5 cursor-pointer transition-colors ${activeTab === 'DEBT' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#F97316]/60'}`}
       >
         <div className="flex justify-between items-start">
-          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'DEBT' ? 'text-amber-400' : 'text-slate-400'}`}>With Debt</p>
-          <span className="text-base">💰</span>
+          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'DEBT' ? 'text-[#F97316]' : 'text-[#868989]'}`}>With Debt</p>
+          <DollarSign className={`w-4 h-4 ${activeTab === 'DEBT' ? 'text-[#F97316]' : 'text-[#868989]'}`} strokeWidth={2} />
         </div>
-        <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'DEBT' ? 'text-amber-400' : 'text-amber-300'}`}>
+        <h3 className="text-3xl font-extrabold mt-2 text-[#F97316] watar-numeric">
           {debtCount}
         </h3>
         {canViewFinancials && totalDebt > 0 && (
-          <p className="text-[10px] text-amber-400/80 mt-1 font-mono font-bold">
+          <p className="text-[10px] text-[#F97316]/80 mt-1 font-mono font-bold watar-numeric">
             {totalDebt.toLocaleString()} EGP Total
           </p>
         )}
       </div>
 
-      <div 
+      <div
         onClick={() => setActiveTab('BIRTHDAYS')}
-        className={`card p-5 bg-[#161717] border ${activeTab === 'BIRTHDAYS' ? 'border-yellow-400 bg-yellow-400/10' : 'border-[#2a2c2c] hover:border-yellow-400/50'} cursor-pointer transition-colors`}
+        className={`card p-5 cursor-pointer transition-colors ${activeTab === 'BIRTHDAYS' ? 'border-2 border-[#CCFF00] bg-[#202222]' : 'bg-[#161717] border-[#2A2C2C] hover:border-[#FACC15]/60'}`}
       >
         <div className="flex justify-between items-start">
-          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'BIRTHDAYS' ? 'text-yellow-400' : 'text-slate-400'}`}>Birthdays</p>
-          <Cake className={`w-4 h-4 ${activeTab === 'BIRTHDAYS' ? 'text-yellow-400' : 'text-slate-500'}`} />
+          <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'BIRTHDAYS' ? 'text-[#FACC15]' : 'text-[#868989]'}`}>Birthdays</p>
+          <Cake className={`w-4 h-4 ${activeTab === 'BIRTHDAYS' ? 'text-[#FACC15]' : 'text-[#868989]'}`} strokeWidth={2} />
         </div>
-        <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'BIRTHDAYS' ? 'text-yellow-400' : 'text-yellow-300'}`}>
+        <h3 className="text-3xl font-extrabold mt-2 text-[#FACC15] watar-numeric">
           {birthdaysCount}
         </h3>
       </div>

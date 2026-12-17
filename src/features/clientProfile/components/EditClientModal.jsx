@@ -68,8 +68,8 @@ export const EditClientModal = ({ client, onClose, onSave }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center flex-shrink-0">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">Edit Client</h3>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors">

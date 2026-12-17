@@ -121,7 +121,7 @@ export const RenewModal = ({
 
   return (
     <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
-      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl w-full max-w-md overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-[#2a2c2c] bg-[#161717] flex justify-between items-center">
           <h3 className="text-lg font-black font-display tracking-wider uppercase text-white">
             Renew Membership
@@ -275,7 +275,7 @@ export const RenewModal = ({
             <button
               type="button"
               onClick={(e) => handleSubmit(e, true)}
-              className="px-4 py-2.5 bg-[#CCFF00] hover:bg-[#b8e600] text-black rounded font-bold uppercase tracking-wider text-xs transition-all active:scale-95 flex items-center shadow-lg shadow-[#CCFF00]/20"
+              className="px-4 py-2.5 bg-[#CCFF00] hover:bg-[#b8e600] text-black rounded font-bold uppercase tracking-wider text-xs transition-all active:scale-95 flex items-center/20"
             >
               <Printer className="w-4 h-4 mr-2" /> Save & Print
             </button>

@@ -16,7 +16,7 @@ export const OutstandingBalanceCard = ({ remainingDebt, onSettleBalance }) => {
       </div>
       <button
         onClick={onSettleBalance}
-        className="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg transition-colors shadow-sm cursor-pointer"
+        className="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg transition-colors cursor-pointer"
       >
         Settle Balance
       </button>

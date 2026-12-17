@@ -14,11 +14,11 @@ export const PhotoLightboxModal = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="relative max-w-4xl max-h-[90vh] bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl overflow-hidden flex flex-col w-full"
+        className="relative max-w-4xl max-h-[90vh] bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl overflow-hidden flex flex-col w-full"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -42,7 +42,7 @@ export const PhotoLightboxModal = ({
           <img
             src={photoUrl}
             alt={clientName}
-            className="max-w-full max-h-[65vh] rounded-2xl border border-[#2a2c2c] object-contain shadow-2xl"
+            className="max-w-full max-h-[65vh] rounded-2xl border border-[#2a2c2c] object-contain"
           />
         </div>
 

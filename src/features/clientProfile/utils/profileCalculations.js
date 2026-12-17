@@ -54,17 +54,17 @@ export function calculateWeightDiff(currentWeight, prevWeight) {
 }
 
 export const STATUS_BADGE_MAP = {
-  ACTIVE: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  EXPIRED: 'bg-red-500/15 text-red-400 border-red-500/30',
-  FROZEN: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-  INACTIVE: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
-  'NO PLAN': 'bg-slate-500/10 text-slate-400 border-slate-500/30',
+  ACTIVE: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+  EXPIRED: 'bg-[#F43F5E]/15 text-[#F43F5E] border-[#F43F5E]/30',
+  FROZEN: 'bg-[#38BDF8]/15 text-[#38BDF8] border-[#38BDF8]/30',
+  INACTIVE: 'bg-[#202222] text-[#868989] border-[#2A2C2C]',
+  'NO PLAN': 'bg-[#202222] text-[#868989] border-[#2A2C2C]',
 };
 
 export const STATUS_LABEL_MAP = {
   ACTIVE: 'Active',
   EXPIRED: 'Expired',
-  FROZEN: '❄️ FROZEN',
+  FROZEN: 'FROZEN',
   INACTIVE: 'Inactive',
   'NO PLAN': 'No Plan',
 };

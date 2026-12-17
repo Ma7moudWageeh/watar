@@ -1,5 +1,5 @@
 ﻿/**
- * Global date formatting — Gym Pro enforces DD/MM/YYYY everywhere.
+ * Global date formatting - WATAR enforces DD/MM/YYYY everywhere.
  * Internal storage remains ISO (YYYY-MM-DD) for SQLite / <input type="date">.
  */
 
@@ -236,38 +236,38 @@ export function isNewClientToday(client) {
  * 5. New Client Registered Today (Pure White)
  */
 export function getAvatarGlowClass(client) {
-  if (!client) return "";
+  if (!client) return '';
 
-  // Priority 1: Birthday Today (Gold)
+  // Priority 1: Birthday Today (#FACC15)
   if (isClientBirthdayToday(client)) {
-    return "ring-2 ring-yellow-400 shadow-[0_0_14px_rgba(250,204,21,0.35)] border-transparent";
+    return 'ring-2 ring-[#FACC15] border-transparent';
   }
 
   const status = getClientEffectiveStatus(client);
 
-  // Priority 2: Frozen Subscription (Ice-Blue / Cyan Glow)
+  // Priority 2: Frozen Subscription (#38BDF8)
   if (status === 'FROZEN') {
-    return 'ring-2 ring-cyan-400/80 shadow-[0_0_12px_rgba(6,182,212,0.4)] border-cyan-400 text-cyan-300';
+    return 'ring-2 ring-[#38BDF8] border-[#38BDF8] text-[#38BDF8]';
   }
 
-  // Priority 3: Expired Subscription within 30 days (Rose Red)
+  // Priority 3: Expired Subscription within 30 days (#F43F5E)
   if (status === 'EXPIRED') {
-    return "ring-2 ring-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.35)] border-transparent";
+    return 'ring-2 ring-[#F43F5E] border-transparent';
   }
 
-  // Priority 4: Expiring Soon - Exactly 1 day remaining (Deep Orange)
+  // Priority 4: Expiring Soon - 1 day remaining (#F97316)
   const endDate = client.end_date || client.subscription_end || client.latest_end_date || client.activeSubscription?.end_date;
   const daysRemaining = calculateDaysRemaining(endDate);
   if (status === 'ACTIVE' && daysRemaining === 1) {
-    return "ring-2 ring-orange-500 shadow-[0_0_14px_rgba(249,115,22,0.4)] border-transparent";
+    return 'ring-2 ring-[#F97316] border-transparent';
   }
 
-  // Priority 5: New Client Registered Today (Pure White)
+  // Priority 5: New Client Registered Today (#FFFFFF)
   if (isNewClientToday(client)) {
-    return "ring-2 ring-white shadow-[0_0_14px_rgba(255,255,255,0.45)] border-transparent";
+    return 'ring-2 ring-white border-transparent';
   }
 
-  return "";
+  return '';
 }
 
 export default {

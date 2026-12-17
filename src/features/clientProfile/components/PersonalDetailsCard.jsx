@@ -38,7 +38,7 @@ export const PersonalDetailsCard = ({
         {/* Enlarged Avatar Container */}
         <div className="relative group">
           <div
-            className={`w-32 h-32 rounded-2xl bg-[#111111] shadow-lg flex items-center justify-center relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] ${getAvatarGlowClass(client)}`}
+            className={`w-32 h-32 rounded-2xl bg-[#111111] flex items-center justify-center relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] ${getAvatarGlowClass(client)}`}
             onClick={onPhotoClick}
             title={photoUrl && !photoBroken ? 'Click to view full-screen preview' : 'Click to upload photo'}
           >
@@ -58,7 +58,7 @@ export const PersonalDetailsCard = ({
             )}
 
             {/* Camera Overlay on Hover */}
-            <div className="absolute inset-0 bg-[#111111]/75 backdrop-blur-[2px] flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-2 text-center">
+            <div className="absolute inset-0 bg-[#111111]/75-[2px] flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-2 text-center">
               {photoUploading ? (
                 <div className="w-6 h-6 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin"></div>
               ) : (
@@ -92,8 +92,8 @@ export const PersonalDetailsCard = ({
           {photoUrl && !photoBroken ? 'Click image to expand preview' : 'Click container to select photo'}
         </p>
         {profileStatus === 'PENDING' && (
-          <div className="w-full mt-2 p-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-left">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-purple-400 mb-1">Pending Activation</p>
+          <div className="w-full mt-2 p-3 rounded-xl bg-[#CCFF00]/10 border border-[#CCFF00]/30 text-left">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#CCFF00] mb-1">Pending Activation</p>
             <p className="text-xs text-purple-200">Subscription starts automatically on member's first gym check-in.</p>
           </div>
         )}

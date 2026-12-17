@@ -1,9 +1,9 @@
 /**
- * WhatsAppButton.jsx — Reusable contextual WhatsApp buttons.
+ * WhatsAppButton.jsx - Reusable contextual WhatsApp buttons.
  *
  * Exports:
- *   WhatsAppSingleButton     – one explicit-context button
- *   WhatsAppContextualButtons – full auto-detected stack (Welcome / Birthday /
+ *   WhatsAppSingleButton     - one explicit-context button
+ *   WhatsAppContextualButtons - full auto-detected stack (Welcome / Birthday /
  *                               Expiring / Expired / Default)
  */
 import React from "react";
@@ -20,12 +20,12 @@ const ICON_SIZE = { sm: "w-3.5 h-3.5", md: "w-4 h-4" };
 const PAD       = { sm: "p-1",         md: "p-1.5"    };
 
 const CONTEXT_STYLES = {
-  WELCOME:          "text-white bg-white/10 border border-white/30 shadow-[0_0_12px_rgba(255,255,255,0.4)] hover:border-white hover:bg-white/20",
-  BIRTHDAY:         "text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 shadow-[0_0_12px_rgba(250,204,21,0.35)] hover:border-yellow-400 hover:bg-yellow-400/20",
-  EXPIRING:         "text-orange-500 bg-orange-500/10 border border-orange-500/30 shadow-[0_0_12px_rgba(249,115,22,0.35)] hover:border-orange-500 hover:bg-orange-500/20",
-  EXPIRED:          "text-rose-500 bg-rose-500/10 border border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.35)] hover:border-rose-500 hover:bg-rose-500/20",
-  DEFAULT:          "text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)] hover:border-emerald-500 hover:bg-emerald-500/20",
-  DEFAULT_DISABLED: "text-slate-600 border border-slate-700 opacity-40 cursor-not-allowed",
+  WELCOME:          "text-white bg-white/10 border border-white/40 hover:border-white hover:bg-white/20",
+  BIRTHDAY:         "text-[#FACC15] bg-[#FACC15]/10 border border-[#FACC15]/40 hover:border-[#FACC15] hover:bg-[#FACC15]/20",
+  EXPIRING:         "text-[#F97316] bg-[#F97316]/10 border border-[#F97316]/40 hover:border-[#F97316] hover:bg-[#F97316]/20",
+  EXPIRED:          "text-[#F43F5E] bg-[#F43F5E]/10 border border-[#F43F5E]/40 hover:border-[#F43F5E] hover:bg-[#F43F5E]/20",
+  DEFAULT:          "text-[#10B981] bg-[#10B981]/10 border border-[#10B981]/40 hover:border-[#10B981] hover:bg-[#10B981]/20",
+  DEFAULT_DISABLED: "text-[#6b6e6e] border border-[#2A2C2C] opacity-40 cursor-not-allowed",
 };
 
 const CONTEXT_TITLES = {
@@ -65,7 +65,7 @@ export function WhatsAppSingleButton({
       }}
       className={`${PAD[size]} rounded-lg border transition-colors ${baseStyle} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
     >
-      <MessageCircle className={ICON_SIZE[size]} />
+      <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
     </button>
   );
 }
@@ -97,25 +97,25 @@ export function WhatsAppContextualButtons({ client, size = "md", stopPropagation
       {isNew && client.phone && (
         <button onClick={handleClick("WELCOME")} title={CONTEXT_TITLES.WELCOME}
           className={`${PAD[size]} rounded-lg border transition-colors cursor-pointer ${CONTEXT_STYLES.WELCOME}`}>
-          <MessageCircle className={ICON_SIZE[size]} />
+          <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
         </button>
       )}
       {isBirthday && client.phone && (
         <button onClick={handleClick("BIRTHDAY")} title={CONTEXT_TITLES.BIRTHDAY}
           className={`${PAD[size]} rounded-lg border transition-colors cursor-pointer ${CONTEXT_STYLES.BIRTHDAY}`}>
-          <MessageCircle className={ICON_SIZE[size]} />
+          <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
         </button>
       )}
       {isExpiring && client.phone && (
         <button onClick={handleClick("EXPIRING")} title={CONTEXT_TITLES.EXPIRING}
           className={`${PAD[size]} rounded-lg border transition-colors cursor-pointer ${CONTEXT_STYLES.EXPIRING}`}>
-          <MessageCircle className={ICON_SIZE[size]} />
+          <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
         </button>
       )}
       {isExpired && client.phone && (
         <button onClick={handleClick("EXPIRED")} title={CONTEXT_TITLES.EXPIRED}
           className={`${PAD[size]} rounded-lg border transition-colors cursor-pointer ${CONTEXT_STYLES.EXPIRED}`}>
-          <MessageCircle className={ICON_SIZE[size]} />
+          <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
         </button>
       )}
       <button
@@ -123,7 +123,7 @@ export function WhatsAppContextualButtons({ client, size = "md", stopPropagation
         onClick={client.phone ? handleDefault : undefined}
         title={client.phone ? CONTEXT_TITLES.DEFAULT : CONTEXT_TITLES.DEFAULT_NO_PHONE}
         className={`${PAD[size]} rounded-lg border transition-colors ${client.phone ? `cursor-pointer ${CONTEXT_STYLES.DEFAULT}` : CONTEXT_STYLES.DEFAULT_DISABLED}`}>
-        <MessageCircle className={ICON_SIZE[size]} />
+        <MessageCircle className={ICON_SIZE[size]} strokeWidth={2} />
       </button>
     </>
   );

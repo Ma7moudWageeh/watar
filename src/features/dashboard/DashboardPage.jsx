@@ -88,9 +88,9 @@ export const DashboardPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-black font-display text-white uppercase tracking-wider">Dashboard</h1>
-          <p className="text-slate-400 mt-1 uppercase tracking-widest text-xs font-bold">Welcome back, {user?.fullName || 'Operator'}!</p>
+        <div className="border-l-[3px] border-[#CCFF00] pl-4">
+          <h1 className="text-3xl font-extrabold text-white uppercase tracking-wider">Dashboard</h1>
+          <p className="text-[#868989] mt-1 uppercase tracking-widest text-xs font-bold">Welcome back, {user?.fullName || 'Operator'}</p>
         </div>
         <TodayRevenueBadge isOwner={isOwner} todayRevenue={metrics.todayRevenue} />
       </div>

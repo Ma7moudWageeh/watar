@@ -9,15 +9,15 @@ export const BirthdaysCard = ({ count = 0 }) => {
   return (
     <div
       onClick={() => navigate('/clients', { state: { initialTab: 'BIRTHDAYS' } })}
-      className="card p-6 bg-[#161717] border-t-4 border-yellow-400 flex items-center justify-between cursor-pointer hover:border-yellow-300 hover:scale-[1.01] transition-all shadow-sm"
+      className="card-elevated p-6 border-t-2 border-t-[#FACC15] flex items-center justify-between cursor-pointer hover:border-[#FACC15] transition-colors"
     >
       <div>
-        <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Today's Birthdays</p>
-        <h3 className="text-4xl font-black font-display text-yellow-400 mt-2">{count}</h3>
-        <p className="text-xs text-yellow-400/80 mt-1 font-bold tracking-widest uppercase">Celebrations Today 🎂</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-[#868989]">Today's Birthdays</p>
+        <h3 className="text-4xl font-extrabold text-[#FACC15] mt-2 watar-numeric">{count}</h3>
+        <p className="text-xs text-[#FACC15]/80 mt-1 font-bold tracking-widest uppercase">Celebrations Today</p>
       </div>
-      <div className="p-3 bg-yellow-400/10 rounded-xl border border-yellow-400/20">
-        <Cake className="w-6 h-6 text-yellow-400" />
+      <div className="p-3 bg-[#FACC15]/10 rounded-xl border border-[#FACC15]/30">
+        <Cake className="w-6 h-6 text-[#FACC15]" strokeWidth={2} />
       </div>
     </div>
   );

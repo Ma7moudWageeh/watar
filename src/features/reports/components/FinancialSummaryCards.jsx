@@ -4,56 +4,56 @@ import { DollarSign, ArrowUpRight, ArrowDownRight, TrendingUp } from 'lucide-rea
 export function FinancialSummaryCards({ summary }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
+      <div className="card-elevated p-6 flex justify-between items-start">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Revenue</p>
-          <h3 className="text-3xl font-black font-display uppercase tracking-wider text-brand-success mt-2">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Total Revenue</p>
+          <h3 className="text-3xl font-extrabold uppercase tracking-tight text-[#10B981] mt-2 watar-numeric">
             {summary.revenue.toFixed(2)} EGP
           </h3>
-          <div className="flex items-center text-xs font-semibold text-brand-success mt-2">
-            <ArrowUpRight className="w-4 h-4 mr-1" /> Gross Inflow
+          <div className="flex items-center text-xs font-semibold text-[#10B981] mt-2">
+            <ArrowUpRight className="w-4 h-4 mr-1" strokeWidth={2} /> Gross Inflow
           </div>
         </div>
-        <div className="p-3 bg-brand-success/10 rounded border border-brand-success/20">
-          <DollarSign className="w-6 h-6 text-brand-success" />
+        <div className="p-3 bg-[#10B981]/10 rounded-xl border border-[#10B981]/30">
+          <DollarSign className="w-6 h-6 text-[#10B981]" strokeWidth={2} />
         </div>
       </div>
 
-      <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
+      <div className="card-elevated p-6 flex justify-between items-start">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Expenses</p>
-          <h3 className="text-3xl font-black font-display uppercase tracking-wider text-brand-danger mt-2">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Total Expenses</p>
+          <h3 className="text-3xl font-extrabold uppercase tracking-tight text-[#F43F5E] mt-2 watar-numeric">
             {summary.expenses.toFixed(2)} EGP
           </h3>
-          <div className="flex items-center text-xs font-semibold text-brand-danger mt-2">
-            <ArrowDownRight className="w-4 h-4 mr-1" /> Logged Outflows
+          <div className="flex items-center text-xs font-semibold text-[#F43F5E] mt-2">
+            <ArrowDownRight className="w-4 h-4 mr-1" strokeWidth={2} /> Logged Outflows
           </div>
         </div>
-        <div className="p-3 bg-brand-danger/10 rounded border border-brand-danger/20">
-          <DollarSign className="w-6 h-6 text-brand-danger" />
+        <div className="p-3 bg-[#F43F5E]/10 rounded-xl border border-[#F43F5E]/30">
+          <DollarSign className="w-6 h-6 text-[#F43F5E]" strokeWidth={2} />
         </div>
       </div>
 
-      <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
+      <div className="card-elevated p-6 flex justify-between items-start">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Net Profit / Loss</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#868989]">Net Profit / Loss</p>
           <h3
-            className={`text-3xl font-black font-display uppercase tracking-wider mt-2 ${
-              summary.netProfit >= 0 ? 'text-white' : 'text-brand-danger'
+            className={`text-3xl font-extrabold uppercase tracking-tight mt-2 watar-numeric ${
+              summary.netProfit >= 0 ? 'text-white' : 'text-[#F43F5E]'
             }`}
           >
             {summary.netProfit.toFixed(2)} EGP
           </h3>
           <div
             className={`flex items-center text-xs font-semibold mt-2 ${
-              summary.netProfit >= 0 ? 'text-brand-success' : 'text-brand-danger'
+              summary.netProfit >= 0 ? 'text-[#10B981]' : 'text-[#F43F5E]'
             }`}
           >
-            <TrendingUp className="w-4 h-4 mr-1" /> {summary.netProfit >= 0 ? 'Positive Margin' : 'Negative Margin'}
+            <TrendingUp className="w-4 h-4 mr-1" strokeWidth={2} /> {summary.netProfit >= 0 ? 'Positive Margin' : 'Negative Margin'}
           </div>
         </div>
-        <div className="p-3 bg-brand-accent/10 rounded border border-brand-accent/20">
-          <TrendingUp className="w-6 h-6 text-brand-accent" />
+        <div className="p-3 bg-[#CCFF00]/10 rounded-xl border border-[#CCFF00]/30">
+          <TrendingUp className="w-6 h-6 text-[#CCFF00]" strokeWidth={2} />
         </div>
       </div>
     </div>

@@ -30,15 +30,15 @@ export const MetricCards = ({
       {isOwner && (
         <div
           onClick={() => navigate('/clients', { state: { initialTab: 'ACTIVE' } })}
-          className="card p-6 bg-[#161717] border-t-4 border-[#CCFF00] flex items-center justify-between cursor-pointer hover:border-[#CCFF00] hover:scale-[1.01] transition-all shadow-sm"
+          className="card-elevated p-6 border-t-2 border-t-[#10B981] flex items-center justify-between cursor-pointer hover:border-[#10B981] transition-colors"
         >
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Active</p>
-            <h3 className="text-4xl font-black font-display text-white mt-2">{metrics.activeMembers || 0}</h3>
-            <p className="text-xs text-[#CCFF00] mt-1 font-bold tracking-widest uppercase">Currently Subscribed</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#868989]">Active</p>
+            <h3 className="text-4xl font-extrabold text-white mt-2 watar-numeric">{metrics.activeMembers || 0}</h3>
+            <p className="text-xs text-[#10B981] mt-1 font-bold tracking-widest uppercase">Currently Subscribed</p>
           </div>
-          <div className="p-3 bg-[#CCFF00]/10 rounded-xl border border-[#CCFF00]/20">
-            <Users className="w-6 h-6 text-[#CCFF00]" />
+          <div className="p-3 bg-[#10B981]/10 rounded-xl border border-[#10B981]/30">
+            <Users className="w-6 h-6 text-[#10B981]" strokeWidth={2} />
           </div>
         </div>
       )}
@@ -47,15 +47,15 @@ export const MetricCards = ({
       {metrics.frozenMembers > 0 && (
         <div
           onClick={() => navigate('/clients', { state: { initialTab: 'FROZEN' } })}
-          className="card p-6 bg-[#161717] border-t-4 border-[#06B6D4] flex items-center justify-between cursor-pointer hover:border-[#06B6D4] hover:scale-[1.01] transition-all shadow-sm"
+          className="card-elevated p-6 border-t-2 border-t-[#38BDF8] flex items-center justify-between cursor-pointer hover:border-[#38BDF8] transition-colors"
         >
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Frozen</p>
-            <h3 className="text-4xl font-black font-display text-[#06B6D4] mt-2">{metrics.frozenMembers}</h3>
-            <p className="text-xs text-[#06B6D4]/80 mt-1 font-bold tracking-widest uppercase">Membership Paused</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#868989]">Frozen</p>
+            <h3 className="text-4xl font-extrabold text-[#38BDF8] mt-2 watar-numeric">{metrics.frozenMembers}</h3>
+            <p className="text-xs text-[#38BDF8]/80 mt-1 font-bold tracking-widest uppercase">Membership Paused</p>
           </div>
-          <div className="p-3 bg-[#06B6D4]/10 rounded-xl border border-[#06B6D4]/20">
-            <Snowflake className="w-6 h-6 text-[#06B6D4]" />
+          <div className="p-3 bg-[#38BDF8]/10 rounded-xl border border-[#38BDF8]/30">
+            <Snowflake className="w-6 h-6 text-[#38BDF8]" strokeWidth={2} />
           </div>
         </div>
       )}
@@ -64,17 +64,17 @@ export const MetricCards = ({
       {debtsCount > 0 && (
         <div
           onClick={() => navigate('/clients', { state: { initialTab: 'DEBT' } })}
-          className="card p-6 bg-[#161717] border-t-4 border-amber-500 flex items-center justify-between cursor-pointer hover:border-amber-400 hover:scale-[1.01] transition-all shadow-sm"
+          className="card-elevated p-6 border-t-2 border-t-[#F97316] flex items-center justify-between cursor-pointer hover:border-[#F97316] transition-colors"
         >
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Outstanding Balances</p>
-            <h3 className="text-4xl font-black font-display text-amber-400 mt-2">{debtsCount}</h3>
-            <p className="text-xs text-amber-400/80 mt-1 font-bold tracking-widest uppercase">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#868989]">Outstanding Balances</p>
+            <h3 className="text-4xl font-extrabold text-[#F97316] mt-2 watar-numeric">{debtsCount}</h3>
+            <p className="text-xs text-[#F97316]/80 mt-1 font-bold tracking-widest uppercase watar-numeric">
               {isOwner && debtsTotal > 0 ? `${debtsTotal.toLocaleString()} EGP Total` : 'Unpaid Balances'}
             </p>
           </div>
-          <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
-            <DollarSign className="w-6 h-6 text-amber-400" />
+          <div className="p-3 bg-[#F97316]/10 rounded-xl border border-[#F97316]/30">
+            <DollarSign className="w-6 h-6 text-[#F97316]" strokeWidth={2} />
           </div>
         </div>
       )}

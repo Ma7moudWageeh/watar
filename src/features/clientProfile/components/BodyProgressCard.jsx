@@ -16,7 +16,7 @@ export const BodyProgressCard = ({
       <div className="flex justify-end">
         <button
           onClick={onOpenWeightModal}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold shadow-lg shadow-[#CCFF00]/20 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold/20 transition-colors"
         >
           <Plus className="w-4 h-4" /> Log Weight
         </button>

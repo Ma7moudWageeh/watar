@@ -56,21 +56,21 @@ export function WeightTrendChart({ entries = [] }) {
   if (validSorted.length === 1) {
     const only = validSorted[0];
     return (
-      <div className="bg-[#161717] border border-[#2a2c2c] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="bg-[#161717] border border-[#2A2C2C] rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#B8FF00]/10 border border-[#B8FF00]/30 text-[#B8FF00] flex items-center justify-center flex-shrink-0">
-            <Scale className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-[#CCFF00]/10 border border-[#CCFF00]/30 text-[#CCFF00] flex items-center justify-center flex-shrink-0">
+            <Scale className="w-4 h-4" strokeWidth={2} />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white">
               Weight Trend
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#868989]">
               Log one more weight entry to view the trend curve
             </p>
           </div>
         </div>
-        <div className="text-xs font-mono text-slate-300 bg-[#202222] border border-[#2a2c2c] px-3 py-1.5 rounded-lg w-fit">
+        <div className="text-xs font-mono watar-numeric text-[#B4B8B8] bg-[#202222] border border-[#2A2C2C] px-3 py-1.5 rounded-lg w-fit">
           {Number(only.weight_kg).toFixed(1)} kg ({formatDateDDMMYYYY(only.logged_at)})
         </div>
       </div>
@@ -124,35 +124,35 @@ export function WeightTrendChart({ entries = [] }) {
     : '0.0 kg';
 
   const badgeClass = isDown
-    ? 'bg-[#B8FF00]/10 border-[#B8FF00]/30 text-[#B8FF00]'
+    ? 'bg-[#CCFF00]/10 border-[#CCFF00]/30 text-[#CCFF00]'
     : isUp
-    ? 'bg-red-500/10 border-red-500/30 text-red-400'
-    : 'bg-[#202222] border-[#2a2c2c] text-slate-300';
+    ? 'bg-[#F43F5E]/10 border-[#F43F5E]/30 text-[#F43F5E]'
+    : 'bg-[#202222] border-[#2A2C2C] text-[#B4B8B8]';
 
   const activePoint = hoveredIdx !== null ? points[hoveredIdx] : null;
 
   return (
-    <div className="bg-[#161717] border border-[#2a2c2c] rounded-2xl p-4 space-y-2.5">
+    <div className="bg-[#161717] border border-[#2A2C2C] rounded-xl p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#B4B8B8]">
             Weight Trend
           </span>
-          <span className="text-[11px] text-slate-500 font-mono">
+          <span className="text-[11px] text-[#868989] font-mono watar-numeric">
             ({validSorted.length} entries)
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400 hidden sm:inline">
+          <span className="text-xs text-[#868989] hidden sm:inline watar-numeric">
             {formatDateDDMMYYYY(firstPt.logged_at)} - {formatDateDDMMYYYY(lastPt.logged_at)}
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-bold font-mono ${badgeClass}`}
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-bold font-mono watar-numeric ${badgeClass}`}
           >
-            {isUp && <TrendingUp className="w-3.5 h-3.5" />}
-            {isDown && <TrendingDown className="w-3.5 h-3.5" />}
-            {!isUp && !isDown && <Minus className="w-3.5 h-3.5" />}
+            {isUp && <TrendingUp className="w-3.5 h-3.5" strokeWidth={2} />}
+            {isDown && <TrendingDown className="w-3.5 h-3.5" strokeWidth={2} />}
+            {!isUp && !isDown && <Minus className="w-3.5 h-3.5" strokeWidth={2} />}
             {formattedDiff}
           </span>
         </div>
@@ -165,13 +165,6 @@ export function WeightTrendChart({ entries = [] }) {
           className="w-full h-full overflow-visible"
           aria-label="Weight trend line chart"
         >
-          <defs>
-            <linearGradient id={`wt-fill-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#B8FF00" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#B8FF00" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
           {[0.2, 0.5, 0.8].map((ratio) => {
             const gy = (padTop + plotH * ratio).toFixed(2);
             return (
@@ -181,18 +174,18 @@ export function WeightTrendChart({ entries = [] }) {
                 y1={gy}
                 x2={W - padX}
                 y2={gy}
-                stroke="#2a2c2c"
+                stroke="#2A2C2C"
                 strokeWidth="1"
                 strokeDasharray="3 4"
               />
             );
           })}
 
-          <path d={areaPath} fill={`url(#wt-fill-${gradientId})`} />
+          <path d={areaPath} fill="#CCFF00" fillOpacity="0.1" />
           <path
             d={linePath}
             fill="none"
-            stroke="#B8FF00"
+            stroke="#CCFF00"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -216,8 +209,8 @@ export function WeightTrendChart({ entries = [] }) {
               <span
                 className={`block rounded-full transition-all duration-150 ${
                   isActive
-                    ? 'w-3.5 h-3.5 bg-[#B8FF00] ring-4 ring-[#B8FF00]/25'
-                    : 'w-2.5 h-2.5 bg-[#161717] border-2 border-[#B8FF00] group-hover:scale-125'
+                    ? 'w-3.5 h-3.5 bg-[#CCFF00] ring-2 ring-[#CCFF00]/40'
+                    : 'w-2.5 h-2.5 bg-[#161717] border-2 border-[#CCFF00] group-hover:scale-125'
                 }`}
               />
             </button>
@@ -230,7 +223,7 @@ export function WeightTrendChart({ entries = [] }) {
               left: `${activePoint.leftPct}%`,
               top: `${activePoint.topPct}%`,
             }}
-            className={`pointer-events-none absolute z-20 px-2.5 py-1.5 rounded-lg bg-[#202222] border border-[#323535] shadow-xl whitespace-nowrap text-xs ${
+            className={`pointer-events-none absolute z-20 px-2.5 py-1.5 rounded-lg bg-[#202222] border border-[#2A2C2C] whitespace-nowrap text-xs ${
               activePoint.leftPct < 15
                 ? 'translate-x-0'
                 : activePoint.leftPct > 85
@@ -240,17 +233,17 @@ export function WeightTrendChart({ entries = [] }) {
               activePoint.topPct < 42 ? 'mt-3' : '-translate-y-full -mt-3'
             }`}
           >
-            <div className="font-bold text-[#B8FF00] font-mono">
+            <div className="font-bold text-[#CCFF00] font-mono watar-numeric">
               {activePoint.weightNum} kg
             </div>
-            <div className="text-[10px] text-slate-300 font-mono">
+            <div className="text-[10px] text-[#B4B8B8] font-mono watar-numeric">
               {formatDateDDMMYYYY(activePoint.logged_at)}
             </div>
           </div>
         )}
       </div>
 
-      <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 px-1">
+      <div className="flex justify-between items-center text-[10px] font-mono watar-numeric text-[#868989] px-1">
         <span>Min: {minW.toFixed(1)} kg</span>
         <span>Max: {maxW.toFixed(1)} kg</span>
       </div>

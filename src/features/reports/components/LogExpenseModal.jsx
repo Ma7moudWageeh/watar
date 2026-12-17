@@ -15,7 +15,7 @@ export function LogExpenseModal({
 
   return (
     <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
-      <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl w-full max-w-md overflow-hidden">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-panel">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">Log Expense</h3>
           <button onClick={onClose} className="text-slate-400 hover:text-white">
@@ -98,7 +98,7 @@ export function LogExpenseModal({
             </button>
             <button
               type="submit"
-              className="px-4 py-2.5 bg-brand-accent hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold shadow-md"
+              className="px-4 py-2.5 bg-brand-accent hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold"
             >
               Save Expense
             </button>
