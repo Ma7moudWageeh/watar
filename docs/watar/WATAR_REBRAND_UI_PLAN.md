@@ -90,11 +90,11 @@
 
 **Objective:** Lock down the WATAR Flat Dark-First Design System in CSS and Tailwind config.
 
-- [ ] **2.1 Fonts Integration (`index.html` / `src/index.css`):**
+- [x] **2.1 Fonts Integration (`index.html` / `src/index.css`):**
   - Load and configure `Inter` (weights 400, 500, 600, 700, 800) and `IBM Plex Sans Arabic` (weights 400, 500, 600, 700).
   - Set default font stack: `'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif`.
   - Add utility/default `font-variant-numeric: tabular-nums` for KPI counters, prices, dates, and table numerals.
-- [ ] **2.2 Design Tokens (`src/index.css` & `tailwind.config.js`):**
+- [x] **2.2 Design Tokens (`src/index.css` & `tailwind.config.js`):**
   - Define exact WATAR surface and border tokens:
     - `--watar-bg: #111111`
     - `--watar-surface: #161717`
@@ -103,7 +103,7 @@
     - `--watar-accent: #CCFF00`
     - `--watar-accent-text: #111111`
   - Standardize scrollbars, focus rings (`#CCFF00` 2px), and flat card utility styles.
-- [ ] **2.3 Strip Legacy Visual Noise:**
+- [x] **2.3 Strip Legacy Visual Noise:**
   - Remove any global neon glow, gradient background, or heavy drop-shadow utilities in `src/index.css`.
 
 **Verification:**

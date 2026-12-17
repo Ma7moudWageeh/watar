@@ -3,11 +3,11 @@
   "electron/package.json": "d18f120db5a99372058690f86a1332484253e3cdbdbddbc0f5effa6a392b26e0",
   "bill/bill.html": "b4924a78d13193f467433c1aef07dda860919489563c56065e4e073376673447",
   "bill/logo.png": "9259dd2a67f9c1ec3e77251e06b281038dedb8afdff1cf7e2c47e169f028116f",
-  "src/index.css": "619223baabc80c7debfc39598e03eaa00f9852abfdedd1494bd7fa4fac323c7e",
-  "tailwind.config.js": "5058639935a895b281ab3eff6b52e322ae83670bc6c783bf028e503a39012203",
+  "src/index.css": "34e440b84a82895de5496a4fe0c55d992270ed8a4be9f0fbf16cbec95d6a884a",
+  "tailwind.config.js": "bd9a5e6afed95b27e56b82c89bf50c6d3fff9413b53b57aed26d7116cb348c59",
   "postcss.config.js": "fe78f76eb483fdc486e5f0ba4aabe66c85575aeec3c2d3e89f7024fc4632e67f",
   "vite.config.js": "0d8de74715a9e805beac062566debe054a827c8641450a15d1995ce93d87e309",
   "electron-builder.yml": "b48c22060c8945ad37a58f33d7ea40e10caa2456148e941caeeb2e0e9f911784",
   "index.html": "0b85a0c70635ec7d6f143d63964120bcd0f5ab51561d4becaf81c3f5d1ec7ac5",
-  "package.json": "e3650b53d7fe3acaf0ad3653fcdb5d36299f20f0e0cc15b0aa3e0b68b6b77d75"
+  "package.json": "11374ce638f92951406921a38c382d62f8937e833ef96db9c0f996e47c0e1c99"
 }

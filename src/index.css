@@ -1,31 +1,50 @@
 /* ============================================================
-   Alpha Gym Management System — Global Styles
-   Pure Neutral Dark Charcoal / Neon Volt Theme
+   WATAR - Global Design System Styles
+   Flat Dark-First Neutral Charcoal / Volt Lime Aesthetic
    ============================================================ */
-
-/* Inter font from Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');
 
 /* Tailwind CSS v4 */
 @import "tailwindcss";
+
+:root {
+  --watar-bg: #111111;
+  --watar-surface: #161717;
+  --watar-card: #202222;
+  --watar-elevated: #202222;
+  --watar-border: #2A2C2C;
+  --watar-border-subtle: #363939;
+  --watar-white: #FFFFFF;
+  --watar-text-secondary: #B4B8B8;
+  --watar-gray: #868989;
+  --watar-lime: #CCFF00;
+  --watar-accent: #CCFF00;
+  --watar-accent-text: #111111;
+  --watar-active: #10B981;
+  --watar-frozen: #38BDF8;
+  --watar-expiring: #F97316;
+  --watar-expired: #F43F5E;
+  --watar-birthday: #FACC15;
+}
 
 @theme {
   --color-brand-bg: #111111;
   --color-brand-panel: #161717;
   --color-brand-surface: #202222;
   --color-brand-accent: #CCFF00;
-  --color-brand-secondary: #8B5CF6;
-  --color-brand-success: #CCFF00;
-  --color-brand-info: #06B6D4;
-  --color-brand-danger: #EF4444;
-  
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --color-brand-secondary: #868989;
+  --color-brand-success: #10B981;
+  --color-brand-info: #38BDF8;
+  --color-brand-warning: #F97316;
+  --color-brand-danger: #F43F5E;
+  --color-brand-birthday: #FACC15;
+
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
   --color-slate-50: #f7f7f7;
   --color-slate-100: #e3e4e4;
   --color-slate-200: #c8caca;
-  --color-slate-300: #a4a7a7;
+  --color-slate-300: #b4b8b8;
   --color-slate-400: #868989;
   --color-slate-500: #6b6e6e;
   --color-slate-600: #494c4c;
@@ -37,7 +56,7 @@
   --color-gray-50: #f7f7f7;
   --color-gray-100: #e3e4e4;
   --color-gray-200: #c8caca;
-  --color-gray-300: #a4a7a7;
+  --color-gray-300: #b4b8b8;
   --color-gray-400: #868989;
   --color-gray-500: #6b6e6e;
   --color-gray-600: #494c4c;
@@ -49,7 +68,7 @@
   --color-zinc-50: #f7f7f7;
   --color-zinc-100: #e3e4e4;
   --color-zinc-200: #c8caca;
-  --color-zinc-300: #a4a7a7;
+  --color-zinc-300: #b4b8b8;
   --color-zinc-400: #868989;
   --color-zinc-500: #6b6e6e;
   --color-zinc-600: #494c4c;
@@ -68,59 +87,89 @@
   }
 
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #111111;
+    background-color: var(--watar-bg);
   }
 
   body {
-    background-color: #111111;
-    color: #f7f7f7;
+    background-color: var(--watar-bg);
+    color: var(--watar-white);
     margin: 0;
     padding: 0;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Custom scrollbar styling */
+  [dir="rtl"],
+  [lang="ar"] {
+    letter-spacing: 0 !important;
+  }
+
+  /* Custom flat scrollbar styling */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #111111;
+    background: var(--watar-bg);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #242626;
+    background: var(--watar-border);
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #2a2c2c;
+    background: var(--watar-border-subtle);
   }
 
   /* Text selection color */
   ::selection {
-    background-color: rgba(204, 255, 0, 0.3);
-    color: #fff;
+    background-color: var(--watar-lime);
+    color: var(--watar-accent-text);
   }
 
-  /* Focus ring — accessible, branded */
+  /* Accessible WATAR focus ring */
   :focus-visible {
-    outline: 2px solid #CCFF00;
+    outline: 2px solid var(--watar-lime);
     outline-offset: 2px;
   }
 }
 
 /* ---- Component layer utilities ---- */
 @layer components {
-  /* Reusable card base */
   .card {
-    background-color: #161717;
-    border: 1px solid #2a2c2c;
-    border-radius: 1rem;
+    background-color: var(--watar-surface);
+    border: 1px solid var(--watar-border);
+    border-radius: 0.75rem;
+  }
+
+  .card-elevated {
+    background-color: var(--watar-card);
+    border: 1px solid var(--watar-border);
+    border-radius: 0.75rem;
+  }
+
+  .card-featured {
+    background-color: var(--watar-card);
+    border: 2px solid var(--watar-lime);
+    border-radius: 0.75rem;
+  }
+
+  .watar-cta {
+    background-color: var(--watar-lime);
+    color: var(--watar-accent-text);
+  }
+
+  .watar-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-arabic {
+    font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+    letter-spacing: 0;
   }
 }
