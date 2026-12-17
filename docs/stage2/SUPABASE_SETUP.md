@@ -11,7 +11,7 @@ This guide deploys the Stage 2 licensing database schema, Ed25519 signing keys, 
 - A Supabase project created in the Supabase Dashboard (note your `<PROJECT_REF>`, e.g. `abcdefghijklmnop`)
 - Two Telegram Bots:
   1. **Private Admin Control Bot** (create via `@BotFather` with `/newbot`, e.g. `@GymProVendorAdminBot`) -> keep token as `TELEGRAM_ADMIN_BOT_TOKEN`.
-  2. **Existing Client Backup Bot** (`@AlphaSupportingBot` used by the desktop Backup tab) -> keep token as `TELEGRAM_BACKUP_BOT_TOKEN`.
+  2. **Dedicated WATAR Client Backup Bot** (`@WatarSystemBot` used by the desktop Backup tab) -> keep token as `TELEGRAM_BACKUP_BOT_TOKEN`.
 
 ---
 
@@ -98,7 +98,7 @@ Endpoints will be live at:
 
 **CRITICAL WARNING**:
 Register the webhook **ONLY on `TELEGRAM_ADMIN_BOT_TOKEN`**.
-**NEVER** run `setWebhook` or call `getUpdates` on `TELEGRAM_BACKUP_BOT_TOKEN` (`@AlphaSupportingBot`) from Supabase or any cloud service. The desktop client backup integration depends on the Backup Bot remaining webhook-free.
+**NEVER** run `setWebhook` or call `getUpdates` on `TELEGRAM_BACKUP_BOT_TOKEN` (`@WatarSystemBot`) from Supabase or any cloud service. The desktop client backup integration depends on the Backup Bot remaining webhook-free.
 
 Run the curl/Invoke-RestMethod command for your Admin Bot (include `secret_token` if you set `TELEGRAM_WEBHOOK_SECRET`):
 

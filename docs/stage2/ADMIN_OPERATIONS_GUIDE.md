@@ -1,10 +1,10 @@
-# Gym Pro Stage 2 - Operator & Admin Operations Guide
+# WATAR Stage 2 - Operator & Admin Operations Guide
 
-This runbook covers daily commercial license administration via `@GymAdmin_1Bot`, automated Telegram alert handling, broadcast messaging via the Backup Bot, and desktop troubleshooting.
+This runbook covers daily commercial license administration via **WATAR Admin** (`@GymAdmin_1Bot`), automated Telegram alert handling, broadcast messaging via the Backup Bot (`@WatarSystemBot`), and desktop troubleshooting.
 
 ---
 
-## 1. Daily SaaS Operations via `@GymAdmin_1Bot`
+## 1. Daily SaaS Operations via WATAR Admin (`@GymAdmin_1Bot`)
 
 Only messages from the configured `TELEGRAM_ADMIN_CHAT_ID` are processed by `telegram-admin-webhook`; all other chats are ignored silently. Send `/menu` or `/help` anytime for inline controls.
 
@@ -13,7 +13,7 @@ Interactive 6-step wizard:
 1. Run `/new_gym`.
 2. Enter **Gym Name** -> **Owner Name** -> **Phone** -> **Login Email** -> **Password** (min 8 chars).
 3. Tap the plan button (**Monthly**, **Quarterly**, or **Yearly**).
-4. Share the login email/password with the gym owner to activate Gym Pro Desktop (14-day offline lease begins automatically).
+4. Share the login email/password with the gym owner to activate WATAR Desktop (14-day offline lease begins automatically).
 
 ### Inspect Gyms & Stats
 - `/stats`: Live totals (active, grace, expiring soon, expired, frozen, suspended, active PC sessions).
@@ -33,14 +33,14 @@ Interactive 6-step wizard:
 - **Reset Cloud License Password**: `/reset_pass <gym query>` -> enter a new password (min 8 chars) to update the gym's Supabase Auth credentials directly.
 
 ### Targeted Client Broadcasts (`/broadcast`)
-1. Run `/broadcast` in `@GymAdmin_1Bot`.
+1. Run `/broadcast` in WATAR Admin (`@GymAdmin_1Bot`).
 2. Choose target audience (**All Linked**, **Active**, **Expiring Soon <= 5d**, or **In Grace / Expired**).
 3. Send the announcement message -> review recipient preview -> tap **Confirm Send**.
-4. Delivery runs via `TELEGRAM_BACKUP_BOT_TOKEN` (`@AlphaSupportingBot`) to gyms that have linked `telegram_chat_id`, pacing sends with per-chat isolation for blocked/unreachable users.
+4. Delivery runs via `TELEGRAM_BACKUP_BOT_TOKEN` (`@WatarSystemBot`) to gyms that have linked `telegram_chat_id`, pacing sends with per-chat isolation for blocked/unreachable users.
 
 ---
 
-## 2. Automated Alerts Reference (`@GymAdmin_1Bot`)
+## 2. Automated Alerts Reference (WATAR Admin / `@GymAdmin_1Bot`)
 
 | Alert | Trigger | Action / Response |
 | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ Interactive 6-step wizard:
 - **"Offline Lease Expired" (`LEASE_EXPIRED`) after >14 days offline**:
   Connect the reception PC briefly to Wi-Fi/hotspot, then click **Sync License Online** on the lock screen (issues a fresh 14-day signed lease immediately).
 - **"System Clock Tampering Detected" (`CLOCK_TAMPERED`)**:
-  Open Windows **Settings -> Time & Language -> Date & Time**, enable **Set time automatically** and click **Sync now** (or verify CMOS battery if time resets after power loss), then click **Sync License Online** in Gym Pro.
+  Open Windows **Settings -> Time & Language -> Date & Time**, enable **Set time automatically** and click **Sync now** (or verify CMOS battery if time resets after power loss), then click **Sync License Online** in WATAR.
 - **Emergency Data Access While Locked**:
   Every post-activation lock screen (`CLOCK_TAMPERED`, `LEASE_EXPIRED`, `FROZEN`, `SUSPENDED`, `EXPIRED`) keeps the **Export Full Backup (ZIP)** button active (`allowBackupExport: true`), allowing immediate export of SQLite data, member photos, and receipt branding assets.
 - **Replacing a Stolen / Dead PC**:

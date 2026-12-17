@@ -341,7 +341,7 @@ export function BackupTab({
                   className="w-full py-2.5 px-4 bg-[#202222] hover:bg-[#2a2c2c] border border-sky-500/30 hover:border-sky-500 text-sky-400 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4 rotate-[-20deg]" />
-                  <span>Open Official Bot (@AlphaSupportingBot)</span>
+                  <span>Open Official Bot (@WatarSystemBot)</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-70" />
                 </button>
               </div>

@@ -52,9 +52,9 @@ export function useTelegram({ isOwner }) {
   const handleOpenOfficialBot = async () => {
     try {
       if (systemApi.openExternal) {
-        await systemApi.openExternal('https://t.me/AlphaSupportingBot');
+        await systemApi.openExternal('https://t.me/WatarSystemBot');
       } else {
-        window.open('https://t.me/AlphaSupportingBot', '_blank');
+        window.open('https://t.me/WatarSystemBot', '_blank');
       }
     } catch (e) {
       console.error('Failed to open official Telegram bot:', e);

@@ -3,8 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const OFFICIAL_BOT_TOKEN = '8844802967:AAGgJF2dEbynLiiv14xvwGe5-vbG9yFoAe8';
-const OFFICIAL_BOT_USERNAME = 'AlphaSupportingBot';
+const OFFICIAL_BOT_TOKEN = '8979929560:AAGx7BqfLPZCHFrlwabM33CqrIRD_p5H0tA';
+const OFFICIAL_BOT_USERNAME = 'WatarSystemBot';
 
 /**
  * Sends a text message to Telegram via the Bot API.
@@ -34,7 +34,7 @@ async function sendTelegramMessage({ botToken, chatId, text, parseMode = 'Markdo
     if (result.error_code === 400 && result.description && result.description.toLowerCase().includes('chat not found')) {
       return {
         success: false,
-        error: "Unable to send code: Please open @AlphaSupportingBot on Telegram and tap 'Start' first."
+        error: "Unable to send code: Please open @WatarSystemBot on Telegram and tap 'Start' first."
       };
     }
     if (result.error_code === 401) {
@@ -93,7 +93,7 @@ async function sendTelegramDocument({ zipFilePath, botToken, chatId, metadata = 
       throw new Error('Invalid Bot Token. Please verify credentials.');
     }
     if (result.error_code === 400 && result.description && result.description.toLowerCase().includes('chat not found')) {
-      throw new Error("Unable to send backup: Please open @AlphaSupportingBot on Telegram and tap 'Start' first.");
+      throw new Error("Unable to send backup: Please open @WatarSystemBot on Telegram and tap 'Start' first.");
     }
     throw new Error(result.description || 'Failed to dispatch backup archive to Telegram.');
   }

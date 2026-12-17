@@ -332,7 +332,7 @@ export const fixtures = {
       verified: true,
       pendingSync: false,
       lastSentDate: '2026-11-08T10:00:00.000Z',
-      officialBotUsername: 'AlphaSupportingBot'
+      officialBotUsername: 'WatarSystemBot'
     },
     'backup.saveTelegramConfig': { success: true },
     'backup.testTelegram': { success: true },

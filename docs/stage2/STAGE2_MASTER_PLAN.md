@@ -95,7 +95,7 @@
    - Receives real-time security & lifecycle alerts: self-transfer events, clock rollback strikes, 5-day expiry warnings, and 10-day silent offline alerts.
 2. **Client Broadcast Delivery via Backup Bot (`TELEGRAM_BACKUP_BOT_TOKEN`)**:
    - Triggered **exclusively** from the Admin Bot (`/broadcast` -> select audience -> preview -> Confirm Send).
-   - Uses the existing desktop Backup Bot (`@AlphaSupportingBot`) token stored in Supabase Secrets (`TELEGRAM_BACKUP_BOT_TOKEN`) strictly via Bot API `sendMessage` to gyms' synced `telegram_chat_id`s (~50ms pacing, per-chat `403` blocked/deleted isolation).
+   - Uses the dedicated WATAR desktop Backup Bot (`@WatarSystemBot`) token stored in Supabase Secrets (`TELEGRAM_BACKUP_BOT_TOKEN`) strictly via Bot API `sendMessage` to gyms' synced `telegram_chat_id`s (~50ms pacing, per-chat `403` blocked/deleted isolation).
    - **CRITICAL CONSTRAINT**: Never register a webhook (`setWebhook`) or call `getUpdates` on `TELEGRAM_BACKUP_BOT_TOKEN` from Supabase; backup onboarding and delivery on desktop require webhook-free operation.
 
 ---
