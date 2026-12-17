@@ -1,6 +1,6 @@
-appId: com.gympro.desktop
-productName: Gym Pro
-copyright: Copyright © 2026 Gym Pro
+appId: com.watar.desktop
+productName: WATAR
+copyright: Copyright © 2026 WATAR
 
 # Output directory for distributable artifacts
 directories:
@@ -21,7 +21,7 @@ asar: false
 
 # Windows-specific configuration
 win:
-  artifactName: Gym-Pro-Setup-${version}.${ext}
+  artifactName: WATAR-Setup-${version}.${ext}
   target:
     - target: nsis
       arch:
@@ -38,7 +38,7 @@ nsis:
   installerHeaderIcon: "build/icon.ico"
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Gym Pro
+  shortcutName: WATAR
 
 publish:
   provider: github

@@ -1,7 +1,7 @@
 {
-  "name": "gym-pro",
+  "name": "watar",
   "version": "1.0.0",
-  "description": "Gym Pro - Management System",
+  "description": "WATAR - Gym Management System",
   "main": "electron/main.js",
   "type": "module",
   "private": true,
@@ -14,7 +14,7 @@
     "test:ui": "vitest run"
   },
   "keywords": [],
-  "author": "Gym Pro",
+  "author": "WATAR",
   "license": "MIT",
   "dependencies": {
     "adm-zip": "^0.6.1",

@@ -64,16 +64,16 @@
 
 **Objective:** Switch all system-level identifiers, paths, and metadata from `Gym Pro` to `WATAR`.
 
-- [ ] **1.1 App Metadata (`package.json` & `electron-builder.yml`):**
+- [x] **1.1 App Metadata (`package.json` & `electron-builder.yml`):**
   - Update `productName` to `WATAR`, `appId` to `com.watar.desktop`, and Windows executable / installer naming to `WATAR`.
   - Point Windows icon config to `build/icon.ico`.
-- [ ] **1.2 License Vault Path (`electron/licensing/licenseConfig.js`):**
+- [x] **1.2 License Vault Path (`electron/licensing/licenseConfig.js`):**
   - Update Windows Registry vault path from `HKCU\Software\GymPro\Vault` to `HKCU\Software\Watar\Vault`.
-- [ ] **1.3 Local Database & UserData Path (`electron/core/db/paths.js` or `electron/db.js`):**
+- [x] **1.3 Local Database & UserData Path (`electron/core/db/paths.js` or `electron/db.js`):**
   - Update local SQLite database filename to `watar.db` (keep WAL mode and AppData isolation intact).
-- [ ] **1.4 Window & Document Title (`index.html` & `electron/bootstrap/createWindow.js`):**
+- [x] **1.4 Window & Document Title (`index.html` & `electron/bootstrap/createWindow.js`):**
   - Set `<title>WATAR</title>` and Electron `BrowserWindow` title/icon to `WATAR` and `build/icon.ico`.
-- [ ] **1.5 Security & Contract Sync:**
+- [x] **1.5 Security & Contract Sync:**
   - Ensure `no-secrets.cjs` and `frozen-hashes.cjs` (if applicable) remain valid.
 
 **Verification:**

@@ -35,11 +35,13 @@ function createZipBackupService({
     }
 
     try {
-      const stagingDbPath = path.join(tempStaging, 'gym-pro.db');
+      const stagingDbPath = path.join(tempStaging, 'watar.db');
       if (db && typeof db.backup === 'function') {
         await db.backup(stagingDbPath);
       } else {
-        const liveDb = path.join(userData, 'gym-pro.db');
+        const watarDb = path.join(userData, 'watar.db');
+        const legacyDb = path.join(userData, 'gym-pro.db');
+        const liveDb = fs.existsSync(watarDb) ? watarDb : legacyDb;
         if (fs.existsSync(liveDb)) {
           fs.copyFileSync(liveDb, stagingDbPath);
         }
@@ -100,7 +102,7 @@ function createZipBackupService({
 
       const appVersion = (platform && platform.getVersion && platform.getVersion()) || '1.0.15';
       const manifest = {
-        app: 'Gym Pro',
+        app: 'WATAR',
         version: appVersion,
         createdAt: new Date().toISOString(),
         timestamp: Date.now(),
@@ -170,9 +172,9 @@ function createZipBackupService({
         try { db.pragma('wal_checkpoint(FULL)'); } catch (e) {}
       }
 
-      const liveDbPath = path.join(userData, 'gym-pro.db');
+      const liveDbPath = path.join(userData, 'watar.db');
       if (fs.existsSync(liveDbPath)) {
-        fs.copyFileSync(liveDbPath, path.join(preRestoreBackup, 'gym-pro.db'));
+        fs.copyFileSync(liveDbPath, path.join(preRestoreBackup, 'watar.db'));
       }
 
       const livePhotos = path.join(userData, 'client-photos');
@@ -206,7 +208,10 @@ function createZipBackupService({
     const zip = new AdmZip(zipFilePath);
     zip.extractAllTo(tempVerify, true);
 
-    let candidateDb = path.join(tempVerify, 'gym-pro.db');
+    let candidateDb = path.join(tempVerify, 'watar.db');
+    if (!fs.existsSync(candidateDb)) {
+      candidateDb = path.join(tempVerify, 'gym-pro.db');
+    }
     if (!fs.existsSync(candidateDb)) {
       candidateDb = path.join(tempVerify, 'alpha-gym.db');
     }
@@ -238,11 +243,11 @@ function createZipBackupService({
       }
     }
 
-    const liveDbPath = path.join(userData, 'gym-pro.db');
+    const liveDbPath = path.join(userData, 'watar.db');
     fs.copyFileSync(candidateDb, liveDbPath);
 
-    const walPath = path.join(userData, 'gym-pro.db-wal');
-    const shmPath = path.join(userData, 'gym-pro.db-shm');
+    const walPath = path.join(userData, 'watar.db-wal');
+    const shmPath = path.join(userData, 'watar.db-shm');
     try { if (fs.existsSync(walPath)) fs.unlinkSync(walPath); } catch (e) {}
     try { if (fs.existsSync(shmPath)) fs.unlinkSync(shmPath); } catch (e) {}
 
@@ -418,7 +423,7 @@ function createZipBackupService({
 
       // Legacy SQLite file restore
       const userData = resolveUserData();
-      const dbPath = path.join(userData, 'gym-pro.db');
+      const dbPath = path.join(userData, 'watar.db');
       if (db && typeof db.pragma === 'function') {
         try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) {}
       }

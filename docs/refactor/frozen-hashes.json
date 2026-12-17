@@ -7,7 +7,7 @@
   "tailwind.config.js": "5058639935a895b281ab3eff6b52e322ae83670bc6c783bf028e503a39012203",
   "postcss.config.js": "fe78f76eb483fdc486e5f0ba4aabe66c85575aeec3c2d3e89f7024fc4632e67f",
   "vite.config.js": "0d8de74715a9e805beac062566debe054a827c8641450a15d1995ce93d87e309",
-  "electron-builder.yml": "c8b3b60a9edd1e869a6594e6bb185c0ac51566eacddc305f038aa5b1438be21a",
-  "index.html": "b56668c8c5a7cd085755b51ac5bc5ae3a1fe336fa1a751cf3dacdf8f08c20b4a",
-  "package.json": "aea3d21b35c41e74a6981258b477adcdc33818a1a145d7db3b62c8956a1ebe57"
+  "electron-builder.yml": "b48c22060c8945ad37a58f33d7ea40e10caa2456148e941caeeb2e0e9f911784",
+  "index.html": "0b85a0c70635ec7d6f143d63964120bcd0f5ab51561d4becaf81c3f5d1ec7ac5",
+  "package.json": "e3650b53d7fe3acaf0ad3653fcdb5d36299f20f0e0cc15b0aa3e0b68b6b77d75"
 }

@@ -2,5 +2,5 @@
 const path = require('path');
 const { app } = require('electron');
 function getUserDataDir() { return app.getPath('userData'); }
-function getDbPath() { return path.join(getUserDataDir(), 'gym-pro.db'); }
+function getDbPath() { return path.join(getUserDataDir(), 'watar.db'); }
 module.exports = { getUserDataDir, getDbPath };

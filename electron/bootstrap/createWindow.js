@@ -11,10 +11,9 @@ function resolveAppIcon() {
     path.join(root, 'public/icon.ico'),
     path.join(process.resourcesPath || '', 'icon.ico'),
     path.join(process.resourcesPath || '', 'build/icon.ico'),
-    path.join(root, 'src/assets/icon.ico'),
     path.join(root, 'build/icon.png'),
     path.join(root, 'public/icon.png'),
-    path.join(root, 'src/assets/logo.png'),
+    path.join(root, 'src/assets/branding/watar-app-icon-filled.png'),
   ];
 
   for (const iconPath of possiblePaths) {
@@ -45,7 +44,7 @@ function createWindow(opts, autoUpdaterParam) {
     height: 800,
     minWidth: 1024,
     minHeight: 700,
-    title: 'Gym Pro - Management System',
+    title: 'WATAR',
     icon: resolveAppIcon(),
     backgroundColor: '#111111',
     webPreferences: {
