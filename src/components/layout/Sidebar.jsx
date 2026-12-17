@@ -2,7 +2,7 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Users, LineChart, Settings, User } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/branding/watar-logo-primary.png';
 
 const navItems = [
   { path: '/dashboard', label: 'DASHBOARD', icon: LayoutDashboard },

@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, User, Lock, KeyRound } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/branding/watar-logo-primary.png';
 import { useSetupWizard } from './hooks/useSetupWizard';
 
 export default function SetupWizardPage() {

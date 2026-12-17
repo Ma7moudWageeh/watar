@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Lock } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/branding/watar-logo-primary.png';
 import { useLogin } from './hooks/useLogin';
 import ForgotPasswordModal from './components/ForgotPasswordModal';
 

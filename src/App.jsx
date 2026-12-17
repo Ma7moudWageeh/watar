@@ -11,7 +11,7 @@ import Settings from './pages/Settings';
 import AppShell from './components/layout/AppShell';
 import UpdateNotification from './components/UpdateNotification';
 import AppGate from './app/AppGate';
-import logo from './assets/logo.png';
+import logo from './assets/branding/watar-logo-primary.png';
 import { authApi } from './services/api/authApi';
 import { backupApi } from './services/api/backupApi';
 
