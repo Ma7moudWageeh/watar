@@ -1,5 +1,5 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { getServiceClient, isUuid } from '../_shared/supabase.ts';
+import { getAnonClient, getServiceClient, isUuid } from '../_shared/supabase.ts';
 import { BroadcastTarget, sendBroadcastBatch } from '../_shared/telegram.ts';
 
 const MS_PER_DAY = 86_400_000;
@@ -684,14 +684,14 @@ Deno.serve(async (req: Request) => {
     return fail('Unauthorized: empty bearer token', 401);
   }
 
-  let supabase: SupabaseClient;
+  let authClient: SupabaseClient;
   try {
-    supabase = getServiceClient();
+    authClient = getAnonClient();
   } catch (err) {
-    return fail(err instanceof Error ? err.message : 'Service client init failed', 500);
+    return fail(err instanceof Error ? err.message : 'Auth client init failed', 500);
   }
 
-  const { data: authData, error: authErr } = await supabase.auth.getUser(token);
+  const { data: authData, error: authErr } = await authClient.auth.getUser(token);
   if (authErr || !authData?.user?.email) {
     return fail('Unauthorized: invalid or expired session token', 401);
   }
@@ -699,6 +699,13 @@ Deno.serve(async (req: Request) => {
   const callerEmail = authData.user.email.trim().toLowerCase();
   if (callerEmail !== configuredAdminEmail) {
     return fail('Forbidden: authorized WATAR Admin account required', 403);
+  }
+
+  let supabase: SupabaseClient;
+  try {
+    supabase = getServiceClient();
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : 'Service client init failed', 500);
   }
 
   let body: { action?: unknown; payload?: unknown };
