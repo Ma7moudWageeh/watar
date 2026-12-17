@@ -1,22 +1,26 @@
 export const fixtures = {
   sessionFor(role) {
     if (role === 'owner') {
+      const payload = JSON.stringify({
+        id: 1,
+        username: 'admin',
+        full_name: 'Owner Admin',
+        role: 'owner'
+      });
       return {
-        'gym-pro-user': JSON.stringify({
-          id: 1,
-          username: 'admin',
-          full_name: 'Owner Admin',
-          role: 'owner'
-        })
+        'watar-user': payload,
+        'gym-pro-user': payload
       };
     }
+    const staffPayload = JSON.stringify({
+      id: 2,
+      username: 'reception',
+      full_name: 'Reception Staff',
+      role: 'reception'
+    });
     return {
-      'gym-pro-user': JSON.stringify({
-        id: 2,
-        username: 'reception',
-        full_name: 'Reception Staff',
-        role: 'reception'
-      })
+      'watar-user': staffPayload,
+      'gym-pro-user': staffPayload
     };
   },
 
@@ -320,7 +324,7 @@ export const fixtures = {
     'packages.toggleActive': { success: true },
     'packages.deletePackage': { success: true },
     'packages.delete': { success: true },
-    'backup.getBackupPath': { success: true, path: 'C:\\Users\\Mock\\AppData\\Roaming\\gym-pro\\backups' },
+    'backup.getBackupPath': { success: true, path: 'C:\\Users\\Mock\\AppData\\Roaming\\WATAR\\backups' },
     'backup.getTelegramConfig': {
       success: true,
       chatId: '123456789',
@@ -350,7 +354,7 @@ export const fixtures = {
       success: true,
       latestBackup: { date: '2026-11-08 03:00', sizeMB: '1.2' },
       backups: [
-        { id: 1, filename: 'gympro-backup-2026-11-08.zip', date: '2026-11-08 03:00', sizeMB: '1.2' }
+        { id: 1, filename: 'watar-backup-2026-11-08.zip', date: '2026-11-08 03:00', sizeMB: '1.2' }
       ]
     },
     'settings.getAll': {},

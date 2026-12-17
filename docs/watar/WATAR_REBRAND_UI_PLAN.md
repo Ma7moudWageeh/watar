@@ -2,6 +2,7 @@
 
 **Repository:** `d:\Projects\gym-pro`  
 **Baseline Tag:** `stage2-complete`  
+**Status:** `COMPLETE`  
 **Target Brand:** `WATAR` (Arabic: `وَتَر`)  
 **Goal:** Complete technical rebranding from `Gym Pro` to `WATAR` and align the entire desktop UI, design system, and 4-format receipt engine with WATAR Brand Guidelines v1.0 while keeping 100% of Stage 1 & Stage 2 architecture, security, and tests green.
 
@@ -178,9 +179,9 @@
 
 **Objective:** Update brand-string test assertions, pass 100% of unit/integration/architecture gates, and verify unpacked production build.
 
-- [ ] **5.1 Sync Brand Assertions in Tests:**
+- [x] **5.1 Sync Brand Assertions in Tests:**
   - Update `src/__tests__/unit/stage2AppGateAndReceipts.test.jsx`, `src/__tests__/integration/stage2EndToEndLifecycle.test.js`, and any other test asserting `Gym Pro`, `Powered by Gym Pro`, or `HKCU\Software\GymPro\Vault` to expect `WATAR`, `Powered by WATAR`, and `HKCU\Software\Watar\Vault`.
-- [ ] **5.2 Run Full Automated Test & Gate Suite:**
+- [x] **5.2 Run Full Automated Test & Gate Suite:**
   - `npx vitest run src/__tests__/unit/stage2Licensing.test.js src/__tests__/unit/stage2LicenseService.test.js src/__tests__/unit/stage2AppGateAndReceipts.test.jsx src/__tests__/integration/stage2EndToEndLifecycle.test.js`
   - `node scripts/verify/layers.cjs`
   - `node scripts/verify/api-facade.cjs`
@@ -189,10 +190,10 @@
   - `node scripts/verify/no-secrets.cjs`
   - `node scripts/verify/no-long-dash.cjs`
   - `node scripts/verify/gate.cjs fast`
-- [ ] **5.3 Unpacked Production Build Verification:**
+- [x] **5.3 Unpacked Production Build Verification:**
   - Run `npx electron-builder --win --dir` to confirm `WATAR.exe` compiles and packages cleanly with zero missing modules or broken asset paths.
   - Clean temporary `dist/win-unpacked` directory afterward so the working tree stays clean.
-- [ ] **5.4 Tag Milestone:**
+- [x] **5.4 Tag Milestone:**
   - Commit final updates and create tag `watar-v1.0.0-ui-ready`.
 
 **Commit:** `chore(watar): phase 5 test sync, full verification, and unpacked build check`

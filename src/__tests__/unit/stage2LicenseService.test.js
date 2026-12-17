@@ -159,7 +159,7 @@ describe('Phase S2.3: LicenseApiClient & LicenseService Integration', () => {
     expect(initialStatus.allowBackupExport).toBe(true);
 
     const actRes = await service.activate({
-      email: 'owner@alphagym.com',
+      email: 'owner@watar.test',
       password: 'Password123!',
     });
 

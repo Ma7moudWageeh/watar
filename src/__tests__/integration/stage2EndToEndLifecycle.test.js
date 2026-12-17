@@ -59,7 +59,7 @@ function createFakeRegistry() {
 
 function createSimulatedCloudServer({ privateKey, serverClockMsRef }) {
   const gymId = '11111111-1111-4111-8111-111111111111';
-  const account = { email: 'owner@gympro.test', password: 'StrongPassword1!' };
+  const account = { email: 'owner@watar.test', password: 'StrongPassword1!' };
   const maxTransfers = 2;
   const license = {
     status: 'active',
@@ -211,7 +211,7 @@ function buildDesktopClient({
     hrtimeFn: () => hrNowRef.value
   });
   const apiClient = createLicenseApiClient({
-    supabaseUrl: 'https://cloud.gympro.test',
+    supabaseUrl: 'https://cloud.watar.test',
     supabaseAnonKey: 'anon-test-key',
     fetchImpl: cloud.fetchImpl
   });
@@ -239,7 +239,7 @@ describe('Phase S2.5 End-to-End Commercial Lifecycle Verification', () => {
   let tempDir;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gympro-e2e-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'watar-e2e-'));
   });
 
   afterEach(() => {
@@ -371,12 +371,12 @@ describe('Phase S2.5 End-to-End Commercial Lifecycle Verification', () => {
     expect((await pc.service.getStatus('owner')).state).toBe('SUSPENDED');
     expect((await pc.service.getStatus('owner')).allowBackupExport).toBe(true);
 
-    fs.writeFileSync(path.join(tempDir, 'gym-pro.db'), 'sqlite-recovery-data');
+    fs.writeFileSync(path.join(tempDir, 'watar.db'), 'sqlite-recovery-data');
     const zipPath = path.join(tempDir, 'emergency-recovery.zip');
     const zipSvc = createZipBackupService({ userDataDir: tempDir });
     const zipRes = await zipSvc.createBackupArchive(zipPath);
     expect(zipRes.success).toBe(true);
-    expect(new AdmZip(zipPath).getEntries().some((e) => e.entryName === 'gym-pro.db')).toBe(true);
+    expect(new AdmZip(zipPath).getEntries().some((e) => e.entryName === 'watar.db')).toBe(true);
   });
 
   it('4. Detects repeated 23h clock rollbacks, triggers CLOCK_TAMPERED, reports strike, and recovers cleanly on sync', async () => {
@@ -486,6 +486,7 @@ describe('Phase S2.5 End-to-End Commercial Lifecycle Verification', () => {
         paperSize
       });
       expect(html).toContain('Olympia Fitness');
+      expect(html).toContain('Powered by WATAR');
       expect(html).toContain(POWERED_BY_LABEL);
       if (paperSize === 'A4') {
         expect(html).toContain('Member Copy');

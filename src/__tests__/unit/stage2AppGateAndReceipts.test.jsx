@@ -130,7 +130,7 @@ describe('Phase S2.4 AppGate, OwnerLicenseBanner, & Multi-Paper Receipt Branding
         </AppGate>
       );
 
-      await waitFor(() => expect(screen.getByText('Activate Gym Pro')).toBeTruthy());
+      await waitFor(() => expect(screen.getByText('Activate WATAR')).toBeTruthy());
       expect(screen.queryByTestId('protected-app')).toBeNull();
 
       fireEvent.change(screen.getByPlaceholderText('owner@gym.com'), { target: { value: 'owner@iron.com' } });
@@ -254,14 +254,15 @@ describe('Phase S2.4 AppGate, OwnerLicenseBanner, & Multi-Paper Receipt Branding
     let tempDir;
 
     beforeEach(() => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gympro-s24-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'watar-s24-'));
     });
 
     afterEach(() => {
       fs.rmSync(tempDir, { recursive: true, force: true });
     });
 
-    it('generates distinct @page HTML for 80mm, 58mm, A5, and A4 dual-copy with Powered by Gym Pro', () => {
+    it('generates distinct @page HTML for 80mm, 58mm, A5, and A4 dual-copy with Powered by WATAR', () => {
+      expect(POWERED_BY_LABEL).toBe('Powered by WATAR');
       expect(VALID_PAPER_SIZES).toEqual(['80mm', '58mm', 'A5', 'A4']);
 
       const sampleReceipt = {
@@ -371,7 +372,7 @@ describe('Phase S2.4 AppGate, OwnerLicenseBanner, & Multi-Paper Receipt Branding
       expect(printHtmlMock.mock.calls[0][0]).toContain('Member Copy');
 
       // ZIP Backup includes branding folder and restores it
-      fs.writeFileSync(path.join(tempDir, 'gym-pro.db'), 'sqlite-dummy');
+      fs.writeFileSync(path.join(tempDir, 'watar.db'), 'sqlite-dummy');
       const zipPath = path.join(tempDir, 'full-backup.zip');
       const zipSvc = createZipBackupService({
         repos: fakeRepos,
@@ -415,7 +416,7 @@ describe('Phase S2.4 AppGate, OwnerLicenseBanner, & Multi-Paper Receipt Branding
 
       render(<Harness isOwner={true} />);
       await waitFor(() => expect(screen.getByDisplayValue('Iron House')).toBeTruthy());
-      expect(screen.getByText('Powered by Gym Pro')).toBeTruthy();
+      expect(screen.getByText('Powered by WATAR')).toBeTruthy();
 
       fireEvent.click(screen.getByText('A4 Dual Copy'));
       expect(screen.getByText('Member Copy')).toBeTruthy();

@@ -217,7 +217,7 @@ describe('Phase S2.2: Licensing Cryptography, Encrypted Vault, Monotonic Clock &
       expect(readRes.vault.installation_id).not.toBe(first.vault.installation_id);
 
       // Simulate truncated/invalid base64 written directly into Registry
-      await registryAdapter.writeValue('HKCU\\Software\\GymPro\\Vault', 'VaultBlob', 'NOT_VALID_CIPHER_TEXT');
+      await registryAdapter.writeValue('HKCU\\Software\\Watar\\Vault', 'VaultBlob', 'NOT_VALID_CIPHER_TEXT');
       const recovered = await vault1.initVault();
       expect(recovered.recoveredFromCorruption).toBe(true);
       expect(recovered.vault.lease_token).toBeNull();
