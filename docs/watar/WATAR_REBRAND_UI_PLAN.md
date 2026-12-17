@@ -119,15 +119,15 @@
 
 **Objective:** Upgrade all entry screens, navigation chrome, and license lock screens to WATAR Brand Guidelines v1.0.
 
-- [ ] **3.1 License Gate (`src/features/licensing/AppGate.jsx` & subcomponents):**
+- [x] **3.1 License Gate (`src/features/licensing/AppGate.jsx` & subcomponents):**
   - Replace `Activate Gym Pro` and all `Gym Pro` copy with `WATAR`.
   - Display official WATAR logo in the header of Activation, Device Transfer, and Lock screens (`FROZEN`, `SUSPENDED`, `EXPIRED`, `LEASE_EXPIRED`, `CLOCK_TAMPERED`).
   - Apply flat `#161717` / `#202222` card styling with `1px solid #2A2C2C` borders and `#CCFF00` primary CTA (`text-[#111111]`).
   - **CRITICAL:** Preserve the working `Export Full Backup (ZIP)` button on all lock screens.
-- [ ] **3.2 Auth & Setup (`src/features/auth/LoginPage.jsx`, `SetupWizardPage.jsx`, `ForgotPasswordModal.jsx`):**
+- [x] **3.2 Auth & Setup (`src/features/auth/LoginPage.jsx`, `SetupWizardPage.jsx`, `ForgotPasswordModal.jsx`):**
   - Place official WATAR logo cleanly in the auth card header.
   - Enforce flat inputs, crisp contrast, `#CCFF00` primary submit button with `#111111` text, and preserve Telegram OTP password recovery flow.
-- [ ] **3.3 App Shell (`Sidebar.jsx`, `TopNav.jsx`, `OwnerLicenseBanner.jsx`):**
+- [x] **3.3 App Shell (`Sidebar.jsx`, `TopNav.jsx`, `OwnerLicenseBanner.jsx`):**
   - Render official WATAR logo in Sidebar header.
   - Add the signature WATAR **Vertical Tension Divider** (`2px` `#CCFF00` left/start indicator bar) on the active navigation item.
   - Standardize all Lucide icons to `strokeWidth={2}`.

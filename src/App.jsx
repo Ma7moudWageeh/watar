@@ -12,6 +12,7 @@ import AppShell from './components/layout/AppShell';
 import UpdateNotification from './components/UpdateNotification';
 import AppGate from './app/AppGate';
 import logo from './assets/branding/watar-logo-primary.png';
+import watarMonogram from './assets/branding/watar-monogram.png';
 import { authApi } from './services/api/authApi';
 import { backupApi } from './services/api/backupApi';
 
@@ -73,16 +74,18 @@ const AppEntry = () => {
         {!imageError ? (
           <img
             src={logo}
-            alt="Loading"
+            alt="WATAR"
             onError={() => setImageError(true)}
-            className="w-24 h-24 mb-4 animate-pulse object-contain"
+            className="h-14 w-auto mb-4 object-contain"
           />
         ) : (
-          <div className="w-24 h-24 mb-4 rounded-2xl bg-[#CCFF00]/10 border border-[#CCFF00]/30 flex items-center justify-center font-black text-3xl text-[#CCFF00] animate-pulse">
-            AG
-          </div>
+          <img
+            src={watarMonogram}
+            alt="WATAR"
+            className="w-16 h-16 mb-4 object-contain"
+          />
         )}
-        <p className="text-slate-400">Initializing Gym Pro...</p>
+        <p className="text-[#868989] text-sm">Initializing WATAR...</p>
       </div>
     );
   }

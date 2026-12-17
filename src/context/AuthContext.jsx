@@ -2,6 +2,9 @@ import React, { createContext, useState, useEffect } from 'react';
 
 export const AuthContext = createContext(null);
 
+const SESSION_KEY = 'watar-user';
+const LEGACY_SESSION_KEY = 'gym-pro-user';
+
 export const normalizeUserRole = (userData) => {
   if (!userData) return null;
   const isPrimaryOwner = Number(userData.id) === 1 || (!userData.id && (userData.username?.toLowerCase() === 'admin' || userData.username?.toLowerCase() === 'owner'));
@@ -15,16 +18,17 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is stored in sessionStorage
-    const storedUser = sessionStorage.getItem('gym-pro-user');
+    const storedUser = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(LEGACY_SESSION_KEY);
     if (storedUser) {
       try {
         const parsed = JSON.parse(storedUser);
         const normalized = normalizeUserRole(parsed);
-        sessionStorage.setItem('gym-pro-user', JSON.stringify(normalized));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+        sessionStorage.removeItem(LEGACY_SESSION_KEY);
         setUser(normalized);
-      } catch (e) {
-        sessionStorage.removeItem('gym-pro-user');
+      } catch {
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(LEGACY_SESSION_KEY);
       }
     }
     setLoading(false);
@@ -32,12 +36,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = (userData) => {
     const normalized = normalizeUserRole(userData);
-    sessionStorage.setItem('gym-pro-user', JSON.stringify(normalized));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+    sessionStorage.removeItem(LEGACY_SESSION_KEY);
     setUser(normalized);
   };
 
   const logout = () => {
-    sessionStorage.removeItem('gym-pro-user');
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(LEGACY_SESSION_KEY);
     setUser(null);
   };
 

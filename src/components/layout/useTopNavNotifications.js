@@ -30,7 +30,11 @@ export function useTopNavNotifications() {
 
   const [clearedNotices, setClearedNotices] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('gym_cleared_system_notices') || '[]');
+      return JSON.parse(
+        localStorage.getItem('watar_cleared_system_notices') ||
+        localStorage.getItem('gym_cleared_system_notices') ||
+        '[]'
+      );
     } catch {
       return [];
     }
@@ -38,7 +42,11 @@ export function useTopNavNotifications() {
 
   const [viewedNotices, setViewedNotices] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('gym_viewed_system_notices') || '[]');
+      return JSON.parse(
+        localStorage.getItem('watar_viewed_system_notices') ||
+        localStorage.getItem('gym_viewed_system_notices') ||
+        '[]'
+      );
     } catch {
       return [];
     }
@@ -54,7 +62,7 @@ export function useTopNavNotifications() {
       id: 'system_update',
       type: 'update',
       title: updateDownloaded ? 'Update Ready to Install' : `Update Available (v${updateInfo?.version || 'New'})`,
-      desc: updateDownloaded ? 'Update downloaded. Restart the app to apply.' : 'A new official version of Gym Pro is ready.',
+      desc: updateDownloaded ? 'Update downloaded. Restart the app to apply.' : 'A new official version of WATAR is ready.',
       isDownloaded: updateDownloaded,
       progress: updateProgress,
     });
@@ -94,8 +102,8 @@ export function useTopNavNotifications() {
       setViewedNotices((prev) => {
         const next = Array.from(new Set([...prev, ...currentIds]));
         try {
-          localStorage.setItem('gym_viewed_system_notices', JSON.stringify(next));
-        } catch (e) {}
+          localStorage.setItem('watar_viewed_system_notices', JSON.stringify(next));
+        } catch {}
         return next;
       });
     }
@@ -106,8 +114,8 @@ export function useTopNavNotifications() {
     const next = Array.from(new Set([...clearedNotices, ...allIds]));
     setClearedNotices(next);
     try {
-      localStorage.setItem('gym_cleared_system_notices', JSON.stringify(next));
-    } catch (e) {}
+      localStorage.setItem('watar_cleared_system_notices', JSON.stringify(next));
+    } catch {}
   };
 
   const handleDownloadUpdate = () => {

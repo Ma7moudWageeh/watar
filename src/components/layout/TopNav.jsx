@@ -45,20 +45,20 @@ const TopNav = () => {
 
   return (
     <>
-      <header className="fixed top-0 right-0 left-64 h-16 bg-[#161717]/90 backdrop-blur-md border-b border-[#2a2c2c] z-10 flex items-center justify-between px-8">
-        <div className="flex-1"></div>
+      <header className="fixed top-0 right-0 left-64 h-16 bg-[#161717] border-b border-[#2A2C2C] z-10 flex items-center justify-between px-8">
+        <div className="flex-1" />
 
-        <div className="flex items-center space-x-6">
-          {/* Notification Bell Badge — Exclusively System Updates & Releases */}
+        <div className="flex items-center space-x-5">
+          {/* System Updates & Releases Bell */}
           <div className="relative" ref={notificationRef}>
             <button
               onClick={toggleNotificationDropdown}
-              className="relative p-2 text-slate-400 hover:text-white transition-colors cursor-pointer"
-              title="System Notices & Updates"
+              className="relative p-2 text-[#868989] hover:text-white hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
+              title="System Notices and Updates"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-5 h-5" strokeWidth={2} />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161717] animate-pulse">
+                <span className="absolute -top-1 -right-1 bg-[#CCFF00] text-[#111111] text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161717] watar-numeric">
                   {unreadCount}
                 </span>
               )}
@@ -80,24 +80,24 @@ const TopNav = () => {
             />
           </div>
 
-          <div className="h-6 w-px bg-[#2a2c2c]"></div>
+          <div className="h-6 w-px bg-[#2A2C2C]" />
 
           {/* User Profile */}
           <div className="flex items-center">
             <div className="text-right mr-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-white leading-tight">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-white leading-tight">
                 {user?.fullName || 'User'}
               </p>
-              <p className="text-xs text-slate-400 capitalize">
+              <p className="text-xs text-[#868989] capitalize">
                 {user?.role?.toLowerCase() === 'owner' ? 'Owner' : 'Reception'}
               </p>
             </div>
             <button
               onClick={handleLogout}
-              className="p-2 text-slate-400 hover:text-red-500 hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-[#868989] hover:text-[#F43F5E] hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
               title="Logout"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-5 h-5" strokeWidth={2} />
             </button>
           </div>
         </div>

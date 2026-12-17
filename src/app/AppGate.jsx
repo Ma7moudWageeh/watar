@@ -156,10 +156,10 @@ export function AppGate({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#111111] text-slate-200 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6">
         <div className="text-center space-y-2">
-          <div className="w-7 h-7 border-2 border-[#a3e635] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs uppercase tracking-widest text-slate-400">Verifying license...</p>
+          <div className="w-7 h-7 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs uppercase tracking-widest text-[#868989]">Verifying license...</p>
         </div>
       </div>
     );

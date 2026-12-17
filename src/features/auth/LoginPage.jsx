@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { User, Lock } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import logo from '../../assets/branding/watar-logo-primary.png';
+import watarMonogram from '../../assets/branding/watar-monogram.png';
 import { useLogin } from './hooks/useLogin';
 import ForgotPasswordModal from './components/ForgotPasswordModal';
 
@@ -36,44 +37,48 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#161717] border border-[#2a2c2c] rounded-2xl shadow-2xl p-8 space-y-6">
-        {/* Logo & Title */}
-        <div className="text-center">
+      <div className="w-full max-w-md bg-[#161717] border border-[#2A2C2C] rounded-xl p-8 space-y-6">
+        <div className="text-center space-y-2">
           {!imageError ? (
             <img
               src={logo}
-              alt="Gym Pro Logo"
+              alt="WATAR"
               onError={() => setImageError(true)}
-              className="w-20 h-20 mx-auto mb-4 object-contain"
+              className="h-12 w-auto mx-auto object-contain"
             />
           ) : (
-            <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-[#CCFF00]/10 border border-[#CCFF00]/30 flex items-center justify-center font-black text-2xl text-[#CCFF00]">
-              AG
-            </div>
+            <img
+              src={watarMonogram}
+              alt="WATAR"
+              className="w-14 h-14 mx-auto object-contain"
+            />
           )}
-          <h1 className="text-2xl font-black font-display text-white uppercase tracking-wider">Gym Pro</h1>
-          <p className="text-slate-400 mt-1 text-xs font-bold uppercase tracking-widest">Management System</p>
+          <p className="text-[#868989] text-xs font-semibold uppercase tracking-widest">
+            Gym Management System
+          </p>
         </div>
 
         {error && (
-          <div className="bg-[#EF4444]/10 border border-[#EF4444]/40 text-[#EF4444] p-3 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+          <div className="bg-[#F43F5E]/10 border border-[#F43F5E]/40 text-[#F43F5E] p-3 rounded-xl text-xs font-semibold text-center">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Username</label>
+            <label className="text-[#B4B8B8] text-[11px] font-bold uppercase tracking-wider">
+              Username
+            </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <User className="h-4 w-4 text-slate-500" />
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <User className="h-4 w-4 text-[#868989]" strokeWidth={2} />
               </div>
               <input
                 type="text"
                 name="username"
                 value={formData.username}
                 onChange={handleLoginChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#111111] border border-[#2A2C2C] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                 placeholder="username"
               />
             </div>
@@ -81,26 +86,28 @@ export default function LoginPage() {
 
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Password</label>
+              <label className="text-[#B4B8B8] text-[11px] font-bold uppercase tracking-wider">
+                Password
+              </label>
               <button
                 type="button"
                 onClick={openReset}
-                className="text-[10px] font-bold uppercase tracking-widest text-[#8B5CF6] hover:text-[#7c3aed] transition-colors"
+                className="text-[11px] font-semibold text-[#B4B8B8] hover:text-[#CCFF00] transition-colors"
               >
                 Forgot Password?
               </button>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock className="h-4 w-4 text-slate-500" />
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <Lock className="h-4 w-4 text-[#868989]" strokeWidth={2} />
               </div>
               <input
                 type="password"
                 name="password"
                 value={formData.password}
                 onChange={handleLoginChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
-                placeholder="••••••••"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#111111] border border-[#2A2C2C] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                placeholder="Enter password"
               />
             </div>
           </div>
@@ -108,7 +115,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-[#CCFF00] hover:bg-[#b8e600] active:scale-95 text-black font-black uppercase tracking-wider rounded-xl transition-all disabled:opacity-50 mt-2"
+            className="w-full py-3 bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm uppercase tracking-wider rounded-xl transition-colors disabled:opacity-50 mt-2"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>

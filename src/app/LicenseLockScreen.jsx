@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   ShieldAlert,
-  KeyRound,
   Download,
   RefreshCw,
   ArrowRightLeft,
@@ -9,6 +8,7 @@ import {
   CheckCircle2,
   AlertTriangle
 } from 'lucide-react';
+import watarLogoPrimary from '../assets/branding/watar-logo-primary.png';
 
 const LOCK_META = {
   CLOCK_TAMPERED: {
@@ -29,7 +29,7 @@ const LOCK_META = {
   },
   EXPIRED: {
     title: 'Subscription Expired',
-    subtitle: 'Your subscription and grace period have ended. Renew your plan and click Sync License to continue.'
+    subtitle: 'Your subscription and grace period have ended. Renew your plan and click Sync License Online to continue.'
   }
 };
 
@@ -46,30 +46,34 @@ export function ActivationScreen({
   onActivate
 }) {
   return (
-    <div className="min-h-screen bg-[#111111] text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-[#161717] border border-[#2a2c2c] rounded-2xl p-8 shadow-2xl space-y-6">
-        <div className="space-y-2">
-          <div className="w-11 h-11 rounded-xl bg-[#a3e635]/10 border border-[#a3e635]/30 flex items-center justify-center text-[#a3e635]">
-            <KeyRound className="w-5 h-5" />
+    <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-[#161717] border border-[#2A2C2C] rounded-xl p-8 space-y-6">
+        <div className="space-y-3">
+          <img
+            src={watarLogoPrimary}
+            alt="WATAR"
+            className="h-10 w-auto object-contain"
+          />
+          <div className="space-y-1">
+            <h1 className="text-xl font-bold text-white tracking-tight">Activate WATAR</h1>
+            <p className="text-sm text-[#868989]">
+              {state === 'INVALID_SIGNATURE'
+                ? 'Local license signature could not be verified. Sign in again to restore activation.'
+                : 'Sign in with your WATAR license account to bind this PC.'}
+            </p>
           </div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Activate Gym Pro</h1>
-          <p className="text-sm text-slate-400">
-            {state === 'INVALID_SIGNATURE'
-              ? 'Local license signature could not be verified. Sign in again to restore activation.'
-              : 'Sign in with your Gym Pro license account to bind this PC.'}
-          </p>
         </div>
 
         {transferPrompt ? (
-          <div className="bg-[#1d1f1f] border border-amber-500/30 rounded-xl p-4 space-y-4">
+          <div className="bg-[#202222] border border-[#F97316]/40 rounded-xl p-4 space-y-4">
             <div className="flex items-start gap-3">
-              <ArrowRightLeft className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <ArrowRightLeft className="w-5 h-5 text-[#F97316] shrink-0 mt-0.5" strokeWidth={2} />
               <div className="space-y-1 text-sm">
                 <p className="font-semibold text-white">License Active on Another Device</p>
-                <p className="text-slate-400 text-xs">
-                  Currently linked to <span className="text-slate-200 font-medium">{transferPrompt.activeDeviceLabel}</span>.
+                <p className="text-[#B4B8B8] text-xs">
+                  Currently linked to <span className="text-white font-medium">{transferPrompt.activeDeviceLabel}</span>.
                   Transfers remaining this 30-day cycle:{' '}
-                  <span className="text-[#a3e635] font-semibold">
+                  <span className="text-[#CCFF00] font-semibold watar-numeric">
                     {transferPrompt.remainingTransfers} of {transferPrompt.maxTransfers}
                   </span>.
                 </p>
@@ -80,7 +84,7 @@ export function ActivationScreen({
                 type="button"
                 disabled={submitting}
                 onClick={() => onActivate(null, true)}
-                className="flex-1 bg-[#a3e635] hover:bg-[#bef264] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors disabled:opacity-50"
+                className="flex-1 bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors disabled:opacity-50"
               >
                 {submitting ? 'Transferring...' : 'Confirm Transfer to This PC'}
               </button>
@@ -88,7 +92,7 @@ export function ActivationScreen({
                 type="button"
                 disabled={submitting}
                 onClick={() => setTransferPrompt(null)}
-                className="px-4 py-2.5 rounded-xl bg-[#242626] hover:bg-[#2d3030] text-slate-300 text-sm font-medium"
+                className="px-4 py-2.5 rounded-xl bg-[#161717] hover:bg-[#2A2C2C] border border-[#2A2C2C] text-[#B4B8B8] text-sm font-medium"
               >
                 Cancel
               </button>
@@ -97,7 +101,7 @@ export function ActivationScreen({
         ) : (
           <form onSubmit={(e) => onActivate(e, false)} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
                 License Email
               </label>
               <input
@@ -106,11 +110,11 @@ export function ActivationScreen({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="owner@gym.com"
-                className="w-full bg-[#111111] border border-[#2a2c2c] focus:border-[#a3e635] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
                 Password
               </label>
               <input
@@ -119,13 +123,13 @@ export function ActivationScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full bg-[#111111] border border-[#2a2c2c] focus:border-[#a3e635] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
               />
             </div>
 
             {authError && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-xs text-red-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+              <div className="bg-[#F43F5E]/10 border border-[#F43F5E]/40 rounded-xl p-3 text-xs text-[#F43F5E] flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#F43F5E]" strokeWidth={2} />
                 <span>{authError}</span>
               </div>
             )}
@@ -133,7 +137,7 @@ export function ActivationScreen({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-[#a3e635] hover:bg-[#bef264] text-[#111111] font-bold text-sm py-3 rounded-xl transition-colors disabled:opacity-50"
+              className="w-full bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-3 rounded-xl transition-colors disabled:opacity-50"
             >
               {submitting ? 'Activating...' : 'Activate License'}
             </button>
@@ -159,14 +163,24 @@ export function LicenseLockScreen({
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-slate-100 flex items-center justify-center p-6" data-license-state={state}>
-      <div className="w-full max-w-lg bg-[#161717] border border-[#2a2c2c] rounded-2xl p-8 shadow-2xl space-y-6">
-        <div className="space-y-2">
-          <div className="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
-            {state === 'LEASE_EXPIRED' ? <WifiOff className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
+    <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6" data-license-state={state}>
+      <div className="w-full max-w-lg bg-[#161717] border border-[#2A2C2C] rounded-xl p-8 space-y-6">
+        <div className="flex items-center justify-between gap-4 border-b border-[#2A2C2C] pb-4">
+          <img
+            src={watarLogoPrimary}
+            alt="WATAR"
+            className="h-9 w-auto object-contain"
+          />
+          <div className="w-10 h-10 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/40 flex items-center justify-center text-[#F43F5E]">
+            {state === 'LEASE_EXPIRED'
+              ? <WifiOff className="w-5 h-5" strokeWidth={2} />
+              : <ShieldAlert className="w-5 h-5" strokeWidth={2} />}
           </div>
+        </div>
+
+        <div className="space-y-2">
           <h1 className="text-xl font-bold text-white tracking-tight">{meta.title}</h1>
-          <p className="text-sm text-slate-400 leading-relaxed">{meta.subtitle}</p>
+          <p className="text-sm text-[#B4B8B8] leading-relaxed">{meta.subtitle}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -174,9 +188,9 @@ export function LicenseLockScreen({
             type="button"
             disabled={syncing}
             onClick={onSyncOnline}
-            className="flex-1 bg-[#a3e635] hover:bg-[#bef264] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} strokeWidth={2} />
             {syncing ? 'Syncing...' : 'Sync License Online'}
           </button>
 
@@ -184,15 +198,15 @@ export function LicenseLockScreen({
             type="button"
             disabled={exporting}
             onClick={onExportBackup}
-            className="flex-1 bg-[#222424] hover:bg-[#2c2f2f] border border-[#363939] text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 bg-[#202222] hover:bg-[#2A2C2C] border border-[#2A2C2C] text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <Download className="w-4 h-4 text-[#a3e635]" />
+            <Download className="w-4 h-4 text-[#CCFF00]" strokeWidth={2} />
             {exporting ? 'Exporting...' : 'Export Full Backup (ZIP)'}
           </button>
         </div>
 
         {syncFeedback && (
-          <p className="text-xs text-slate-300 bg-[#1d1f1f] border border-[#2a2c2c] rounded-xl px-3.5 py-2.5">
+          <p className="text-xs text-[#B4B8B8] bg-[#202222] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5">
             {syncFeedback}
           </p>
         )}
@@ -201,13 +215,13 @@ export function LicenseLockScreen({
           <div
             className={`text-xs rounded-xl px-3.5 py-2.5 border flex items-center gap-2 ${
               exportFeedback.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                ? 'bg-[#10B981]/10 border-[#10B981]/40 text-[#10B981]'
                 : exportFeedback.type === 'error'
-                  ? 'bg-red-500/10 border-red-500/30 text-red-300'
-                  : 'bg-[#1d1f1f] border-[#2a2c2c] text-slate-300'
+                  ? 'bg-[#F43F5E]/10 border-[#F43F5E]/40 text-[#F43F5E]'
+                  : 'bg-[#202222] border-[#2A2C2C] text-[#B4B8B8]'
             }`}
           >
-            {exportFeedback.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+            {exportFeedback.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2} />}
             <span>{exportFeedback.text}</span>
           </div>
         )}

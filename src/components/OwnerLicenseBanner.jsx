@@ -78,25 +78,25 @@ export function OwnerLicenseBanner() {
       data-banner-type={banner.type}
       className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-4 ${
         isGrace
-          ? 'bg-red-500/10 border-red-500/30 text-red-200'
-          : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+          ? 'bg-[#F43F5E]/10 border-[#F43F5E]/40 text-white'
+          : 'bg-[#F97316]/10 border-[#F97316]/40 text-white'
       }`}
     >
       <div className="flex items-center gap-3 text-sm">
         {isGrace ? (
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-[#F43F5E] shrink-0" strokeWidth={2} />
         ) : (
-          <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+          <Clock className="w-4 h-4 text-[#F97316] shrink-0" strokeWidth={2} />
         )}
         <p className="font-medium">
           {isGrace ? (
             <>
-              Grace Period Active: <span className="font-bold">{banner.graceDaysRemaining}</span>{' '}
+              Grace Period Active: <span className="font-bold text-[#F43F5E] watar-numeric">{banner.graceDaysRemaining}</span>{' '}
               {banner.graceDaysRemaining === 1 ? 'day' : 'days'} remaining before app access locks. Please renew your subscription.
             </>
           ) : (
             <>
-              License Expiring Soon: <span className="font-bold">{banner.daysRemaining}</span>{' '}
+              License Expiring Soon: <span className="font-bold text-[#F97316] watar-numeric">{banner.daysRemaining}</span>{' '}
               {banner.daysRemaining === 1 ? 'day' : 'days'} left in your active subscription.
             </>
           )}
@@ -108,9 +108,9 @@ export function OwnerLicenseBanner() {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss license expiration warning"
-          className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-300 transition-colors"
+          className="p-1 rounded-lg hover:bg-[#F97316]/20 text-[#F97316] transition-colors"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" strokeWidth={2} />
         </button>
       )}
     </div>
