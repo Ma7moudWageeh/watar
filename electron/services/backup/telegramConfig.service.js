@@ -112,12 +112,12 @@ function createTelegramConfigService({
       };
 
       const messageText = [
-        '🔐 *Gym Pro Desktop Verification*',
+        '*WATAR Desktop Verification*',
         '',
         'Your 6-digit confirmation code is:',
         `*${generatedCode}*`,
         '',
-        '_Enter this code in your Gym Pro Settings to verify your backup destination. This code expires in 5 minutes._'
+        '_Enter this code in your WATAR Settings to verify your backup destination. This code expires in 5 minutes._'
       ].join('\n');
 
       const sendFn = (telegramClient && typeof telegramClient.sendMessage === 'function')
@@ -229,7 +229,7 @@ function createTelegramConfigService({
       if (!verifyRes.success) return verifyRes;
 
       await otpSvc.dispatchTelegramAlert(
-        '*Gym Pro Security Notice*\n\nTelegram Backup has been disconnected from Gym Pro Desktop.',
+        '*WATAR Security Notice*\n\nTelegram Backup has been disconnected from WATAR Desktop.',
         verifyRes.chatId
       );
       performUnlink();
@@ -258,7 +258,7 @@ function createTelegramConfigService({
       const userData = resolveUserData();
       const tempDir = path.join(userData, 'temp_tg_test');
       if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-      tempZipPath = path.join(tempDir, `AlphaGym_Backup_Test_${Date.now()}.zip`);
+      tempZipPath = path.join(tempDir, `WATAR_Backup_Test_${Date.now()}.zip`);
       if (!zipBackupService || typeof zipBackupService.createBackupArchive !== 'function') {
         throw new Error('Zip backup service not available');
       }

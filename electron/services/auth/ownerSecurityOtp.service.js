@@ -114,7 +114,7 @@ function createOwnerSecurityOtpService(deps = {}) {
 
     const code = String(randomInt(100000, 1000000));
     const messageText = [
-      '*Gym Pro Security Verification*',
+      '*WATAR Security Verification*',
       '',
       `Action: *${actionLabel}*`,
       `Your 6-digit verification code is: *${code}*`,
@@ -182,7 +182,7 @@ function createOwnerSecurityOtpService(deps = {}) {
         challenges.delete(purpose);
         await dispatchTelegramAlert(
           [
-            '*Gym Pro Security Alert*',
+            '*WATAR Security Alert*',
             '',
             `5 invalid verification attempts detected for *${actionLabel}*.`,
             'The active verification code has been invalidated.'
@@ -222,7 +222,7 @@ function createOwnerSecurityOtpService(deps = {}) {
       if (link.linked) {
         const res = await dispatchTelegramAlert(
           [
-            '*Gym Pro Security Warning*',
+            '*WATAR Security Warning*',
             '',
             `${wrongCurrentPasswordStreak} consecutive wrong current-password attempts detected on Owner Password Change.`,
             'Verify nobody unauthorized is trying to change your owner password.'

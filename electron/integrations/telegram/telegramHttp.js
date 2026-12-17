@@ -68,12 +68,12 @@ async function sendTelegramDocument({ zipFilePath, botToken, chatId, metadata = 
   const blob = new Blob([fileBuffer], { type: 'application/zip' });
 
   const caption = [
-    '🏋️ *Gym Pro - Cloud Backup*',
-    `🏢 *System:* Gym Pro Desktop v${metadata.appVersion || '1.0.0'}`,
-    `📅 *Timestamp:* ${new Date().toISOString().replace('T', ' ').substring(0, 19)} UTC`,
-    `📦 *Archive Size:* ${sizeMB} MB`,
-    metadata.totalMembers ? `👥 *Total Active Members:* ${metadata.totalMembers}` : '',
-    '🔒 _Encrypted backup containing SQLite database, athlete photos, and configurations._'
+    '*WATAR - Cloud Backup*',
+    `*System:* WATAR Desktop v${metadata.appVersion || '1.0.0'}`,
+    `*Timestamp:* ${new Date().toISOString().replace('T', ' ').substring(0, 19)} UTC`,
+    `*Archive Size:* ${sizeMB} MB`,
+    metadata.totalMembers ? `*Total Active Members:* ${metadata.totalMembers}` : '',
+    '_Encrypted backup containing SQLite database, athlete photos, and configurations._'
   ].filter(Boolean).join('\n');
 
   const formData = new FormData();

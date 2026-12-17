@@ -25,12 +25,13 @@ async function printHtml(htmlContent, options = {}) {
     delayMs = 600
   } = options || {};
 
-  const tmpFileName = `gym-pro-receipt-${Date.now()}.html`;
+  const tmpFileName = `watar-receipt-${Date.now()}.html`;
   const tmpPath = path.join(app.getPath('temp'), tmpFileName);
   fs.writeFileSync(tmpPath, htmlContent, 'utf-8');
 
   let printWin = new BrowserWindow({
     show: false,
+    title: 'WATAR Receipt',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true

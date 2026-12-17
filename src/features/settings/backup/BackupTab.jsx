@@ -211,7 +211,7 @@ export function BackupTab({
                 >
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${
                       telegramConfig.enabled ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -284,7 +284,7 @@ export function BackupTab({
                   type="button"
                   onClick={handleTestTelegramBackup}
                   disabled={!isOwner || isTestingTelegram}
-                  className="py-2.5 px-5 bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                  className="py-2.5 px-5 bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                 >
                   {isTestingTelegram ? (
                     <>
@@ -374,7 +374,7 @@ export function BackupTab({
                     type="button"
                     onClick={handleSendVerificationCode}
                     disabled={!isOwner || isSendingCode || !telegramConfig.chatId?.trim()}
-                    className="py-2.5 px-4 bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-600/20 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    className="py-2.5 px-4 bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     {isSendingCode ? (
                       <>
@@ -422,7 +422,7 @@ export function BackupTab({
                     type="button"
                     onClick={handleConfirmVerificationCode}
                     disabled={!isOwner || isConfirmingCode || otpCode.trim().length !== 6}
-                    className="py-2.5 px-6 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                    className="py-2.5 px-6 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-xs rounded-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                   >
                     {isConfirmingCode ? (
                       <>
@@ -472,7 +472,7 @@ export function BackupTab({
           <button
             onClick={handleExportFullBackup}
             disabled={!isOwner || isExportingBackup}
-            className="w-full py-2.5 px-4 bg-[#CCFF00] hover:bg-[#b8e600] active:scale-[0.99] disabled:opacity-50 text-black font-black uppercase tracking-wider text-xs rounded-xl shadow-lg shadow-[#CCFF00]/10 transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 bg-[#CCFF00] hover:bg-[#b8e600] active:scale-[0.99] disabled:opacity-50 text-black font-black uppercase tracking-wider text-xs rounded-xl/10 transition-all flex items-center justify-center gap-2"
           >
             {isExportingBackup ? (
               <>
@@ -505,7 +505,7 @@ export function BackupTab({
           <button
             onClick={() => setIsRestoreConfirmOpen(true)}
             disabled={!isOwner || isRestoringBackup}
-            className="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.99] disabled:opacity-50 text-white font-black uppercase tracking-wider text-xs rounded-xl shadow-lg shadow-rose-600/20 transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.99] disabled:opacity-50 text-white font-black uppercase tracking-wider text-xs rounded-xl shadow-rose-600/20 transition-all flex items-center justify-center gap-2"
           >
             {isRestoringBackup ? (
               <>

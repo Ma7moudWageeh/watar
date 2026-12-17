@@ -2,7 +2,7 @@
 
 const VALID_PAPER_SIZES = ['80mm', '58mm', 'A5', 'A4'];
 const DEFAULT_PAPER_SIZE = '80mm';
-const POWERED_BY_LABEL = 'Powered by Gym Pro';
+const POWERED_BY_LABEL = 'Powered by WATAR';
 
 const PAPER_SPECS = {
   '80mm': {
@@ -61,7 +61,7 @@ function getBranding(settings = {}, options = {}) {
   const rawPaperSize = safeSettings.receipt_paper_size ?? safeSettings.paperSize ?? DEFAULT_PAPER_SIZE;
   const rawLogoFilename = safeSettings.receipt_logo_filename ?? safeSettings.logoFilename ?? '';
 
-  const gymName = typeof rawName === 'string' && rawName.trim() ? rawName.trim() : 'Gym Pro';
+  const gymName = typeof rawName === 'string' && rawName.trim() ? rawName.trim() : 'WATAR';
   const gymContact = typeof rawContact === 'string' ? rawContact.trim() : '';
   const paperSize = normalizePaperSize(rawPaperSize);
   const paperSpec = getPaperSpec(paperSize);

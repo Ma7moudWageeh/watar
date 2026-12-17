@@ -9,8 +9,8 @@ export function RestoreConfirmModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-[#111111]/85 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
-      <div className="bg-brand-surface border border-rose-500/50 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden space-y-4">
+    <div className="fixed inset-0 bg-[#111111]/85 flex items-center justify-center p-4 z-[70]">
+      <div className="bg-brand-surface border border-rose-500/50 rounded-2xl w-full max-w-md overflow-hidden space-y-4">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-rose-500/10">
           <h3 className="text-sm sm:text-base font-black font-display uppercase tracking-wider text-rose-400 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-rose-500 flex-shrink-0" />
@@ -43,7 +43,7 @@ export function RestoreConfirmModal({
             <button
               type="button"
               onClick={onConfirm}
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-600/20 transition-all"
+              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-rose-600/20 transition-all"
             >
               I Understand, Restore
             </button>

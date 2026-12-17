@@ -47,7 +47,7 @@ export function StaffTab({ staffHook, ownerSecurityHook, isOwner }) {
               setStaffForm({ fullName: '', username: '', password: '' });
               setIsStaffModalOpen(true);
             }}
-            className="flex items-center px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold transition-colors shadow-lg shadow-[#CCFF00]/20"
+            className="flex items-center px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold transition-colors/20"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Staff Account
           </button>

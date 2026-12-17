@@ -7,15 +7,17 @@ export function SystemInfoSection() {
 
   return (
     <>
-      <div className="card p-5 bg-brand-panel border-[#2a2c2c] flex items-center justify-between">
+      <div className="card p-5 flex items-center justify-between">
         <div>
-          <h4 className="text-sm font-semibold text-slate-200">System Information</h4>
-          <p className="text-xs text-slate-400 mt-0.5">Gym Pro Management Software &bull; v{packageJson.version}</p>
+          <h4 className="text-sm font-bold text-white">System Information</h4>
+          <p className="text-xs text-[#868989] mt-0.5 watar-numeric">
+            WATAR Gym Management Software - v{packageJson.version}
+          </p>
         </div>
         <button
           type="button"
           onClick={() => setShowWhatsNewManual(true)}
-          className="text-xs text-slate-400 hover:text-slate-200 underline transition-colors"
+          className="text-xs text-[#B4B8B8] hover:text-[#CCFF00] underline transition-colors"
         >
           View v{packageJson.version} Release Notes
         </button>

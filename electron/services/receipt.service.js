@@ -1,7 +1,7 @@
 'use strict';
 
 const fs = require('fs');
-const { getBillAssetPath } = require('../core/resourcePaths');
+const { getBillAssetPath, getPrintingAssetPath } = require('../core/resourcePaths');
 const { buildReceiptHtml, calcAge } = require('../printing/receiptTemplate');
 const { printHtml } = require('../printing/printWindow');
 
@@ -92,12 +92,13 @@ function createReceiptService(deps = {}) {
         }
       }
 
-      // Resolve custom logo first, falling back to default bundled logo.png
+      // Resolve custom logo first, falling back to 1-bit WATAR monochrome logo, then legacy bill logo
       let logoDataUri = customLogoUri;
       if (!logoDataUri) {
-        const logoPath = getBillAssetPath('logo.png');
-        if (fsImpl.existsSync(logoPath)) {
-          const logoBase64 = fsImpl.readFileSync(logoPath).toString('base64');
+        const watarLogoPath = getPrintingAssetPath('watar-receipt-1bit.png');
+        const fallbackLogoPath = fsImpl.existsSync(watarLogoPath) ? watarLogoPath : getBillAssetPath('logo.png');
+        if (fsImpl.existsSync(fallbackLogoPath)) {
+          const logoBase64 = fsImpl.readFileSync(fallbackLogoPath).toString('base64');
           logoDataUri = `data:image/png;base64,${logoBase64}`;
         }
       }

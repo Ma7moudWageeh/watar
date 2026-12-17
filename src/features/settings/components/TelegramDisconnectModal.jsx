@@ -17,7 +17,7 @@ export function TelegramDisconnectModal({
 
   return (
     <div className="fixed inset-0 bg-[#111111]/85 flex items-center justify-center p-4 z-50">
-      <div className="w-full max-w-md bg-[#161717] border border-[#2a2c2c] rounded-2xl p-6 shadow-2xl space-y-5">
+      <div className="w-full max-w-md bg-[#161717] border border-[#2a2c2c] rounded-2xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">

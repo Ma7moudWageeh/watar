@@ -156,10 +156,10 @@
   - Strip any remaining gradients or neon glows from avatars and modals (`FreezeModal`, `RenewModal`, `SettleDebtModal`).
 - [x] **4.3 Reports (`src/features/reports/`):**
   - Align Recharts colors, archive dropdown, and financial summary cards with WATAR dark surfaces and `#CCFF00` / semantic accents.
-- [ ] **4.4 Settings (`src/features/settings/`):**
+- [x] **4.4 Settings (`src/features/settings/`):**
   - Polish all tabs (`General`, `Packages`, `Expenses`, `Staff`, `Backup`, `WhatsApp`, `Receipt Branding`, `About`).
   - Replace all `Gym Pro` / `Alpha Gym` copy in `AboutSettingsTab` and `Receipt Branding` live preview with `WATAR`.
-- [ ] **4.5 Receipt Engine (`electron/printing/brandingProvider.js` & `electron/printing/receiptTemplate.js`):**
+- [x] **4.5 Receipt Engine (`electron/printing/brandingProvider.js` & `electron/printing/receiptTemplate.js`):**
   - Update permanent footer across all 4 formats (`80mm`, `58mm`, `A5`, `A4` Dual Copy) to: `Powered by WATAR`.
   - Use the 1-bit monochrome WATAR logo (`#000000`) as the default fallback when a gym has not uploaded a custom logo.
 

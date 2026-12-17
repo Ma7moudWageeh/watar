@@ -15,7 +15,7 @@ export function PackageFormModal({
 
   return (
     <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
-      <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">
             {editingPkg ? 'Edit Package' : 'Add New Package'}
@@ -98,7 +98,7 @@ export function PackageFormModal({
           <button
             type="submit"
             form="packageForm"
-            className="px-4 py-2.5 bg-brand-accent hover:bg-[#b8e600] text-black rounded font-medium shadow-md transition-colors"
+            className="px-4 py-2.5 bg-brand-accent hover:bg-[#b8e600] text-black rounded font-medium transition-colors"
           >
             {editingPkg ? 'Save Changes' : 'Create Package'}
           </button>

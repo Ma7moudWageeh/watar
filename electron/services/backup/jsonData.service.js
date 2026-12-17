@@ -24,7 +24,7 @@ function createJsonDataService({
 
       const { canceled, filePath } = await platform.showSaveDialog({
         title: 'Export Data (JSON)',
-        defaultPath: `gym-pro-export-${today}.json`,
+        defaultPath: `watar-export-${today}.json`,
         filters: [{ name: 'JSON File', extensions: ['json'] }]
       });
 

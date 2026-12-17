@@ -1,7 +1,7 @@
 ﻿const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 // ============================================================
-// Gym Pro — Preload Script
+// WATAR - Preload Script
 // ============================================================
 contextBridge.exposeInMainWorld('electronAPI', {
   // Shell — open whitelisted external URLs (wa.me, web.whatsapp.com)

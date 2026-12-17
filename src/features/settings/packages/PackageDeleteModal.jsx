@@ -15,8 +15,8 @@ export function PackageDeleteModal({
   const handleConfirm = onConfirmDelete || onConfirm;
 
   return (
-    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-brand-surface border border-brand-danger/40 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
+      <div className="bg-brand-surface border border-brand-danger/40 rounded-2xl w-full max-w-md overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-danger/10">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-brand-danger flex items-center gap-2">
             <Trash2 className="w-5 h-5" /> Delete Package

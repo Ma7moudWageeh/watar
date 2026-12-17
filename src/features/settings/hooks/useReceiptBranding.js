@@ -3,7 +3,7 @@ import { settingsApi } from '../../../services/api';
 
 const DEFAULT_BRANDING = {
   gymName: '',
-  effectiveGymName: 'Gym Pro',
+  effectiveGymName: 'WATAR',
   gymContact: '',
   paperSize: '80mm',
   logoFilename: '',
@@ -20,7 +20,7 @@ export function useReceiptBranding({ isOwner }) {
   const applyServerBranding = (res) => {
     setBranding({
       gymName: res.gymName ?? '',
-      effectiveGymName: res.effectiveGymName || res.gymName || 'Gym Pro',
+      effectiveGymName: res.effectiveGymName || res.gymName || 'WATAR',
       gymContact: res.gymContact ?? '',
       paperSize: res.paperSize || '80mm',
       logoFilename: res.logoFilename || '',

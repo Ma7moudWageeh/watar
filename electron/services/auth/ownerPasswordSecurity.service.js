@@ -104,7 +104,7 @@ function createOwnerPasswordSecurityService(deps = {}) {
 
       await otpService.dispatchTelegramAlert(
         [
-          '*Gym Pro Security Notice*',
+          '*WATAR Security Notice*',
           '',
           `Owner password for *${check.owner.username}* was updated successfully.`,
           'If this was not you, recover your account immediately.'
@@ -178,7 +178,7 @@ function createOwnerPasswordSecurityService(deps = {}) {
 
       await otpService.dispatchTelegramAlert(
         [
-          '*Gym Pro Security Notice*',
+          '*WATAR Security Notice*',
           '',
           `Owner password for *${owner.username}* was reset via Telegram OTP recovery.`
         ].join('\n'),

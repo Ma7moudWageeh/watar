@@ -315,7 +315,7 @@ function createZipBackupService({
       const now = new Date();
       const dateStr = now.toISOString().split('T')[0];
       const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-      const defaultFilename = `AlphaGym_Backup_${dateStr}_${timeStr}.zip`;
+      const defaultFilename = `WATAR_Backup_${dateStr}_${timeStr}.zip`;
 
       if (!platform || typeof platform.showSaveDialog !== 'function') {
         throw new Error('Platform showSaveDialog not available');
@@ -377,7 +377,7 @@ function createZipBackupService({
       const now = new Date();
       const dateStr = now.toISOString().split('T')[0];
       const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
-      const defaultFilename = `AlphaGym_Backup_${dateStr}_${timeStr}.zip`;
+      const defaultFilename = `WATAR_Backup_${dateStr}_${timeStr}.zip`;
 
       if (!platform || typeof platform.showSaveDialog !== 'function') {
         throw new Error('Platform showSaveDialog not available');
