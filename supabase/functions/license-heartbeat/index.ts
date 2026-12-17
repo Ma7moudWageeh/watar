@@ -130,10 +130,52 @@ Deno.serve(async (req: Request) => {
 
     const signed = await signLeasePayload(payload);
 
+    let messages: Array<{
+      id: string;
+      title: string | null;
+      body: string;
+      audience_role: string;
+      is_urgent: boolean;
+      created_at: string;
+    }> = [];
+
+    try {
+      const { data: deliveryRows, error: msgErr } = await supabase
+        .from('admin_message_deliveries')
+        .select('created_at, admin_messages!inner(id, title, body, audience_role, is_urgent, created_at, expires_at)')
+        .eq('gym_id', sessionRow.gym_id)
+        .gt('admin_messages.expires_at', nowIso)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (!msgErr && Array.isArray(deliveryRows)) {
+        messages = deliveryRows
+          .map((row) => {
+            const rel = row.admin_messages as unknown;
+            const msg = Array.isArray(rel) ? rel[0] : (rel as Record<string, unknown> | null);
+            if (!msg || !msg.id) return null;
+            return {
+              id: String(msg.id),
+              title: msg.title ? String(msg.title) : null,
+              body: String(msg.body || ''),
+              audience_role: String(msg.audience_role || 'owner_only'),
+              is_urgent: Boolean(msg.is_urgent),
+              created_at: String(msg.created_at || row.created_at),
+            };
+          })
+          .filter((m): m is NonNullable<typeof m> => m !== null)
+          .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+      }
+    } catch (msgErr) {
+      console.warn('[license-heartbeat] admin_messages lookup failed:', msgErr);
+      messages = [];
+    }
+
     return jsonResponse({
       success: true,
       token: signed.token,
       lease: signed.payload,
+      messages,
     }, 200);
   } catch (err) {
     console.error('[license-heartbeat] Unhandled error:', err);

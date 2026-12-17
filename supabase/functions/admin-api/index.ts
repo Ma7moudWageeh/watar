@@ -501,33 +501,248 @@ async function handleResetPassword(
   });
 }
 
+interface ResolvedMessageTarget {
+  gym_id: string;
+  gym_name: string;
+  telegram_chat_id: string | null;
+}
+
+async function resolveMessageTargets(
+  supabase: SupabaseClient,
+  params: { targetMode: string; filter: string; gymId: string },
+): Promise<{ error?: string; status?: number; targets: ResolvedMessageTarget[] }> {
+  const { targetMode, filter, gymId } = params;
+
+  if (targetMode === 'single_gym') {
+    if (!isUuid(gymId)) {
+      return { error: 'Valid gym_id is required for single_gym targeting', status: 400, targets: [] };
+    }
+    const { data: gymRow, error: gymErr } = await supabase
+      .from('gyms')
+      .select('id, name, telegram_chat_id')
+      .eq('id', gymId)
+      .maybeSingle();
+
+    if (gymErr) return { error: gymErr.message, status: 500, targets: [] };
+    if (!gymRow) return { error: 'Target gym not found', status: 404, targets: [] };
+
+    const tg = gymRow.telegram_chat_id ? String(gymRow.telegram_chat_id).trim() : '';
+    return {
+      targets: [
+        {
+          gym_id: gymRow.id,
+          gym_name: gymRow.name,
+          telegram_chat_id: tg || null,
+        },
+      ],
+    };
+  }
+
+  if (targetMode !== 'filter') {
+    return { error: 'target_mode must be filter or single_gym', status: 400, targets: [] };
+  }
+
+  const allowedFilters = new Set(['all', 'active', 'expiring_soon', 'frozen', 'suspended']);
+  if (!allowedFilters.has(filter)) {
+    return { error: 'Invalid target filter', status: 400, targets: [] };
+  }
+
+  const [gymsRes, licensesRes] = await Promise.all([
+    supabase
+      .from('gyms')
+      .select('id, name, telegram_chat_id')
+      .order('name', { ascending: true }),
+    supabase
+      .from('licenses')
+      .select('gym_id, status, subscription_ends_at, grace_period_days'),
+  ]);
+
+  if (gymsRes.error) return { error: gymsRes.error.message, status: 500, targets: [] };
+  if (licensesRes.error) return { error: licensesRes.error.message, status: 500, targets: [] };
+
+  const licenseByGym = new Map<string, Record<string, unknown>>();
+  for (const lic of licensesRes.data || []) {
+    licenseByGym.set(lic.gym_id, lic);
+  }
+
+  const nowMs = Date.now();
+  const targets: ResolvedMessageTarget[] = [];
+
+  for (const g of gymsRes.data || []) {
+    const lic = licenseByGym.get(g.id);
+    if (!lic) continue;
+
+    const eff = computeEffectiveStatus(
+      String(lic.status || 'active'),
+      lic.subscription_ends_at ? String(lic.subscription_ends_at) : null,
+      Number(lic.grace_period_days ?? 0),
+      nowMs,
+    );
+    const endsMs = lic.subscription_ends_at ? Date.parse(String(lic.subscription_ends_at)) : NaN;
+
+    let match = false;
+    switch (filter) {
+      case 'all':
+        match = true;
+        break;
+      case 'active':
+        match = eff === 'active';
+        break;
+      case 'expiring_soon':
+        match = eff === 'active' && Number.isFinite(endsMs) && endsMs <= nowMs + EXPIRING_SOON_DAYS * MS_PER_DAY;
+        break;
+      case 'frozen':
+        match = eff === 'frozen';
+        break;
+      case 'suspended':
+        match = eff === 'suspended';
+        break;
+      default:
+        match = false;
+    }
+
+    if (match) {
+      const tg = g.telegram_chat_id ? String(g.telegram_chat_id).trim() : '';
+      targets.push({
+        gym_id: g.id,
+        gym_name: g.name,
+        telegram_chat_id: tg || null,
+      });
+    }
+  }
+
+  return { targets };
+}
+
+async function handleDeleteGym(
+  supabase: SupabaseClient,
+  payload: Record<string, unknown>,
+  actor: string,
+): Promise<Response> {
+  const gymId = String(payload.gym_id || '').trim();
+  const confirmName = String(payload.confirm_name || '').trim();
+
+  if (!isUuid(gymId)) return fail('Valid gym_id is required', 400);
+  if (!confirmName) return fail('confirm_name is required', 400);
+
+  const [gymRes, licRes] = await Promise.all([
+    supabase
+      .from('gyms')
+      .select('id, name, auth_user_id')
+      .eq('id', gymId)
+      .maybeSingle(),
+    supabase
+      .from('licenses')
+      .select('id, status, subscription_ends_at, grace_period_days')
+      .eq('gym_id', gymId)
+      .maybeSingle(),
+  ]);
+
+  if (gymRes.error) return fail(gymRes.error.message, 500);
+  if (licRes.error) return fail(licRes.error.message, 500);
+  if (!gymRes.data) return fail('Gym not found', 404);
+
+  const gym = gymRes.data;
+  const license = licRes.data;
+
+  if (confirmName.toLowerCase() !== String(gym.name || '').trim().toLowerCase()) {
+    return fail('Confirmation gym name does not match', 400);
+  }
+
+  // Strict server-enforced expiry guard
+  const endsMs = license?.subscription_ends_at ? Date.parse(String(license.subscription_ends_at)) : NaN;
+  const canDelete =
+    license?.status === 'expired' ||
+    (license !== null &&
+      license.status !== 'frozen' &&
+      Number.isFinite(endsMs) &&
+      endsMs <= Date.now());
+
+  if (!canDelete) {
+    return fail('Cannot delete an active or frozen gym. Wait until the subscription expires.', 400);
+  }
+
+  let ownerEmail = '';
+  if (gym.auth_user_id) {
+    const { data: userLookup } = await supabase.auth.admin.getUserById(gym.auth_user_id);
+    ownerEmail = userLookup?.user?.email || '';
+  }
+
+  // Record audit log BEFORE cascade deletion so deletion history survives
+  const { error: auditErr } = await supabase.from('audit_logs').insert({
+    gym_id: null,
+    event_type: 'gym_deleted',
+    actor,
+    metadata: {
+      deleted_gym_id: gym.id,
+      gym_name: gym.name,
+      email: ownerEmail,
+      ended_at: license?.subscription_ends_at || null,
+      previous_status: license?.status || null,
+      source: 'watar_admin_pwa',
+    },
+  });
+
+  if (auditErr) {
+    return fail(`Failed to log gym deletion: ${auditErr.message}`, 500);
+  }
+
+  if (gym.auth_user_id) {
+    const { error: delAuthErr } = await supabase.auth.admin.deleteUser(gym.auth_user_id);
+    if (delAuthErr && !String(delAuthErr.message || '').toLowerCase().includes('not found')) {
+      return fail(`Failed to delete auth account: ${delAuthErr.message}`, 500);
+    }
+  }
+
+  // Ensure gym row is deleted even if auth_user_id was null
+  const { error: delGymErr } = await supabase.from('gyms').delete().eq('id', gym.id);
+  if (delGymErr) {
+    return fail(`Failed to delete gym record: ${delGymErr.message}`, 500);
+  }
+
+  return ok({
+    deleted: true,
+    gym_id: gym.id,
+    gym_name: gym.name,
+    email: ownerEmail,
+  });
+}
+
 async function handleBroadcastPreview(
   supabase: SupabaseClient,
   payload: Record<string, unknown>,
 ): Promise<Response> {
+  const targetMode = String(payload.target_mode || 'filter').trim().toLowerCase();
   const filter = String(payload.filter || 'all').trim().toLowerCase();
-  const allowed = new Set(['all', 'active', 'expiring_soon', 'frozen', 'suspended']);
-  if (!allowed.has(filter)) {
-    return fail('Invalid broadcast filter', 400);
+  const gymId = String(payload.gym_id || '').trim();
+  const channel = String(payload.channel || 'both').trim().toLowerCase();
+
+  if (!['telegram', 'in_app', 'both'].includes(channel)) {
+    return fail('Invalid channel: must be telegram, in_app, or both', 400);
   }
 
-  const { data, error } = await supabase.rpc('admin_get_broadcast_targets', {
-    p_filter: filter,
-  });
-
-  if (error || !data) {
-    return fail(error?.message || 'Failed to compute broadcast targets', 500);
+  const resolved = await resolveMessageTargets(supabase, { targetMode, filter, gymId });
+  if (resolved.error) {
+    return fail(resolved.error, resolved.status || 400);
   }
 
-  const linkedCount = Number(data.linked_count ?? 0);
-  const unlinkedCount = Number(data.unlinked_count ?? 0);
-  const totalCount = Number(data.total_matching ?? linkedCount + unlinkedCount);
+  const totalTargetGyms = resolved.targets.length;
+  const telegramLinked = resolved.targets.filter((t) => Boolean(t.telegram_chat_id)).length;
+  const telegramUnlinked = Math.max(0, totalTargetGyms - telegramLinked);
+  const inAppReachable = totalTargetGyms;
 
   return ok({
-    filter,
-    linkedCount,
-    unlinkedCount,
-    totalCount,
+    target_mode: targetMode,
+    filter: targetMode === 'filter' ? filter : null,
+    gym_id: targetMode === 'single_gym' ? gymId : null,
+    channel,
+    totalTargetGyms,
+    inAppReachable,
+    telegramLinked,
+    telegramUnlinked,
+    linkedCount: telegramLinked,
+    unlinkedCount: telegramUnlinked,
+    totalCount: totalTargetGyms,
   });
 }
 
@@ -536,68 +751,141 @@ async function handleBroadcastSend(
   payload: Record<string, unknown>,
   actor: string,
 ): Promise<Response> {
+  const targetMode = String(payload.target_mode || 'filter').trim().toLowerCase();
   const filter = String(payload.filter || 'all').trim().toLowerCase();
+  const gymId = String(payload.gym_id || '').trim();
+  const channel = String(payload.channel || 'telegram').trim().toLowerCase();
+  const audienceRole = String(payload.audience_role || 'owner_only').trim().toLowerCase();
+  const isUrgent = Boolean(payload.is_urgent);
+  const title = String(payload.title || '').trim().slice(0, 160);
   const message = String(payload.message || '').trim();
-  const allowed = new Set(['all', 'active', 'expiring_soon', 'frozen', 'suspended']);
 
-  if (!allowed.has(filter)) {
-    return fail('Invalid broadcast filter', 400);
+  if (!['telegram', 'in_app', 'both'].includes(channel)) {
+    return fail('Invalid channel: must be telegram, in_app, or both', 400);
+  }
+  if (!['owner_only', 'all_staff'].includes(audienceRole)) {
+    return fail('Invalid audience_role: must be owner_only or all_staff', 400);
   }
   if (!message) {
-    return fail('Broadcast message cannot be empty', 400);
+    return fail('Message cannot be empty', 400);
   }
 
-  const { data: targetData, error: targetErr } = await supabase.rpc('admin_get_broadcast_targets', {
-    p_filter: filter,
-  });
-
-  if (targetErr || !targetData) {
-    return fail(targetErr?.message || 'Failed to load broadcast targets', 500);
+  const resolved = await resolveMessageTargets(supabase, { targetMode, filter, gymId });
+  if (resolved.error) {
+    return fail(resolved.error, resolved.status || 400);
   }
 
-  const targets = (targetData.targets || []) as BroadcastTarget[];
-  const skippedUnlinked = Number(targetData.unlinked_count ?? 0);
-  const totalMatching = Number(targetData.total_matching ?? targets.length + skippedUnlinked);
+  const allTargets = resolved.targets;
+  const linkedTargets: BroadcastTarget[] = allTargets
+    .filter((t): t is ResolvedMessageTarget & { telegram_chat_id: string } => Boolean(t.telegram_chat_id))
+    .map((t) => ({
+      gym_id: t.gym_id,
+      gym_name: t.gym_name,
+      telegram_chat_id: t.telegram_chat_id,
+    }));
+  const telegramSkippedUnlinked = Math.max(0, allTargets.length - linkedTargets.length);
 
-  if (targets.length === 0) {
-    return ok({
-      delivered: 0,
-      failed: 0,
-      skippedUnlinked,
-      failures: [],
-      totalMatching,
+  if (allTargets.length === 0) {
+    return fail('No gyms match the selected target', 400);
+  }
+
+  if (channel === 'telegram' && linkedTargets.length === 0) {
+    return fail('No Telegram-linked gyms match the selected target', 400);
+  }
+
+  let inAppQueued = 0;
+  let messageId: string | null = null;
+
+  if (channel === 'in_app' || channel === 'both') {
+    const { data: msgRow, error: msgErr } = await supabase
+      .from('admin_messages')
+      .insert({
+        title: title || null,
+        body: message,
+        target_mode: targetMode,
+        target_filter: targetMode === 'filter' ? filter : null,
+        target_gym_id: targetMode === 'single_gym' ? gymId : null,
+        channel,
+        audience_role: audienceRole,
+        is_urgent: isUrgent,
+      })
+      .select('id')
+      .single();
+
+    if (msgErr || !msgRow?.id) {
+      return fail(`Failed to queue in-app message: ${msgErr?.message || 'Unknown error'}`, 500);
+    }
+
+    messageId = msgRow.id;
+
+    const deliveryRows = allTargets.map((t) => ({
+      message_id: msgRow.id,
+      gym_id: t.gym_id,
+    }));
+
+    const { error: delivErr } = await supabase
+      .from('admin_message_deliveries')
+      .insert(deliveryRows);
+
+    if (delivErr) {
+      await supabase.from('admin_messages').delete().eq('id', msgRow.id);
+      return fail(`Failed to create message deliveries: ${delivErr.message}`, 500);
+    }
+
+    inAppQueued = deliveryRows.length;
+  }
+
+  let telegramDelivered = 0;
+  let telegramFailed = 0;
+  let failures: Array<{ gym_id: string; gym_name: string; telegram_chat_id: string; reason: string }> = [];
+
+  if ((channel === 'telegram' || channel === 'both') && linkedTargets.length > 0) {
+    const telegramText = title ? `*${title}*\n\n${message}` : message;
+    const batchResult = await sendBroadcastBatch({
+      targets: linkedTargets,
+      text: telegramText,
+      delayMs: 50,
     });
+    telegramDelivered = batchResult.delivered;
+    telegramFailed = batchResult.failed;
+    failures = batchResult.failures;
   }
-
-  const batchResult = await sendBroadcastBatch({
-    targets,
-    text: message,
-    delayMs: 50,
-  });
 
   await supabase.from('audit_logs').insert({
-    gym_id: null,
+    gym_id: targetMode === 'single_gym' ? gymId : null,
     event_type: 'broadcast',
     actor,
     metadata: {
-      filter,
-      total_matching: totalMatching,
-      linked_count: targets.length,
-      unlinked_count: skippedUnlinked,
-      delivered: batchResult.delivered,
-      failed: batchResult.failed,
-      failures: batchResult.failures.slice(0, 50),
+      target_mode: targetMode,
+      target_filter: targetMode === 'filter' ? filter : null,
+      target_gym_id: targetMode === 'single_gym' ? gymId : null,
+      channel,
+      audience_role: audienceRole,
+      is_urgent: isUrgent,
+      title: title || null,
+      message_id: messageId,
+      total_target_gyms: allTargets.length,
+      in_app_queued: inAppQueued,
+      telegram_delivered: telegramDelivered,
+      telegram_failed: telegramFailed,
+      telegram_skipped_unlinked: telegramSkippedUnlinked,
+      failures: failures.slice(0, 50),
       message_preview: message.slice(0, 500),
       source: 'watar_admin_pwa',
     },
   });
 
   return ok({
-    delivered: batchResult.delivered,
-    failed: batchResult.failed,
-    skippedUnlinked,
-    failures: batchResult.failures,
-    totalMatching,
+    messageId,
+    inAppQueued,
+    telegramDelivered,
+    telegramFailed,
+    telegramSkippedUnlinked,
+    failures,
+    delivered: telegramDelivered,
+    failed: telegramFailed,
+    skippedUnlinked: telegramSkippedUnlinked,
+    totalMatching: allTargets.length,
   });
 }
 
@@ -840,6 +1128,9 @@ Deno.serve(async (req: Request) => {
 
       case 'reset_password':
         return await handleResetPassword(supabase, payload, actor);
+
+      case 'delete_gym':
+        return await handleDeleteGym(supabase, payload, actor);
 
       case 'broadcast_preview':
         return await handleBroadcastPreview(supabase, payload);
