@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
 import { X, AlertCircle, Calendar, Printer } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY, getTodayStr, addDays } from '../../../utils/dateFormat';
 import DateInput from '../../../components/DateInput';
 
-export const SubscriptionModal = ({
-  client,
-  packages = [],
-  isRenew,
-  onClose,
-  onSave,
-}) => {
+export const SubscriptionModal = ({ client, packages = [], isRenew, onClose, onSave }) => {
+  const { t } = useLanguage();
   const defaultPkg = packages[0];
   const [form, setForm] = useState({
     package_id: defaultPkg ? defaultPkg.id.toString() : '',
@@ -35,48 +31,32 @@ export const SubscriptionModal = ({
 
   const pkg = packages.find((p) => p.id.toString() === form.package_id);
   const planDuration = pkg ? pkg.duration_days : 30;
-
-  const computedStartDate = (() => {
-    if (hasActivePlan && stackAfterCurrent) {
-      return addDays(currentEndDate, 1);
-    }
-    return form.start_date || todayStr;
-  })();
-
+  const computedStartDate = hasActivePlan && stackAfterCurrent ? addDays(currentEndDate, 1) : (form.start_date || todayStr);
   const computedEndDate = computedStartDate ? addDays(computedStartDate, planDuration - 1) : null;
 
   const handlePkgSelect = (id) => {
     const p = packages.find((item) => item.id.toString() === id);
     const newPrice = p ? p.default_price.toString() : form.price;
-    setForm((prev) => ({
-      ...prev,
-      package_id: id,
-      price: newPrice,
-      paid_amount: newPrice,
-    }));
+    setForm((prev) => ({ ...prev, package_id: id, price: newPrice, paid_amount: newPrice }));
   };
 
   const submit = async (withPrint = false) => {
     setError('');
     if (!form.package_id || !form.price) {
-      setError('Package and price are required.');
+      setError(t('clients.modals.errSubRequired'));
       return;
     }
-
     const trimmedWeight = String(form.current_weight || '').trim();
     let parsedWeight = null;
     if (trimmedWeight !== '') {
       parsedWeight = parseFloat(trimmedWeight);
       if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
-        setError('Please enter a valid positive weight in kg, or leave blank.');
+        setError(t('clients.modals.errWeightInvalid'));
         return;
       }
     }
-
     setSaving(true);
-
     const chosenStartDate = hasActivePlan && stackAfterCurrent ? computedStartDate : form.start_date;
-
     const payload = {
       client_id: client.id,
       package_id: parseInt(form.package_id, 10),
@@ -86,7 +66,6 @@ export const SubscriptionModal = ({
       paid_amount: paidAmount,
       note: form.note,
     };
-
     const res = await onSave({
       payload,
       isRenew,
@@ -100,10 +79,7 @@ export const SubscriptionModal = ({
       currentWeight: parsedWeight,
     });
     setSaving(false);
-
-    if (res?.error) {
-      setError(res.error);
-    }
+    if (res?.error) setError(res.error);
   };
 
   return (
@@ -111,7 +87,7 @@ export const SubscriptionModal = ({
       <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl w-full max-w-md flex flex-col">
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">
-            {isRenew ? 'Renew Subscription' : 'New Subscription'}
+            {isRenew ? t('clients.modals.subRenewTitle') : t('clients.modals.subNewTitle')}
           </h3>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors">
             <X className="w-5 h-5" />
@@ -125,16 +101,16 @@ export const SubscriptionModal = ({
             </div>
           )}
           <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Package</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">{t('clients.form.package')}</label>
             <select
               value={form.package_id}
               onChange={(e) => handlePkgSelect(e.target.value)}
               className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
             >
-              <option value="">Select package…</option>
+              <option value="">{t('clients.modals.selectPackage')}</option>
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} ({p.duration_days}d) — {p.default_price} EGP
+                  {p.title} ({p.duration_days}{t('common.units.dayShort')}) - {p.default_price} {t('common.currency')}
                 </option>
               ))}
             </select>
@@ -142,7 +118,13 @@ export const SubscriptionModal = ({
 
           {hasActivePlan && (
             <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs leading-relaxed">
-              ℹ️ <strong>Early Renewal:</strong> Current subscription active until <strong>{formatDateDDMMYYYY(currentEndDate)}</strong>. New plan will start on <strong>{formatDateDDMMYYYY(computedStartDate)}</strong> and expire on <strong>{formatDateDDMMYYYY(computedEndDate)}</strong> (Total days extended: +{planDuration}).
+              <strong>{t('dashboard.renewModal.earlyRenewalPrefix')}</strong>{' '}
+              {t('dashboard.renewModal.earlyRenewalBody', {
+                currentEnd: formatDateDDMMYYYY(currentEndDate),
+                start: formatDateDDMMYYYY(computedStartDate),
+                end: formatDateDDMMYYYY(computedEndDate),
+                days: planDuration,
+              })}
             </div>
           )}
 
@@ -157,7 +139,8 @@ export const SubscriptionModal = ({
                   className="text-[#CCFF00] focus:ring-[#CCFF00]"
                 />
                 <span className="font-semibold text-white">
-                  Stack after current plan <span className="text-[#CCFF00] text-[10px] font-bold">(Recommended)</span>
+                  {t('dashboard.renewModal.stackAfterCurrent')}{' '}
+                  <span className="text-[#CCFF00] text-[10px] font-bold">{t('dashboard.renewModal.recommended')}</span>
                 </span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer text-slate-300">
@@ -168,14 +151,14 @@ export const SubscriptionModal = ({
                   onChange={() => setStackAfterCurrent(false)}
                   className="text-[#CCFF00] focus:ring-[#CCFF00]"
                 />
-                <span>Start immediately from today</span>
+                <span>{t('dashboard.renewModal.startFromToday')}</span>
               </label>
             </div>
           )}
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Start Date</label>
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">{t('clients.form.startDate')}</label>
               <DateInput
                 value={hasActivePlan && stackAfterCurrent ? computedStartDate : form.start_date}
                 onChange={(iso) => setForm((p) => ({ ...p, start_date: iso }))}
@@ -186,23 +169,19 @@ export const SubscriptionModal = ({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Price (EGP)</label>
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">{t('clients.form.priceEgp')}</label>
               <input
                 type="number"
                 value={form.price}
                 onChange={(e) => {
                   const val = e.target.value;
-                  setForm((p) => ({
-                    ...p,
-                    price: val,
-                    paid_amount: p.paid_amount === p.price ? val : p.paid_amount,
-                  }));
+                  setForm((p) => ({ ...p, price: val, paid_amount: p.paid_amount === p.price ? val : p.paid_amount }));
                 }}
                 className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Paid (EGP)</label>
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">{t('clients.form.paidEgp')}</label>
               <input
                 type="number"
                 value={form.paid_amount}
@@ -212,31 +191,32 @@ export const SubscriptionModal = ({
             </div>
           </div>
 
-          {/* Pricing Breakdown Box */}
           <div className="p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl space-y-1 text-xs">
             <div className="flex justify-between text-slate-400">
-              <span>Package Price:</span>
-              <span className="font-semibold text-white">{planPrice} EGP</span>
+              <span>{t('clients.form.packagePrice')}</span>
+              <span className="font-semibold text-white watar-numeric">{planPrice} {t('common.currency')}</span>
             </div>
             <div className="flex justify-between text-slate-400">
-              <span>Paid Amount:</span>
-              <span className="font-semibold text-white">{paidAmount} EGP</span>
+              <span>{t('clients.form.paidAmount')}</span>
+              <span className="font-semibold text-white watar-numeric">{paidAmount} {t('common.currency')}</span>
             </div>
             <div className={`flex justify-between border-t border-[#2a2c2c] pt-1 ${remainingAmount > 0 ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
-              <span>Remaining Debt:</span>
-              <span>{remainingAmount} EGP</span>
+              <span>{t('clients.form.remainingDebt')}</span>
+              <span className="watar-numeric">{remainingAmount} {t('common.currency')}</span>
             </div>
           </div>
 
           {computedEndDate && (
             <div className="flex items-center gap-2 text-sm text-[#CCFF00] bg-[#CCFF00]/10 border border-[#CCFF00]/20 px-3 py-2 rounded">
-              <Calendar className="w-4 h-4" /> Ends on: <strong>{formatDateDDMMYYYY(computedEndDate)}</strong>
+              <Calendar className="w-4 h-4" /> {t('clients.form.endsOn')}{' '}
+              <strong dir="ltr">{formatDateDDMMYYYY(computedEndDate)}</strong>
             </div>
           )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
-                Current Weight (kg)
+                {t('dashboard.renewModal.currentWeight')}
               </label>
               <input
                 type="number"
@@ -244,17 +224,21 @@ export const SubscriptionModal = ({
                 min="0.1"
                 value={form.current_weight}
                 onChange={(e) => setForm((p) => ({ ...p, current_weight: e.target.value }))}
-                placeholder={client?.weight_kg > 0 ? `Optional (Current: ${client.weight_kg} kg)` : 'Optional (e.g. 82.5)'}
+                placeholder={client?.weight_kg > 0
+                  ? t('dashboard.renewModal.weightPlaceholderCurrent', { weight: client.weight_kg })
+                  : t('dashboard.renewModal.weightPlaceholderExample')}
                 className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+                {t('clients.modals.noteOptional')}
+              </label>
               <input
                 type="text"
                 value={form.note}
                 onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))}
-                placeholder="Cash, Card, etc."
+                placeholder={t('clients.modals.notePlaceholder')}
                 className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
@@ -265,22 +249,22 @@ export const SubscriptionModal = ({
             onClick={onClose}
             className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
           >
-            Cancel
+            {t('common.actions.cancel')}
           </button>
           <button
             onClick={() => submit(false)}
             disabled={saving}
             className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 border border-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
           >
-            Save
+            {t('common.actions.save')}
           </button>
           <button
             onClick={() => submit(true)}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] disabled:opacity-60 text-black rounded-xl text-sm font-semibold transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] disabled:opacity-60 rounded-xl text-sm transition-colors"
           >
             <Printer className="w-4 h-4" />
-            {saving ? 'Saving…' : 'Save & Print'}
+            {saving ? t('common.actions.saving') : t('clients.modals.saveAndPrint')}
           </button>
         </div>
       </div>

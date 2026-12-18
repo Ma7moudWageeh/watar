@@ -1,11 +1,10 @@
 import React from 'react';
 import { MessageCircle, X } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 import { openClientWhatsApp } from '../../../utils/whatsapp';
 
-/**
- * ClientWelcomeBanner: Post-create WhatsApp greeting notification banner.
- */
 export function ClientWelcomeBanner({ client, onDismiss = () => {} }) {
+  const { t } = useLanguage();
   if (!client) return null;
 
   const isExpired = client.status === 'EXPIRED';
@@ -16,13 +15,9 @@ export function ClientWelcomeBanner({ client, onDismiss = () => {} }) {
         ? 'bg-rose-500/10 border-rose-500/30'
         : 'bg-emerald-500/10 border-emerald-500/30'
     }`}>
-      <div className={`flex items-center gap-2 ${
-        isExpired ? 'text-rose-400' : 'text-emerald-400'
-      }`}>
+      <div className={`flex items-center gap-2 ${isExpired ? 'text-rose-400' : 'text-emerald-400'}`}>
         <MessageCircle className="w-4 h-4 flex-shrink-0" />
-        <span>
-          <span className="font-bold">{client.name}</span> was added successfully.
-        </span>
+        <span>{t('clients.welcomeBanner.addedSuccess', { name: client.name })}</span>
       </div>
       <div className="flex items-center gap-2">
         {client.phone && (
@@ -39,8 +34,8 @@ export function ClientWelcomeBanner({ client, onDismiss = () => {} }) {
           >
             <MessageCircle className="w-3.5 h-3.5" />
             {isExpired
-              ? 'Send Expired Notice via WhatsApp'
-              : 'Send Welcome Message via WhatsApp'}
+              ? t('clients.welcomeBanner.sendExpiredBtn')
+              : t('clients.welcomeBanner.sendWelcomeWaBtn')}
           </button>
         )}
         <button

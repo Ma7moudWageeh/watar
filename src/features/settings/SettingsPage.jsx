@@ -9,6 +9,7 @@ import { useReceiptBranding } from './hooks/useReceiptBranding';
 import { useOwnerSecurity } from './hooks/useOwnerSecurity';
 import { SettingsHeader } from './components/SettingsHeader';
 import { SettingsTabBar } from './components/SettingsTabBar';
+import { LanguageSettingsCard } from './components/LanguageSettingsCard';
 import { StaffReadOnlyBanner } from './components/StaffReadOnlyBanner';
 import { SystemInfoSection } from './components/SystemInfoSection';
 import { PackagesTab } from './packages/PackagesTab';
@@ -57,6 +58,7 @@ const SettingsPage = () => {
   return (
     <div className="space-y-6">
       <SettingsHeader activeTab={activeTab} isOwner={isOwner} onOpenAddPackage={() => packagesHook.openModal()} />
+      <LanguageSettingsCard />
       <SettingsTabBar activeTab={activeTab} setActiveTab={setActiveTab} isOwner={isOwner} />
       <StaffReadOnlyBanner isOwner={isOwner} />
 

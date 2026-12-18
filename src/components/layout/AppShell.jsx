@@ -37,7 +37,7 @@ const AppShell = () => {
     <div className="min-h-screen bg-[#111111]">
       <Sidebar />
       <TopNav />
-      <main className="ml-64 pt-24 pb-8 px-8 min-h-screen">
+      <main className="ms-64 pt-24 pb-8 px-8 min-h-screen">
         <div className="max-w-7xl mx-auto space-y-6">
           <AdminUrgentBanner />
           <OwnerLicenseBanner />

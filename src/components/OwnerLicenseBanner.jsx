@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { AlertTriangle, Clock, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { licenseApi } from '../services/api';
 
 function isRenderableBanner(banner) {
@@ -13,6 +14,7 @@ function isRenderableBanner(banner) {
 
 export function OwnerLicenseBanner() {
   const auth = useContext(AuthContext);
+  const { t } = useLanguage();
   const role = auth?.user?.role?.toLowerCase() || '';
   const isOwner = role === 'owner';
 
@@ -71,6 +73,8 @@ export function OwnerLicenseBanner() {
   }
 
   const isGrace = banner.type === 'grace_period';
+  const days = isGrace ? banner.graceDaysRemaining : banner.daysRemaining;
+  const unit = days === 1 ? t('auth.licenseBanner.daySingular') : t('auth.licenseBanner.dayPlural');
 
   return (
     <div
@@ -91,13 +95,17 @@ export function OwnerLicenseBanner() {
         <p className="font-medium">
           {isGrace ? (
             <>
-              Grace Period Active: <span className="font-bold text-[#F43F5E] watar-numeric">{banner.graceDaysRemaining}</span>{' '}
-              {banner.graceDaysRemaining === 1 ? 'day' : 'days'} remaining before app access locks. Please renew your subscription.
+              {t('auth.licenseBanner.graceTitle')}:{' '}
+              <span className="font-bold text-[#F43F5E] watar-numeric">
+                {t('auth.licenseBanner.graceRemaining', { days, unit })}
+              </span>
             </>
           ) : (
             <>
-              License Expiring Soon: <span className="font-bold text-[#F97316] watar-numeric">{banner.daysRemaining}</span>{' '}
-              {banner.daysRemaining === 1 ? 'day' : 'days'} left in your active subscription.
+              {t('auth.licenseBanner.expiringTitle')}:{' '}
+              <span className="font-bold text-[#F97316] watar-numeric">
+                {t('auth.licenseBanner.expiringRemaining', { days, unit })}
+              </span>
             </>
           )}
         </p>
@@ -107,7 +115,7 @@ export function OwnerLicenseBanner() {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          aria-label="Dismiss license expiration warning"
+          aria-label={t('auth.licenseBanner.dismissAria')}
           className="p-1 rounded-lg hover:bg-[#F97316]/20 text-[#F97316] transition-colors"
         >
           <X className="w-4 h-4" strokeWidth={2} />

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useId } from 'react';
 import { TrendingUp, TrendingDown, Minus, Scale } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { formatDateDDMMYYYY, parseInputDate } from '../utils/dateFormat';
 
 function toSortKey(entry) {
@@ -37,6 +38,7 @@ function buildSmoothPath(points) {
 }
 
 export function WeightTrendChart({ entries = [] }) {
+  const { t } = useLanguage();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const gradientId = useId().replace(/:/g, '');
 
@@ -63,15 +65,15 @@ export function WeightTrendChart({ entries = [] }) {
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white">
-              Weight Trend
+              {t('clients.profile.weightTrend')}
             </p>
             <p className="text-xs text-[#868989]">
-              Log one more weight entry to view the trend curve
+              {t('clients.profile.weightTrendHint')}
             </p>
           </div>
         </div>
-        <div className="text-xs font-mono watar-numeric text-[#B4B8B8] bg-[#202222] border border-[#2A2C2C] px-3 py-1.5 rounded-lg w-fit">
-          {Number(only.weight_kg).toFixed(1)} kg ({formatDateDDMMYYYY(only.logged_at)})
+        <div className="text-xs font-mono watar-numeric text-[#B4B8B8] bg-[#202222] border border-[#2A2C2C] px-3 py-1.5 rounded-lg w-fit" dir="ltr">
+          {Number(only.weight_kg).toFixed(1)} {t('common.units.kg')} ({formatDateDDMMYYYY(only.logged_at)})
         </div>
       </div>
     );
@@ -136,10 +138,10 @@ export function WeightTrendChart({ entries = [] }) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-[#B4B8B8]">
-            Weight Trend
+            {t('clients.profile.weightTrend')}
           </span>
           <span className="text-[11px] text-[#868989] font-mono watar-numeric">
-            ({validSorted.length} entries)
+            {t('clients.profile.weightTrendEntries', { count: validSorted.length })}
           </span>
         </div>
 
@@ -244,8 +246,8 @@ export function WeightTrendChart({ entries = [] }) {
       </div>
 
       <div className="flex justify-between items-center text-[10px] font-mono watar-numeric text-[#868989] px-1">
-        <span>Min: {minW.toFixed(1)} kg</span>
-        <span>Max: {maxW.toFixed(1)} kg</span>
+        <span>{t('clients.profile.weightMin', { val: minW.toFixed(1) })}</span>
+        <span>{t('clients.profile.weightMax', { val: maxW.toFixed(1) })}</span>
       </div>
     </div>
   );

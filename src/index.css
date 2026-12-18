@@ -173,3 +173,14 @@
     letter-spacing: 0;
   }
 }
+
+/* ---- RTL Arabic Typography Enforcement ---- */
+[dir="rtl"],
+[dir="rtl"] body {
+  font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+}
+
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}

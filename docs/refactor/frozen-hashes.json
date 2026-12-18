@@ -1,13 +1,13 @@
 {
-  "electron/preload.js": "359d4151eeb07f58c3326d9ece0bb6732f010ebc84a9e37217fc4be6b72dcb6d",
+  "electron/preload.js": "b26b08ef95af10e5c1d48ff30ca77c6ef330c88395d7d343ae29470387c3ceed",
   "electron/package.json": "d18f120db5a99372058690f86a1332484253e3cdbdbddbc0f5effa6a392b26e0",
   "bill/bill.html": "b4924a78d13193f467433c1aef07dda860919489563c56065e4e073376673447",
   "bill/logo.png": "9259dd2a67f9c1ec3e77251e06b281038dedb8afdff1cf7e2c47e169f028116f",
-  "src/index.css": "34e440b84a82895de5496a4fe0c55d992270ed8a4be9f0fbf16cbec95d6a884a",
-  "tailwind.config.js": "bd9a5e6afed95b27e56b82c89bf50c6d3fff9413b53b57aed26d7116cb348c59",
+  "src/index.css": "a96a0da485a6a4069e2f6376c00411e7bc1099ac58ed78b8d62dd703136dbd19",
+  "tailwind.config.js": "f4de813cd2880816369fd6d7dfd272bfa2ea815c12f6c38f4d937f4149a8a6db",
   "postcss.config.js": "fe78f76eb483fdc486e5f0ba4aabe66c85575aeec3c2d3e89f7024fc4632e67f",
   "vite.config.js": "0d8de74715a9e805beac062566debe054a827c8641450a15d1995ce93d87e309",
-  "electron-builder.yml": "950221466a2ae1f9da51b35ad43b5ec2f609701a7dcf52efdef2a5c6ac352a42",
-  "index.html": "33b4945be739e9a392e4d753ccfe83d6c869182a03a5f5dbbc07177733efd1b9",
-  "package.json": "11374ce638f92951406921a38c382d62f8937e833ef96db9c0f996e47c0e1c99"
+  "electron-builder.yml": "7e1923c426054b25bb2d28f8e1f5d87904ae53694c7fb2e921b08115cf390a5b",
+  "index.html": "63a2939ef1d060ac70a56fb6af644fe56abc5831fc36d71d2bafc0c06d7426a1",
+  "package.json": "0e0673c0438a152a6ac7369f65df8239da49ae61626d19399676fd13f7d933c7"
 }

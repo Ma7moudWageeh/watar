@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { licenseApi, backupApi } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { ActivationScreen, LicenseLockScreen } from './LicenseLockScreen';
 
 function isValidLicenseStatus(payload) {
@@ -7,6 +8,7 @@ function isValidLicenseStatus(payload) {
 }
 
 export function AppGate({ children }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -60,7 +62,7 @@ export function AppGate({ children }) {
     if (e && e.preventDefault) e.preventDefault();
     setAuthError('');
     if (!email.trim() || !password) {
-      setAuthError('Enter your license email and password.');
+      setAuthError(t('auth.gate.errCredentialsRequired'));
       return;
     }
 
@@ -69,7 +71,7 @@ export function AppGate({ children }) {
       const res = await licenseApi.activate({
         email: email.trim(),
         password,
-        confirmTransfer
+        confirmTransfer,
       });
 
       if (res && res.success) {
@@ -85,27 +87,27 @@ export function AppGate({ children }) {
 
       if (res?.code === 'TRANSFER_REQUIRED') {
         setTransferPrompt({
-          activeDeviceLabel: res.activeDeviceLabel || 'Another PC',
+          activeDeviceLabel: res.activeDeviceLabel || t('auth.gate.transferAnotherPc'),
           lastHeartbeatAt: res.lastHeartbeatAt || null,
           transfersUsed: res.transfersUsed ?? 0,
           maxTransfers: res.maxTransfers ?? 2,
-          remainingTransfers: res.remainingTransfers ?? 0
+          remainingTransfers: res.remainingTransfers ?? 0,
         });
         return;
       }
 
       setTransferPrompt(null);
       if (res?.code === 'TRANSFER_LIMIT_REACHED') {
-        setAuthError(res.error || 'Monthly self-transfer limit reached (max 2 transfers per 30 days). Contact support.');
+        setAuthError(res.error || t('auth.gate.errTransferLimit'));
       } else if (res?.offline || res?.code === 'OFFLINE') {
-        setAuthError(res.error || 'Internet connection is required to activate this PC.');
+        setAuthError(res.error || t('auth.gate.errOffline'));
       } else if (res?.code === 'INVALID_CREDENTIALS') {
-        setAuthError(res.error || 'Invalid license email or password.');
+        setAuthError(res.error || t('auth.gate.errInvalidCredentials'));
       } else {
-        setAuthError(res?.error || 'Activation failed. Please verify your license details.');
+        setAuthError(res?.error || t('auth.gate.errActivationFailed'));
       }
     } catch (err) {
-      setAuthError(err?.message || 'Activation failed.');
+      setAuthError(err?.message || t('auth.gate.errActivationFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -122,14 +124,14 @@ export function AppGate({ children }) {
         await loadStatus();
       }
       if (res?.offline) {
-        setSyncFeedback('Still offline. Connect to the internet and try again.');
+        setSyncFeedback(t('auth.gate.errSyncOffline'));
       } else if (res?.error) {
         setSyncFeedback(res.error);
       } else if (res?.ok) {
-        setSyncFeedback('License status refreshed.');
+        setSyncFeedback(t('auth.gate.syncRefreshed'));
       }
     } catch (err) {
-      setSyncFeedback(err?.message || 'Unable to reach license server.');
+      setSyncFeedback(err?.message || t('auth.gate.errSyncUnreachable'));
     } finally {
       setSyncing(false);
     }
@@ -141,14 +143,15 @@ export function AppGate({ children }) {
     try {
       const res = await backupApi.exportFull({ userRole: 'owner' });
       if (res?.canceled) {
-        setExportFeedback({ type: 'info', text: 'Backup export canceled.' });
+        setExportFeedback({ type: 'info', text: t('auth.gate.backupCanceled') });
       } else if (res?.success) {
-        setExportFeedback({ type: 'success', text: `Full backup exported to ${res.fileName || res.filePath || 'ZIP archive'}.` });
+        const target = res.fileName || res.filePath || t('auth.gate.backupFallbackTarget');
+        setExportFeedback({ type: 'success', text: t('auth.gate.backupSuccess', { target }) });
       } else {
-        setExportFeedback({ type: 'error', text: res?.error || 'Backup export failed.' });
+        setExportFeedback({ type: 'error', text: res?.error || t('auth.gate.backupFailed') });
       }
     } catch (err) {
-      setExportFeedback({ type: 'error', text: err?.message || 'Backup export failed.' });
+      setExportFeedback({ type: 'error', text: err?.message || t('auth.gate.backupFailed') });
     } finally {
       setExporting(false);
     }
@@ -159,7 +162,7 @@ export function AppGate({ children }) {
       <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6">
         <div className="text-center space-y-2">
           <div className="w-7 h-7 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs uppercase tracking-widest text-[#868989]">Verifying license...</p>
+          <p className="text-xs uppercase tracking-widest text-[#868989]">{t('auth.gate.verifyingLicense')}</p>
         </div>
       </div>
     );

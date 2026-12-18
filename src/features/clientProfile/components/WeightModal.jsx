@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { X, Scale, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 import { getTodayStr } from '../../../utils/dateFormat';
 import DateInput from '../../../components/DateInput';
 
 export const WeightModal = ({ client, onClose, onSave }) => {
+  const { t } = useLanguage();
   const [weight, setWeight] = useState(
     client?.weight_kg !== undefined && client?.weight_kg !== null && Number(client.weight_kg) > 0
       ? String(client.weight_kg)
@@ -20,12 +22,12 @@ export const WeightModal = ({ client, onClose, onSave }) => {
 
     const parsedWeight = parseFloat(weight);
     if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
-      setError('Please enter a valid positive weight in kg (e.g. 82.5).');
+      setError(t('clients.modals.errWeightPositive'));
       return;
     }
 
     if (!recordedAt || !/^\d{4}-\d{2}-\d{2}$/.test(String(recordedAt))) {
-      setError('Please enter a valid date (DD/MM/YYYY).');
+      setError(t('clients.modals.errDateInvalid'));
       return;
     }
 
@@ -45,7 +47,7 @@ export const WeightModal = ({ client, onClose, onSave }) => {
       }
       onClose();
     } catch (err) {
-      setError(err?.message || 'Failed to record weight.');
+      setError(err?.message || t('clients.modals.errRecordWeightFailed'));
     } finally {
       setSaving(false);
     }
@@ -57,7 +59,7 @@ export const WeightModal = ({ client, onClose, onSave }) => {
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
             <Scale className="w-5 h-5 text-[#CCFF00]" />
-            Log Weight & Progress
+            {t('clients.modals.weightTitle')}
           </h3>
           <button
             type="button"
@@ -77,7 +79,9 @@ export const WeightModal = ({ client, onClose, onSave }) => {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Date *</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+              {t('clients.modals.weightDateLabel')}
+            </label>
             <DateInput
               value={recordedAt}
               onChange={(iso) => setRecordedAt(iso)}
@@ -86,25 +90,29 @@ export const WeightModal = ({ client, onClose, onSave }) => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Weight (kg) *</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+              {t('clients.modals.weightKgLabel')}
+            </label>
             <input
               type="number"
               step="0.1"
               min="0.1"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
-              placeholder="e.g. 82.5"
+              placeholder={t('clients.modals.weightKgPlaceholder')}
               className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Notes (optional)</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+              {t('clients.modals.weightNotesLabel')}
+            </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Body fat %, morning weigh-in, etc."
+              placeholder={t('clients.modals.weightNotesPlaceholder')}
               className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm resize-none"
             />
           </div>
@@ -115,14 +123,14 @@ export const WeightModal = ({ client, onClose, onSave }) => {
               onClick={onClose}
               className="px-4 py-2.5 bg-[#202222] hover:bg-slate-700 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
             >
-              Cancel
+              {t('common.actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="flex items-center gap-2 px-5 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] disabled:opacity-60 rounded-xl text-sm transition-colors cursor-pointer"
             >
-              {saving ? 'Saving…' : 'Save Entry'}
+              {saving ? t('common.actions.saving') : t('clients.modals.saveEntry')}
             </button>
           </div>
         </form>

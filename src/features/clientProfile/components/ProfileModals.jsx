@@ -161,7 +161,7 @@ export const ProfileModals = ({
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-xl text-sm font-semibold">
+        <div className="fixed bottom-6 end-6 z-50 flex items-center gap-2 px-4 py-3 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-xl text-sm font-semibold">
           <span>✓</span> {toastMessage}
         </div>
       )}

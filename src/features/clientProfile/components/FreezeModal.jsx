@@ -1,5 +1,6 @@
 import React from 'react';
 import { Snowflake, X } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export const FreezeModal = ({
   isOpen,
@@ -14,6 +15,7 @@ export const FreezeModal = ({
   freezing,
   onFreeze,
 }) => {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -22,7 +24,7 @@ export const FreezeModal = ({
         <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
             <Snowflake className="w-5 h-5 text-[#CCFF00]" />
-            Freeze Membership
+            {t('clients.modals.freezeTitle')}
           </h3>
           <button
             onClick={onClose}
@@ -39,7 +41,9 @@ export const FreezeModal = ({
           )}
 
           <div className="space-y-2">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Freeze Mode</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+              {t('clients.modals.freezeMode')}
+            </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -50,7 +54,7 @@ export const FreezeModal = ({
                     : 'bg-[#242626] border-[#2a2c2c] text-slate-400'
                 }`}
               >
-                Timed (Days)
+                {t('clients.modals.freezeTimed')}
               </button>
               <button
                 type="button"
@@ -61,19 +65,21 @@ export const FreezeModal = ({
                     : 'bg-[#242626] border-[#2a2c2c] text-slate-400'
                 }`}
               >
-                Indefinite
+                {t('clients.modals.freezeIndefinite')}
               </button>
             </div>
             <p className="text-slate-400 text-xs">
               {freezeMode === 'timed'
-                ? 'End date extends by actual days frozen (capped to N). Auto-unfreezes when the freeze period ends.'
-                : 'Frozen until staff manually clicks Unfreeze. End date extends by days elapsed.'}
+                ? t('clients.modals.freezeTimedHint')
+                : t('clients.modals.freezeIndefiniteHint')}
             </p>
           </div>
 
           {freezeMode === 'timed' && (
             <div className="space-y-1.5">
-              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Freeze Days</label>
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+                {t('clients.modals.freezeDays')}
+              </label>
               <input
                 type="number"
                 min="1"
@@ -86,12 +92,14 @@ export const FreezeModal = ({
           )}
 
           <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Reason</label>
+            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+              {t('clients.modals.freezeReason')}
+            </label>
             <textarea
               rows={2}
               value={freezeReason}
               onChange={(e) => setFreezeReason(e.target.value)}
-              placeholder="Medical, Travel, etc."
+              placeholder={t('clients.modals.freezeReasonPlaceholder')}
               className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors resize-none"
             />
           </div>
@@ -101,7 +109,7 @@ export const FreezeModal = ({
             onClick={onClose}
             className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
           >
-            Cancel
+            {t('common.actions.cancel')}
           </button>
           <button
             onClick={onFreeze}
@@ -109,7 +117,7 @@ export const FreezeModal = ({
             className="flex items-center gap-2 px-5 py-2 bg-[#CCFF00] hover:bg-[#b5e600] disabled:opacity-60 text-black font-bold rounded-xl text-sm transition-colors"
           >
             <Snowflake className="w-4 h-4" />
-            {freezing ? 'Freezing…' : 'Freeze Membership'}
+            {freezing ? t('clients.modals.freezing') : t('clients.modals.freezeTitle')}
           </button>
         </div>
       </div>

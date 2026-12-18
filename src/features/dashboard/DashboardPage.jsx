@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { subscriptionsApi, printApi, bodyProgressApi } from '../../services/api';
 import { getTodayStr } from '../../utils/dateFormat';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -14,6 +15,7 @@ import RenewModal from './components/RenewModal';
 
 export const DashboardPage = () => {
   const { user } = useContext(AuthContext);
+  const { t } = useLanguage();
   const isOwner = user?.role?.toLowerCase() === 'owner';
 
   const {
@@ -88,9 +90,11 @@ export const DashboardPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="border-l-[3px] border-[#CCFF00] pl-4">
-          <h1 className="text-3xl font-extrabold text-white uppercase tracking-wider">Dashboard</h1>
-          <p className="text-[#868989] mt-1 uppercase tracking-widest text-xs font-bold">Welcome back, {user?.fullName || 'Operator'}</p>
+        <div className="border-s-[3px] border-[#CCFF00] ps-4">
+          <h1 className="text-3xl font-extrabold text-white uppercase tracking-wider">{t('dashboard.title')}</h1>
+          <p className="text-[#868989] mt-1 uppercase tracking-widest text-xs font-bold">
+            {t('dashboard.welcomeBack', { name: user?.fullName || t('dashboard.operatorFallback') })}
+          </p>
         </div>
         <TodayRevenueBadge isOwner={isOwner} todayRevenue={metrics.todayRevenue} />
       </div>

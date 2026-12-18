@@ -6,32 +6,13 @@ import {
   ArrowRightLeft,
   WifiOff,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
 } from 'lucide-react';
 import watarLogoPrimary from '../assets/branding/watar-logo-primary.png';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageTogglePill from '../components/common/LanguageTogglePill';
 
-const LOCK_META = {
-  CLOCK_TAMPERED: {
-    title: 'System Clock Tampering Detected',
-    subtitle: 'Windows date or time was moved backward. Restore your system clock to current local time and sync online to unlock.'
-  },
-  LEASE_EXPIRED: {
-    title: 'Offline Lease Expired',
-    subtitle: 'Your 14-day offline verification window has ended. Connect briefly to the internet to renew your license lease.'
-  },
-  FROZEN: {
-    title: 'Account Temporarily Frozen',
-    subtitle: 'Access is paused on this license. Please settle renewal or contact support, then refresh your license status.'
-  },
-  SUSPENDED: {
-    title: 'License Suspended',
-    subtitle: 'This license has been suspended. Contact support for assistance, or export a full backup of your gym data below.'
-  },
-  EXPIRED: {
-    title: 'Subscription Expired',
-    subtitle: 'Your subscription and grace period have ended. Renew your plan and click Sync License Online to continue.'
-  }
-};
+const KNOWN_LOCK_STATES = new Set(['CLOCK_TAMPERED', 'LEASE_EXPIRED', 'FROZEN', 'SUSPENDED', 'EXPIRED']);
 
 export function ActivationScreen({
   state,
@@ -43,10 +24,16 @@ export function ActivationScreen({
   transferPrompt,
   setTransferPrompt,
   authError,
-  onActivate
+  onActivate,
 }) {
+  const { t } = useLanguage();
+
   return (
-    <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6">
+    <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6 relative">
+      <div className="fixed top-5 end-5 z-20">
+        <LanguageTogglePill />
+      </div>
+
       <div className="w-full max-w-md bg-[#161717] border border-[#2A2C2C] rounded-xl p-8 space-y-6">
         <div className="space-y-3">
           <img
@@ -55,11 +42,13 @@ export function ActivationScreen({
             className="h-10 w-auto object-contain"
           />
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-white tracking-tight">Activate WATAR</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">
+              {t('auth.gate.activateTitle')}
+            </h1>
             <p className="text-sm text-[#868989]">
               {state === 'INVALID_SIGNATURE'
-                ? 'Local license signature could not be verified. Sign in again to restore activation.'
-                : 'Sign in with your WATAR license account to bind this PC.'}
+                ? t('auth.gate.activateSubtitleInvalidSig')
+                : t('auth.gate.activateSubtitleDefault')}
             </p>
           </div>
         </div>
@@ -69,12 +58,16 @@ export function ActivationScreen({
             <div className="flex items-start gap-3">
               <ArrowRightLeft className="w-5 h-5 text-[#F97316] shrink-0 mt-0.5" strokeWidth={2} />
               <div className="space-y-1 text-sm">
-                <p className="font-semibold text-white">License Active on Another Device</p>
-                <p className="text-[#B4B8B8] text-xs">
-                  Currently linked to <span className="text-white font-medium">{transferPrompt.activeDeviceLabel}</span>.
-                  Transfers remaining this 30-day cycle:{' '}
+                <p className="font-semibold text-white">{t('auth.gate.transferTitle')}</p>
+                <p className="text-[#B4B8B8] text-xs leading-relaxed">
+                  {t('auth.gate.transferCurrentlyLinked')}{' '}
+                  <span className="text-white font-medium" dir="ltr">{transferPrompt.activeDeviceLabel}</span>.{' '}
+                  {t('auth.gate.transferRemainingPrefix')}{' '}
                   <span className="text-[#CCFF00] font-semibold watar-numeric">
-                    {transferPrompt.remainingTransfers} of {transferPrompt.maxTransfers}
+                    {t('auth.gate.transferRemainingCount', {
+                      remaining: transferPrompt.remainingTransfers,
+                      max: transferPrompt.maxTransfers,
+                    })}
                   </span>.
                 </p>
               </div>
@@ -86,7 +79,7 @@ export function ActivationScreen({
                 onClick={() => onActivate(null, true)}
                 className="flex-1 bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors disabled:opacity-50"
               >
-                {submitting ? 'Transferring...' : 'Confirm Transfer to This PC'}
+                {submitting ? t('auth.gate.transferring') : t('auth.gate.transferConfirm')}
               </button>
               <button
                 type="button"
@@ -94,7 +87,7 @@ export function ActivationScreen({
                 onClick={() => setTransferPrompt(null)}
                 className="px-4 py-2.5 rounded-xl bg-[#161717] hover:bg-[#2A2C2C] border border-[#2A2C2C] text-[#B4B8B8] text-sm font-medium"
               >
-                Cancel
+                {t('common.actions.cancel')}
               </button>
             </div>
           </div>
@@ -102,28 +95,30 @@ export function ActivationScreen({
           <form onSubmit={(e) => onActivate(e, false)} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
-                License Email
+                {t('auth.gate.emailLabel')}
               </label>
               <input
                 type="email"
+                dir="ltr"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@gym.com"
-                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                placeholder={t('auth.gate.emailPlaceholder')}
+                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-start"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
-                Password
+                {t('auth.gate.passwordLabel')}
               </label>
               <input
                 type="password"
+                dir="ltr"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                placeholder={t('auth.gate.passwordPlaceholder')}
+                className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-start"
               />
             </div>
 
@@ -139,7 +134,7 @@ export function ActivationScreen({
               disabled={submitting}
               className="w-full bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-3 rounded-xl transition-colors disabled:opacity-50"
             >
-              {submitting ? 'Activating...' : 'Activate License'}
+              {submitting ? t('auth.gate.activatingBtn') : t('auth.gate.activateBtn')}
             </button>
           </form>
         )}
@@ -155,15 +150,22 @@ export function LicenseLockScreen({
   exporting,
   exportFeedback,
   onSyncOnline,
-  onExportBackup
+  onExportBackup,
 }) {
-  const meta = LOCK_META[state] || {
-    title: 'License Locked',
-    subtitle: 'Access requires license verification. Sync online or export your backup below.'
-  };
+  const { t } = useLanguage();
+  const key = KNOWN_LOCK_STATES.has(state) ? state : 'DEFAULT';
+  const title = t(`auth.gate.lockedTitles.${key}`);
+  const subtitle = t(`auth.gate.lockedMessages.${key}`);
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6" data-license-state={state}>
+    <div
+      className="min-h-screen bg-[#111111] text-white flex items-center justify-center p-6 relative"
+      data-license-state={state}
+    >
+      <div className="fixed top-5 end-5 z-20">
+        <LanguageTogglePill />
+      </div>
+
       <div className="w-full max-w-lg bg-[#161717] border border-[#2A2C2C] rounded-xl p-8 space-y-6">
         <div className="flex items-center justify-between gap-4 border-b border-[#2A2C2C] pb-4">
           <img
@@ -179,8 +181,8 @@ export function LicenseLockScreen({
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-xl font-bold text-white tracking-tight">{meta.title}</h1>
-          <p className="text-sm text-[#B4B8B8] leading-relaxed">{meta.subtitle}</p>
+          <h1 className="text-xl font-bold text-white tracking-tight">{title}</h1>
+          <p className="text-sm text-[#B4B8B8] leading-relaxed">{subtitle}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -191,7 +193,7 @@ export function LicenseLockScreen({
             className="flex-1 bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} strokeWidth={2} />
-            {syncing ? 'Syncing...' : 'Sync License Online'}
+            {syncing ? t('auth.gate.syncing') : t('auth.gate.syncOnline')}
           </button>
 
           <button
@@ -201,7 +203,7 @@ export function LicenseLockScreen({
             className="flex-1 bg-[#202222] hover:bg-[#2A2C2C] border border-[#2A2C2C] text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Download className="w-4 h-4 text-[#CCFF00]" strokeWidth={2} />
-            {exporting ? 'Exporting...' : 'Export Full Backup (ZIP)'}
+            {exporting ? t('auth.gate.exporting') : t('auth.gate.exportBackup')}
           </button>
         </div>
 

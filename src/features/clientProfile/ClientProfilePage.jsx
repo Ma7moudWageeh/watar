@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getClientEffectiveStatus } from '../../utils/dateFormat';
 import { useClientProfileData } from './hooks/useClientProfileData';
 import { useSubscriptionActions } from './hooks/useSubscriptionActions';
@@ -20,6 +21,8 @@ const ClientProfilePage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
+  const { t, isRTL } = useLanguage();
+  const BackArrow = isRTL ? ArrowRight : ArrowLeft;
   const isOwner = user?.role?.toLowerCase() === 'owner';
   const canDeleteSub = isOwner;
 
@@ -50,11 +53,13 @@ const ClientProfilePage = () => {
   });
   const { setShowEditModal, setIsDebtModalOpen, setShowDeleteModal, setPurgeFinancials } = mutations;
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="text-slate-400">Loading client profile…</div></div>;
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="text-slate-400">{t('clients.profile.loadingProfile')}</div></div>;
   if (!client) return (
     <div className="flex flex-col items-center justify-center h-64 space-y-4">
-      <p className="text-slate-400">Client not found.</p>
-      <button onClick={handleBack} className="text-[#CCFF00] hover:text-orange-300 flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Back</button>
+      <p className="text-slate-400">{t('clients.profile.notFound')}</p>
+      <button onClick={handleBack} className="text-[#CCFF00] hover:text-orange-300 flex items-center gap-2">
+        <BackArrow className="w-4 h-4" /> {t('common.actions.back')}
+      </button>
     </div>
   );
 
@@ -94,17 +99,17 @@ const ClientProfilePage = () => {
           />
 
           <div>
-            <div className="flex space-x-1 bg-brand-panel p-1 rounded border border-[#2a2c2c] w-fit mb-4">
+            <div className="flex gap-1 bg-brand-panel p-1 rounded border border-[#2a2c2c] w-fit mb-4">
               {[
-                { id: 'subscriptions', label: 'Subscriptions' },
-                { id: 'payments', label: 'Payment History' },
-                { id: 'weight', label: 'Weight History' },
+                { id: 'subscriptions', label: t('clients.profile.tabSubscriptions') },
+                { id: 'payments', label: t('clients.profile.tabPayments') },
+                { id: 'weight', label: t('clients.profile.tabBodyProgress') },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                    activeTab === tab.id ? 'bg-[#202222] text-white shadow' : 'text-slate-400 hover:text-slate-200'
+                    activeTab === tab.id ? 'bg-[#202222] text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >{tab.label}</button>
               ))}
