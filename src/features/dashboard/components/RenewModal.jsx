@@ -3,10 +3,11 @@ import { X, Printer } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import DateInput from '../../../components/DateInput';
 import { formatDateDDMMYYYY, getTodayStr } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import { computeRenewalDates, computeSubscriptionPricing } from '../utils/dashboardMetrics';
 
 export const RenewModal = ({ renewClient, onClose, packages = [], onSubmit }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [stackAfterCurrent, setStackAfterCurrent] = useState(true);
   const [subFormData, setSubFormData] = useState({
     package_id: '', start_date: new Date().toISOString().split('T')[0],
@@ -111,7 +112,7 @@ export const RenewModal = ({ renewClient, onClose, packages = [], onSubmit }) =>
             >
               {packages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>
-                  {pkg.title} ({pkg.duration_days} {t('common.units.days')}) - {pkg.default_price} {t('common.currency')}
+                  {localizePackageName(pkg.title, lang)} ({pkg.duration_days} {t('common.units.days')}) - {pkg.default_price} {t('common.currency')}
                 </option>
               ))}
             </select>

@@ -3,6 +3,7 @@ import { Clock, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { WhatsAppSingleButton } from '../../../components/common/WhatsAppButton';
 import { calculateDaysRemaining } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export const ExpiringTable = ({
   isOwner,
@@ -11,7 +12,7 @@ export const ExpiringTable = ({
   onNavigateToClient,
   onOpenRenewModal,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const formatTimeLeft = (daysRemaining) => {
     const days = Number(daysRemaining);
@@ -63,7 +64,7 @@ export const ExpiringTable = ({
                         ({sub.client_code})
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-[#B4B8B8] font-medium">{sub.package_title}</td>
+                    <td className="px-5 py-4 text-[#B4B8B8] font-medium">{localizePackageName(sub.package_title, lang)}</td>
                     <td className="px-5 py-4">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/30 watar-numeric">
                         {formatTimeLeft(daysLeft)}

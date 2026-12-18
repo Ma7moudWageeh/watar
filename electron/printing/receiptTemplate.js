@@ -1,6 +1,7 @@
 'use strict';
 
 const { formatDateDDMMYYYY } = require('../utils/dateFormat');
+const { localizePackageName } = require('../utils/localizePackageName');
 const { getBranding } = require('./brandingProvider');
 const { getReceiptStrings } = require('./receiptStrings');
 const { buildThermalHtml, buildSheetHtml } = require('./receiptLayouts');
@@ -35,7 +36,7 @@ function normalizeReceiptFields(receiptData = {}, langOverride) {
     : DASH;
   const clientArea = data.client_area || DASH;
   const clientCode = data.client_code || 'AG-0000';
-  const packageName = data.package_name || strings.packageFallback;
+  const packageName = localizePackageName(data.package_name, lang) || strings.packageFallback;
   const paymentDateRaw = data.payment_date || new Date().toISOString().split('T')[0];
   const startDateRaw = data.start_date || paymentDateRaw;
   const endDateRaw = data.end_date || DASH;

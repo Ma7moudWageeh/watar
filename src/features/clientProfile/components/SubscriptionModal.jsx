@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { X, AlertCircle, Calendar, Printer } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY, getTodayStr, addDays } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import DateInput from '../../../components/DateInput';
 
 export const SubscriptionModal = ({ client, packages = [], isRenew, onClose, onSave }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const defaultPkg = packages[0];
   const [form, setForm] = useState({
     package_id: defaultPkg ? defaultPkg.id.toString() : '',
@@ -110,7 +111,7 @@ export const SubscriptionModal = ({ client, packages = [], isRenew, onClose, onS
               <option value="">{t('clients.modals.selectPackage')}</option>
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} ({p.duration_days}{t('common.units.dayShort')}) - {p.default_price} {t('common.currency')}
+                  {localizePackageName(p.title, lang)} ({p.duration_days}{t('common.units.dayShort')}) - {p.default_price} {t('common.currency')}
                 </option>
               ))}
             </select>

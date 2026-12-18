@@ -1,6 +1,7 @@
 import React from 'react';
 import { Trash2, X } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export function PackageDeleteModal({
   isOpen,
@@ -11,7 +12,7 @@ export function PackageDeleteModal({
   onConfirm,
   onConfirmDelete = onConfirm,
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   if (!isOpen || !pkgToDelete || !isOwner) return null;
 
   const handleConfirm = onConfirmDelete || onConfirm;
@@ -35,7 +36,7 @@ export function PackageDeleteModal({
           <p className="text-slate-200 text-sm leading-relaxed">{t('settings.packages.deletePrompt')}</p>
           <div className="p-3 bg-[#161717] rounded-xl border border-slate-800 flex items-center justify-between">
             <div>
-              <div className="font-bold text-white text-sm">{pkgToDelete.title}</div>
+              <div className="font-bold text-white text-sm">{localizePackageName(pkgToDelete.title, lang)}</div>
               <div className="text-xs text-slate-400 watar-numeric">
                 {t('settings.packages.daysUnit', { days: pkgToDelete.duration_days })} •{' '}
                 {Number(pkgToDelete.default_price).toFixed(2)} {t('common.currency')}

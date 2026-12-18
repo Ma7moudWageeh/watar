@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import { useHistoricalArchive } from '../hooks/useHistoricalArchive';
 
 const formatMonth = (yyyy_mm, lang) => {
@@ -177,7 +178,7 @@ export default function HistoricalArchive() {
                           {formatDateDDMMYYYY(item.date) || '-'}
                         </td>
                         <td className="px-5 py-3 text-white font-bold">{item.client_name || t('reports.archive.walkIn')}</td>
-                        <td className="px-5 py-3 text-slate-300">{item.package_title || item.type}</td>
+                        <td className="px-5 py-3 text-slate-300">{item.package_title ? localizePackageName(item.package_title, lang) : item.type}</td>
                         <td className="px-5 py-3 text-end text-brand-success font-bold watar-numeric" dir="ltr">
                           +{item.amount.toFixed(2)} {currency}
                         </td>

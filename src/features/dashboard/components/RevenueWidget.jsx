@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CreditCard, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export const TodayRevenueBadge = ({ isOwner, todayRevenue = 0 }) => {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ export const RevenueWidget = ({
   onNavigateToClient,
 }) => {
   const navigate = useNavigate();
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, lang } = useLanguage();
   if (!isOwner) return null;
 
   const ChevronIcon = isRTL ? ChevronLeft : ChevronRight;
@@ -71,7 +72,7 @@ export const RevenueWidget = ({
                 {p.client_name || t('dashboard.revenue.walkIn')}
               </p>
               <p className="text-[#868989] mt-1 uppercase font-bold text-[10px] tracking-widest">
-                {p.package_title || p.type}
+                {p.package_title ? localizePackageName(p.package_title, lang) : p.type}
               </p>
               <p className="text-[#B4B8B8] font-mono watar-numeric text-[10px] mt-1" dir="ltr">
                 {formatDateDDMMYYYY(p.paid_at)}

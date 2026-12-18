@@ -140,11 +140,13 @@ Deno.serve(async (req: Request) => {
     }> = [];
 
     try {
+      const cutoffIso = new Date(nowMs - 7 * 86_400_000).toISOString();
       const { data: deliveryRows, error: msgErr } = await supabase
         .from('admin_message_deliveries')
         .select('created_at, admin_messages!inner(id, title, body, audience_role, is_urgent, created_at, expires_at)')
         .eq('gym_id', sessionRow.gym_id)
         .gt('admin_messages.expires_at', nowIso)
+        .gt('admin_messages.created_at', cutoffIso)
         .order('created_at', { ascending: false })
         .limit(20);
 

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Award } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export function PackagePerformanceCard({ metrics }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <div className="card p-6 bg-brand-panel border-[#2a2c2c]">
@@ -19,7 +20,7 @@ export function PackagePerformanceCard({ metrics }) {
               className="bg-[#111111]/60 p-3.5 rounded border border-[#2a2c2c] flex items-center justify-between"
             >
               <div>
-                <span className="font-semibold text-white text-sm">{pkg.title}</span>
+                <span className="font-semibold text-white text-sm">{localizePackageName(pkg.title, lang)}</span>
                 <p className="text-xs text-slate-400 mt-0.5 watar-numeric">
                   {t('reports.packages.soldCount', { count: pkg.sales_count })}
                 </p>

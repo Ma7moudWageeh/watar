@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Edit2, X, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { addDays } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import DateInput from '../../../components/DateInput';
 
 export const EditSubscriptionModal = ({ subscription, packages = [], onClose, onSave }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [form, setForm] = useState({
     package_id: subscription?.package_id
       ? subscription.package_id.toString()
@@ -107,7 +108,7 @@ export const EditSubscriptionModal = ({ subscription, packages = [], onClose, on
               <option value="">{t('clients.modals.selectPackage')}</option>
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} ({p.duration_days}{t('common.units.dayShort')}) - {p.default_price} {t('common.currency')}
+                  {localizePackageName(p.title, lang)} ({p.duration_days}{t('common.units.dayShort')}) - {p.default_price} {t('common.currency')}
                 </option>
               ))}
             </select>

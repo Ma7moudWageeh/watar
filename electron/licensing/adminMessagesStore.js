@@ -5,8 +5,16 @@ const path = require('path');
 
 const MAX_STORED_MESSAGES = 50;
 const MAX_TRACKED_IDS = 200;
+const ADMIN_MESSAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-function normalizeMessage(raw) {
+function isMessageExpired(msg, nowMs = Date.now()) {
+  if (!msg || typeof msg !== 'object') return true;
+  const createdMs = Date.parse(msg.created_at || '');
+  if (!Number.isFinite(createdMs)) return false;
+  return (nowMs - createdMs) >= ADMIN_MESSAGE_TTL_MS;
+}
+
+function normalizeMessage(raw, nowMs = Date.now()) {
   if (!raw || typeof raw !== 'object') return null;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const body = typeof raw.body === 'string' ? raw.body.trim() : '';
@@ -14,6 +22,8 @@ function normalizeMessage(raw) {
 
   const rawRole = String(raw.audience_role || 'owner_only').trim().toLowerCase();
   const audience_role = rawRole === 'all_staff' ? 'all_staff' : 'owner_only';
+  const rawCreated = typeof raw.created_at === 'string' && raw.created_at.trim() ? raw.created_at.trim() : '';
+  const created_at = Number.isFinite(Date.parse(rawCreated)) ? rawCreated : new Date(nowMs).toISOString();
 
   return {
     id,
@@ -21,13 +31,11 @@ function normalizeMessage(raw) {
     body,
     audience_role,
     is_urgent: Boolean(raw.is_urgent),
-    created_at: typeof raw.created_at === 'string' && raw.created_at.trim()
-      ? raw.created_at.trim()
-      : new Date().toISOString(),
+    created_at,
   };
 }
 
-function normalizeState(raw) {
+function normalizeState(raw, nowMs = Date.now()) {
   const base = { messages: [], readIds: [], dismissedBannerIds: [] };
   if (!raw || typeof raw !== 'object') return base;
 
@@ -35,8 +43,8 @@ function normalizeState(raw) {
   const messages = [];
   if (Array.isArray(raw.messages)) {
     for (const item of raw.messages) {
-      const m = normalizeMessage(item);
-      if (m && !seen.has(m.id)) {
+      const m = normalizeMessage(item, nowMs);
+      if (m && !seen.has(m.id) && !isMessageExpired(m, nowMs)) {
         seen.add(m.id);
         messages.push(m);
       }
@@ -59,17 +67,17 @@ function normalizeState(raw) {
   };
 }
 
-function filterMessagesForRole(messages, role) {
+function filterMessagesForRole(messages, role, nowMs = Date.now()) {
   const isOwner = String(role || '').trim().toLowerCase() === 'owner';
   return (Array.isArray(messages) ? messages : []).filter((m) => {
-    if (!m) return false;
+    if (!m || isMessageExpired(m, nowMs)) return false;
     if (m.audience_role === 'owner_only') return isOwner;
     return true;
   });
 }
 
 function createAdminMessagesStore(options = {}) {
-  const { storagePath, getUserDataDir } = options;
+  const { storagePath, getUserDataDir, nowFn = () => Date.now() } = options;
   let memoryState = null;
 
   function resolveFilePath() {
@@ -90,9 +98,10 @@ function createAdminMessagesStore(options = {}) {
   }
 
   function load() {
+    const nowMs = nowFn();
     const filePath = resolveFilePath();
     if (!filePath) {
-      if (!memoryState) memoryState = normalizeState(null);
+      memoryState = normalizeState(memoryState, nowMs);
       return memoryState;
     }
 
@@ -100,19 +109,20 @@ function createAdminMessagesStore(options = {}) {
       if (fs.existsSync(filePath)) {
         const rawText = fs.readFileSync(filePath, 'utf8');
         const parsed = JSON.parse(rawText);
-        memoryState = normalizeState(parsed);
+        memoryState = normalizeState(parsed, nowMs);
         return memoryState;
       }
     } catch {
       // Recover gracefully from corrupted JSON file
     }
 
-    if (!memoryState) memoryState = normalizeState(null);
+    memoryState = normalizeState(memoryState, nowMs);
     return memoryState;
   }
 
   function save(nextState) {
-    const normalized = normalizeState(nextState);
+    const nowMs = nowFn();
+    const normalized = normalizeState(nextState, nowMs);
     memoryState = normalized;
     const filePath = resolveFilePath();
     if (filePath) {
@@ -127,6 +137,10 @@ function createAdminMessagesStore(options = {}) {
       }
     }
     return normalized;
+  }
+
+  function getState() {
+    return load();
   }
 
   function syncFromHeartbeat(rawMessages) {
@@ -169,8 +183,9 @@ function createAdminMessagesStore(options = {}) {
   }
 
   function getForRole(role) {
+    const nowMs = nowFn();
     const state = load();
-    const visible = filterMessagesForRole(state.messages, role);
+    const visible = filterMessagesForRole(state.messages, role, nowMs);
     const visibleIds = new Set(visible.map((m) => m.id));
     return {
       messages: visible,
@@ -181,6 +196,7 @@ function createAdminMessagesStore(options = {}) {
 
   return {
     load,
+    getState,
     save,
     syncFromHeartbeat,
     markRead,
@@ -190,8 +206,10 @@ function createAdminMessagesStore(options = {}) {
 }
 
 module.exports = {
+  ADMIN_MESSAGE_TTL_MS,
   createAdminMessagesStore,
   filterMessagesForRole,
+  isMessageExpired,
   normalizeMessage,
   normalizeState,
 };

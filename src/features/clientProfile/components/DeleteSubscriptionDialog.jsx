@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export const DeleteSubscriptionDialog = ({
   subscription,
@@ -9,7 +10,7 @@ export const DeleteSubscriptionDialog = ({
   onClose,
   onConfirmDelete,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   if (!subscription) return null;
 
   const paidAmount = subscription.paid_amount !== undefined && subscription.paid_amount !== null
@@ -27,7 +28,7 @@ export const DeleteSubscriptionDialog = ({
         </div>
 
         <p className="text-sm text-slate-400 leading-relaxed">
-          {t('clients.modals.deleteSubPrompt', { title: subscription.package_title || t('clients.profile.packageFallback') })}
+          {t('clients.modals.deleteSubPrompt', { title: localizePackageName(subscription.package_title, lang) || t('clients.profile.packageFallback') })}
         </p>
 
         <div className="p-3 bg-slate-950/50 rounded-xl border border-slate-800 text-xs text-slate-400 space-y-1.5 watar-numeric">

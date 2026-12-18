@@ -18,7 +18,10 @@ import packageJson from '../../../package.json';
 
 const require = createRequire(import.meta.url);
 const nodeCrypto = require('crypto');
-const { createAdminMessagesStore } = require('../../../electron/licensing/adminMessagesStore');
+const {
+  createAdminMessagesStore,
+  ADMIN_MESSAGE_TTL_MS,
+} = require('../../../electron/licensing/adminMessagesStore');
 const { createVaultStorage } = require('../../../electron/licensing/vaultStorage');
 const tokenVerifierBase = require('../../../electron/licensing/tokenVerifier');
 const { createMonotonicClock } = require('../../../electron/licensing/monotonicClock');
@@ -269,6 +272,55 @@ describe('Batch 2: Admin Messages Persistence, Heartbeat Sync & Reception Shield
     expect(reloadedOwner.messages).toHaveLength(2);
     expect(reloadedOwner.readIds).toEqual(['msg-staff-info']);
     expect(reloadedOwner.dismissedBannerIds).toEqual(['msg-owner-urgent']);
+  });
+
+  it('auto-expires admin messages after 7 days both on heartbeat sync and offline reads', () => {
+    const filePath = path.join(tempDir, 'ttl-messages.json');
+    let nowMs = Date.parse('2026-12-18T12:00:00.000Z');
+    const DAY = 24 * 60 * 60 * 1000;
+    expect(ADMIN_MESSAGE_TTL_MS).toBe(7 * DAY);
+
+    const store = createAdminMessagesStore({
+      storagePath: filePath,
+      nowFn: () => nowMs,
+    });
+
+    const syncRes = store.syncFromHeartbeat([
+      {
+        id: 'msg-fresh',
+        title: 'Fresh',
+        body: 'Created 2 days ago',
+        audience_role: 'all_staff',
+        is_urgent: false,
+        created_at: new Date(nowMs - 2 * DAY).toISOString(),
+      },
+      {
+        id: 'msg-boundary',
+        title: 'Boundary',
+        body: 'Created exactly 7 days ago',
+        audience_role: 'owner_only',
+        is_urgent: true,
+        created_at: new Date(nowMs - 7 * DAY).toISOString(),
+      },
+      {
+        id: 'msg-old',
+        title: 'Old',
+        body: 'Created 8 days ago',
+        audience_role: 'all_staff',
+        is_urgent: false,
+        created_at: new Date(nowMs - 8 * DAY).toISOString(),
+      },
+    ]);
+
+    expect(syncRes.state.messages.map((m) => m.id)).toEqual(['msg-fresh']);
+    expect(store.getState().messages.map((m) => m.id)).toEqual(['msg-fresh']);
+    expect(store.getForRole('owner').messages.map((m) => m.id)).toEqual(['msg-fresh']);
+
+    // Advance 6 days offline (msg-fresh is now 8 days old >= 7 days)
+    nowMs += 6 * DAY;
+    expect(store.getState().messages).toEqual([]);
+    expect(store.getForRole('owner').messages).toEqual([]);
+    expect(store.getForRole('reception').messages).toEqual([]);
   });
 
   it('enforces Reception Shield in UI and keeps urgent message in dropdown after banner dismiss', async () => {

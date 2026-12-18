@@ -2,6 +2,7 @@ import React from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import { StatusBadge } from './StatusBadge';
 
 export const SubscriptionsHistoryTable = ({
@@ -10,7 +11,7 @@ export const SubscriptionsHistoryTable = ({
   onEditSub,
   onDeleteSub,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <div className="card overflow-hidden">
@@ -33,7 +34,7 @@ export const SubscriptionsHistoryTable = ({
           {subscriptionHistory.length > 0 ? (
             subscriptionHistory.map((sub) => (
               <tr key={sub.id} className="hover:bg-[#202222]/20 transition-colors">
-                <td className="px-5 py-3.5 font-medium text-white">{sub.package_title || '-'}</td>
+                <td className="px-5 py-3.5 font-medium text-white">{localizePackageName(sub.package_title, lang) || '-'}</td>
                 <td className="px-5 py-3.5 text-slate-300 font-mono watar-numeric" dir="ltr">
                   {formatDateDDMMYYYY(sub.start_date)}
                 </td>

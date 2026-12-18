@@ -1,9 +1,10 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, Edit2, Power, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export function PackagesTab({ packagesHook, isOwner }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const {
     packages,
     loading,
@@ -61,7 +62,7 @@ export function PackagesTab({ packagesHook, isOwner }) {
               <tbody className="divide-y divide-slate-800">
                 {packages.map((pkg) => (
                   <tr key={pkg.id} className="hover:bg-[#202222]/20 transition-colors">
-                    <td className="px-6 py-4 font-medium text-white">{pkg.title}</td>
+                    <td className="px-6 py-4 font-medium text-white">{localizePackageName(pkg.title, lang)}</td>
                     <td className="px-6 py-4 text-slate-300 watar-numeric">
                       {t('settings.packages.daysUnit', { days: pkg.duration_days })}
                     </td>

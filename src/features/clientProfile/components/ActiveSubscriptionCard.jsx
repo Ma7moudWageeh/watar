@@ -2,6 +2,7 @@ import React from 'react';
 import { Snowflake } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import { StatusBadge } from './StatusBadge';
 
 export const ActiveSubscriptionCard = ({
@@ -9,7 +10,7 @@ export const ActiveSubscriptionCard = ({
   onOpenFreezeModal,
   onUnfreeze,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   if (!activeSub) return null;
 
   return (
@@ -18,7 +19,7 @@ export const ActiveSubscriptionCard = ({
         <div>
           <p className="text-[#868989] text-xs mb-1">{t('clients.profile.activeSubscription')}</p>
           <p className="text-white text-lg font-extrabold uppercase tracking-wider">
-            {activeSub.package_title || t('clients.profile.packageFallback')}
+            {localizePackageName(activeSub.package_title, lang) || t('clients.profile.packageFallback')}
           </p>
           <p className="text-[#B4B8B8] text-sm mt-1 font-mono watar-numeric" dir="ltr">
             {formatDateDDMMYYYY(activeSub.start_date)} -&gt; {formatDateDDMMYYYY(activeSub.end_date)}

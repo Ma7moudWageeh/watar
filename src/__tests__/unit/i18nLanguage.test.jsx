@@ -6,6 +6,7 @@ import { dictionaries, translate, STORAGE_KEY } from '../../i18n';
 import { LanguageProvider, useLanguage } from '../../context/LanguageContext';
 import { LanguageSettingsCard } from '../../features/settings/components/LanguageSettingsCard';
 import { LanguageTogglePill } from '../../components/common/LanguageTogglePill';
+import { localizePackageName } from '../../utils/localizePackageName';
 import { buildReceiptHtml } from '../../../electron/printing/receiptTemplate';
 
 function collectKeys(obj, prefix = '') {
@@ -187,5 +188,55 @@ describe('Bilingual EN/AR i18n Engine, LanguageContext & Receipts', () => {
     expect(arA4).toContain('نسخة أرشيف النادي');
     expect(arA4).toContain('قص هنا');
     expect(arA4).toContain('Powered by WATAR');
+  });
+
+  it('localizes default package names in Arabic mode while preserving English and custom names', () => {
+    expect(localizePackageName('1 Month', 'en')).toBe('1 Month');
+    expect(localizePackageName('3 Months', 'en')).toBe('3 Months');
+    expect(localizePackageName('Annual', 'en')).toBe('Annual');
+
+    expect(localizePackageName('1 Month', 'ar')).toBe('شهري');
+    expect(localizePackageName('  month   1 ', 'ar')).toBe('شهري');
+    expect(localizePackageName('Monthly', 'ar')).toBe('شهري');
+    expect(localizePackageName('1-month', 'ar')).toBe('شهري');
+
+    expect(localizePackageName('3 Months', 'ar')).toBe('3 شهور');
+    expect(localizePackageName('Quarterly', 'ar')).toBe('3 شهور');
+    expect(localizePackageName('6 Months', 'ar')).toBe('6 شهور');
+    expect(localizePackageName('Semi-Annual', 'ar')).toBe('6 شهور');
+    expect(localizePackageName('Half Year', 'ar')).toBe('6 شهور');
+
+    expect(localizePackageName('12 Months', 'ar')).toBe('سنوي');
+    expect(localizePackageName('1 Year', 'ar')).toBe('سنوي');
+    expect(localizePackageName('Annual', 'ar')).toBe('سنوي');
+    expect(localizePackageName('Yearly', 'ar')).toBe('سنوي');
+
+    expect(localizePackageName('Daily', 'ar')).toBe('يومي');
+    expect(localizePackageName('Day Pass', 'ar')).toBe('يومي');
+    expect(localizePackageName('Weekly', 'ar')).toBe('أسبوعي');
+
+    expect(localizePackageName('VIP Gold Pass', 'ar')).toBe('VIP Gold Pass');
+    expect(localizePackageName('', 'ar')).toBe('');
+    expect(localizePackageName(null, 'ar')).toBeNull();
+
+    const receiptArDefault = buildReceiptHtml('', {
+      payment_id: '201',
+      client_name: 'Karim',
+      package_name: '1 Month',
+      planPrice: 300,
+      paidAmount: 300,
+      lang: 'ar',
+    }, '', { paperSize: '80mm', gymName: 'وَتَر' });
+    expect(receiptArDefault).toContain('شهري');
+
+    const receiptArCustom = buildReceiptHtml('', {
+      payment_id: '202',
+      client_name: 'Karim',
+      package_name: 'VIP Quarter',
+      planPrice: 900,
+      paidAmount: 900,
+      lang: 'ar',
+    }, '', { paperSize: '80mm', gymName: 'وَتَر' });
+    expect(receiptArCustom).toContain('VIP Quarter');
   });
 });

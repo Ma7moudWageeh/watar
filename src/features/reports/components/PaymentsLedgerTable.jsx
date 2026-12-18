@@ -2,9 +2,10 @@ import React from 'react';
 import { Printer } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export function PaymentsLedgerTable({ payments, onPrintReceipt }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <div className="overflow-x-auto">
@@ -29,7 +30,7 @@ export function PaymentsLedgerTable({ payments, onPrintReceipt }) {
                 {p.client_name || t('reports.paymentsTable.clientFallback')}{' '}
                 <span className="text-slate-500 text-xs font-mono watar-numeric" dir="ltr">({p.client_code})</span>
               </td>
-              <td className="px-6 py-4 text-slate-300 capitalize">{p.package_title || p.type}</td>
+              <td className="px-6 py-4 text-slate-300 capitalize">{p.package_title ? localizePackageName(p.package_title, lang) : p.type}</td>
               <td className="px-6 py-4 text-slate-400 text-sm">{p.note || '-'}</td>
               <td className="px-6 py-4 text-end font-bold text-brand-success watar-numeric" dir="ltr">
                 +{p.amount.toFixed(2)} {t('common.currency')}

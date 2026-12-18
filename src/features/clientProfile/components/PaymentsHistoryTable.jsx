@@ -2,9 +2,10 @@ import React from 'react';
 import { Printer } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 
 export const PaymentsHistoryTable = ({ payments = [], onReprintPayment }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <div className="card overflow-hidden">
@@ -24,7 +25,7 @@ export const PaymentsHistoryTable = ({ payments = [], onReprintPayment }) => {
             payments.map((pay) => (
               <tr key={pay.id} className="hover:bg-[#202222]/20 transition-colors">
                 <td className="px-5 py-3.5 text-slate-500 font-mono text-xs watar-numeric" dir="ltr">{pay.id}</td>
-                <td className="px-5 py-3.5 text-white">{pay.package_title || pay.note || '-'}</td>
+                <td className="px-5 py-3.5 text-white">{pay.package_title ? localizePackageName(pay.package_title, lang) : (pay.note || '-')}</td>
                 <td className="px-5 py-3.5 text-[#CCFF00] font-semibold watar-numeric">
                   {pay.amount} {t('common.currency')}
                 </td>

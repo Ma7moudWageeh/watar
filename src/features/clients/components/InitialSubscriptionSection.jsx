@@ -2,6 +2,7 @@ import React from 'react';
 import { Calendar } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatDateDDMMYYYY } from '../../../utils/dateFormat';
+import { localizePackageName } from '../../../utils/localizePackageName';
 import DateInput from '../../../components/DateInput';
 
 export function InitialSubscriptionSection({
@@ -13,7 +14,7 @@ export function InitialSubscriptionSection({
   handlePackageSelect,
   endDatePreview,
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const priceVal = Number(subFormData.price || 0);
   const paidVal = Number(
     subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined
@@ -52,7 +53,7 @@ export function InitialSubscriptionSection({
                 <option value="">{t('clients.form.selectPlan')}</option>
                 {packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
-                    {pkg.title} ({pkg.duration_days} {t('common.units.days')}) - {pkg.default_price} {t('common.currency')}
+                    {localizePackageName(pkg.title, lang)} ({pkg.duration_days} {t('common.units.days')}) - {pkg.default_price} {t('common.currency')}
                   </option>
                 ))}
               </select>
