@@ -2,13 +2,17 @@ import enCommon from './locales/en/common';
 import enAuth from './locales/en/auth';
 import enDashboard from './locales/en/dashboard';
 import enClients from './locales/en/clients';
+import enReports from './locales/en/reports';
 import enSettings from './locales/en/settings';
+import enSettingsBackup from './locales/en/settingsBackup';
 
 import arCommon from './locales/ar/common';
 import arAuth from './locales/ar/auth';
 import arDashboard from './locales/ar/dashboard';
 import arClients from './locales/ar/clients';
+import arReports from './locales/ar/reports';
 import arSettings from './locales/ar/settings';
+import arSettingsBackup from './locales/ar/settingsBackup';
 
 export const SUPPORTED_LANGS = ['en', 'ar'];
 export const DEFAULT_LANG = 'en';
@@ -20,14 +24,18 @@ export const dictionaries = {
     auth: enAuth,
     dashboard: enDashboard,
     clients: enClients,
+    reports: enReports,
     settings: enSettings,
+    settingsBackup: enSettingsBackup,
   },
   ar: {
     common: arCommon,
     auth: arAuth,
     dashboard: arDashboard,
     clients: arClients,
+    reports: arReports,
     settings: arSettings,
+    settingsBackup: arSettingsBackup,
   },
 };
 

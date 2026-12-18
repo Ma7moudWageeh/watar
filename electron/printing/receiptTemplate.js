@@ -2,6 +2,7 @@
 
 const { formatDateDDMMYYYY } = require('../utils/dateFormat');
 const { getBranding } = require('./brandingProvider');
+const { getReceiptStrings } = require('./receiptStrings');
 const { buildThermalHtml, buildSheetHtml } = require('./receiptLayouts');
 
 const DASH = '-';
@@ -16,20 +17,25 @@ function calcAge(birthDate) {
   return age > 0 ? String(age) : '';
 }
 
-function normalizeReceiptFields(receiptData = {}) {
+function normalizeReceiptFields(receiptData = {}, langOverride) {
   const data = receiptData && typeof receiptData === 'object' ? receiptData : {};
+  const lang = (langOverride || data.lang) === 'ar' ? 'ar' : 'en';
+  const strings = getReceiptStrings(lang);
+
   const paymentId = data.payment_id || 'N/A';
-  const clientName = data.client_name || 'Member';
+  const clientName = data.client_name || strings.memberFallback;
   const clientPhone = data.client_phone || DASH;
   const clientAge = data.client_age !== undefined && data.client_age !== null && data.client_age !== ''
     ? String(data.client_age)
     : DASH;
   const clientWeight = data.client_weight
-    ? (String(data.client_weight).includes('kg') ? String(data.client_weight) : `${data.client_weight} kg`)
+    ? (String(data.client_weight).includes('kg') || String(data.client_weight).includes('كجم')
+      ? String(data.client_weight)
+      : `${data.client_weight} ${strings.kgUnit}`)
     : DASH;
   const clientArea = data.client_area || DASH;
   const clientCode = data.client_code || 'AG-0000';
-  const packageName = data.package_name || 'Membership Subscription';
+  const packageName = data.package_name || strings.packageFallback;
   const paymentDateRaw = data.payment_date || new Date().toISOString().split('T')[0];
   const startDateRaw = data.start_date || paymentDateRaw;
   const endDateRaw = data.end_date || DASH;
@@ -47,6 +53,7 @@ function normalizeReceiptFields(receiptData = {}) {
   const isFullyPaid = safeRemaining <= 0;
 
   return {
+    lang,
     paymentId: String(paymentId),
     clientName: String(clientName),
     clientPhone: String(clientPhone),
@@ -60,15 +67,16 @@ function normalizeReceiptFields(receiptData = {}) {
     endDate: endDateRaw === DASH ? DASH : (formatDateDDMMYYYY(endDateRaw) || endDateRaw),
     planPrice: safePrice.toFixed(2),
     amountPaid: safePaid.toFixed(2),
-    residualLabel: isFullyPaid ? 'Status' : 'Amount residual',
-    amountResidual: isFullyPaid ? 'Fully Paid' : `${safeRemaining.toFixed(2)} EGP`
+    residualLabel: isFullyPaid ? strings.statusLabel : strings.remainingLabel,
+    amountResidual: isFullyPaid ? strings.fullyPaidValue : `${safeRemaining.toFixed(2)} ${strings.currency}`,
   };
 }
 
 function buildReceiptHtml(_templateHtml, receiptData = {}, logoDataUri = '', brandingOptions = {}) {
-  const fields = normalizeReceiptFields(receiptData);
+  const lang = (brandingOptions && brandingOptions.lang) || (receiptData && receiptData.lang) || 'en';
+  const fields = normalizeReceiptFields(receiptData, lang);
   const branding = getBranding(brandingOptions, {
-    logoDataUri: logoDataUri || (brandingOptions && brandingOptions.logoDataUri) || ''
+    logoDataUri: logoDataUri || (brandingOptions && brandingOptions.logoDataUri) || '',
   });
 
   if (branding.isThermal) {

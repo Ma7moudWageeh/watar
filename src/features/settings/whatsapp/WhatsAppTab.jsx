@@ -1,7 +1,9 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, X, MessageSquare, Save } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export function WhatsAppTab({ templatesHook }) {
+  const { t } = useLanguage();
   const {
     waTemplates,
     setWaTemplates,
@@ -13,7 +15,6 @@ export function WhatsAppTab({ templatesHook }) {
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
       {waMsg.text && (
         <div
           className={`p-4 rounded-xl border text-sm flex items-center justify-between ${
@@ -32,35 +33,32 @@ export function WhatsAppTab({ templatesHook }) {
           </div>
           <button
             onClick={() => setWaMsg({ type: '', text: '' })}
-            className="text-slate-400 hover:text-white ml-2"
+            className="text-slate-400 hover:text-white ms-2"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Variables guide panel */}
       <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
         <div className="flex items-start gap-3">
           <div className="p-2.5 bg-[#25D366]/10 rounded-lg border border-[#25D366]/20 flex-shrink-0">
             <MessageSquare className="w-5 h-5 text-[#25D366]" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-bold text-white mb-1">Available Dynamic Variables</h3>
-            <p className="text-xs text-slate-400 mb-3">
-              These placeholder tags will be dynamically replaced with the member's real details when sending.
-            </p>
+            <h3 className="text-sm font-bold text-white mb-1">{t('settings.whatsapp.variablesTitle')}</h3>
+            <p className="text-xs text-slate-400 mb-3">{t('settings.whatsapp.variablesSubtitle')}</p>
             <div className="flex flex-wrap gap-2">
               {[
-                { tag: '{name}', label: 'Client Name' },
-                { tag: '{days}', label: 'Remaining Days' },
-                { tag: '{package}', label: 'Package Name' },
+                { tag: '{name}', label: t('settings.whatsapp.varName') },
+                { tag: '{days}', label: t('settings.whatsapp.varDays') },
+                { tag: '{package}', label: t('settings.whatsapp.varPackage') },
               ].map(({ tag, label }) => (
                 <div
                   key={tag}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#202222] border border-[#2a2c2c] rounded-lg"
                 >
-                  <code className="text-[#25D366] font-mono text-xs font-bold">{tag}</code>
+                  <code className="text-[#25D366] font-mono text-xs font-bold" dir="ltr">{tag}</code>
                   <span className="text-slate-400 text-xs">·</span>
                   <span className="text-slate-300 text-xs">{label}</span>
                 </div>
@@ -70,42 +68,41 @@ export function WhatsAppTab({ templatesHook }) {
         </div>
       </div>
 
-      {/* Template cards */}
       <div className="card bg-brand-panel border-[#2a2c2c] overflow-hidden">
         <div className="px-6 py-4 border-b border-[#2a2c2c]">
-          <h2 className="text-xl font-semibold text-white">WhatsApp Message Templates</h2>
-          <p className="text-slate-400 text-sm mt-0.5">Customize the messages sent to members for key events.</p>
+          <h2 className="text-xl font-semibold text-white">{t('settings.whatsapp.templatesTitle')}</h2>
+          <p className="text-slate-400 text-sm mt-0.5">{t('settings.whatsapp.templatesSubtitle')}</p>
         </div>
 
         <div className="p-6 space-y-6">
           {[
             {
               key: 'wa_template_birthday',
-              label: 'Birthday Celebration Template',
-              placeholder: 'Enter birthday greetings template...',
+              label: t('settings.whatsapp.birthdayLabel'),
+              placeholder: t('settings.whatsapp.birthdayPlaceholder'),
               accent: 'text-yellow-400',
-              border: 'focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400/20',
+              border: 'focus:border-yellow-400',
             },
             {
               key: 'wa_template_expiring',
-              label: 'Expiring Membership Reminder',
-              placeholder: 'Enter expiring soon reminder template...',
+              label: t('settings.whatsapp.expiringLabel'),
+              placeholder: t('settings.whatsapp.expiringPlaceholder'),
               accent: 'text-orange-500',
-              border: 'focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20',
+              border: 'focus:border-orange-500',
             },
             {
               key: 'wa_template_expired',
-              label: 'Expired Membership Notice',
-              placeholder: 'Enter expired membership notice template...',
+              label: t('settings.whatsapp.expiredLabel'),
+              placeholder: t('settings.whatsapp.expiredPlaceholder'),
               accent: 'text-rose-500',
-              border: 'focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20',
+              border: 'focus:border-rose-500',
             },
             {
               key: 'wa_template_welcome',
-              label: 'New Member Welcome Template',
-              placeholder: 'Enter new client welcome template...',
+              label: t('settings.whatsapp.welcomeLabel'),
+              placeholder: t('settings.whatsapp.welcomePlaceholder'),
               accent: 'text-white',
-              border: 'focus:border-white/60 focus:ring-1 focus:ring-white/10',
+              border: 'focus:border-white/60',
             },
           ].map(({ key, label, placeholder, accent, border }) => (
             <div key={key} className="space-y-2">
@@ -114,6 +111,7 @@ export function WhatsAppTab({ templatesHook }) {
               </label>
               <textarea
                 rows={4}
+                dir="auto"
                 value={waTemplates[key]}
                 onChange={(e) => setWaTemplates((prev) => ({ ...prev, [key]: e.target.value }))}
                 placeholder={placeholder}
@@ -126,10 +124,10 @@ export function WhatsAppTab({ templatesHook }) {
             <button
               onClick={handleSaveWaTemplates}
               disabled={waSaving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-[#25D366] hover:bg-[#1da854] disabled:opacity-50 text-white font-semibold rounded-xl shadow transition-colors"
+              className="flex items-center gap-2 px-6 py-2.5 bg-[#25D366] hover:bg-[#1da854] disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
             >
               <Save className="w-4 h-4" />
-              {waSaving ? 'Saving…' : 'Save Templates'}
+              {waSaving ? t('common.actions.saving') : t('settings.whatsapp.saveBtn')}
             </button>
           </div>
         </div>

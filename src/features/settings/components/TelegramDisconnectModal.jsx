@@ -1,5 +1,6 @@
 import React from 'react';
 import { Unlink, RefreshCw, AlertTriangle, X } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 
 export function TelegramDisconnectModal({
   isOpen,
@@ -11,9 +12,12 @@ export function TelegramDisconnectModal({
   error,
   onResendOtp,
   onConfirm,
-  onClose
+  onClose,
 }) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
+
+  const maskedPart = maskedChatId ? ` (${maskedChatId})` : '';
 
   return (
     <div className="fixed inset-0 bg-[#111111]/85 flex items-center justify-center p-4 z-50">
@@ -24,16 +28,16 @@ export function TelegramDisconnectModal({
               <Unlink className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Confirm Telegram Disconnect</h3>
+              <h3 className="text-base font-bold text-white">{t('settings.telegramDisconnect.title')}</h3>
               <p className="text-xs text-slate-400">
-                Enter the 6-digit security code sent to your linked Telegram{maskedChatId ? ` (${maskedChatId})` : ''}.
+                {t('settings.telegramDisconnect.subtitle', { masked: maskedPart })}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close disconnect dialog"
+            aria-label={t('settings.telegramDisconnect.closeAria')}
             className="text-slate-400 hover:text-white p-1"
           >
             <X className="w-4 h-4" />
@@ -50,16 +54,17 @@ export function TelegramDisconnectModal({
         <form onSubmit={onConfirm} className="space-y-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-              6-Digit Verification Code
+              {t('settings.telegramDisconnect.codeLabel')}
             </label>
             <input
               type="text"
+              dir="ltr"
               inputMode="numeric"
               maxLength={6}
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="Enter 6-digit OTP"
-              className="w-full bg-[#111111] border border-[#2a2c2c] focus:border-[#CCFF00] rounded-xl px-4 py-2.5 text-center tracking-[0.4em] font-mono text-base text-white outline-none"
+              placeholder={t('settings.telegramDisconnect.codePlaceholder')}
+              className="w-full bg-[#111111] border border-[#2a2c2c] focus:border-[#CCFF00] rounded-xl px-4 py-2.5 text-center tracking-[0.4em] font-mono text-base text-white outline-none watar-numeric"
             />
           </div>
 
@@ -68,10 +73,12 @@ export function TelegramDisconnectModal({
               type="button"
               disabled={busy || cooldownSeconds > 0}
               onClick={onResendOtp}
-              className="px-3.5 py-2 rounded-xl bg-[#202222] hover:bg-[#2a2d2d] border border-[#343737] text-xs font-semibold text-slate-200 flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3.5 py-2 rounded-xl bg-[#202222] hover:bg-[#2a2d2d] border border-[#343737] text-xs font-semibold text-slate-200 flex items-center gap-1.5 disabled:opacity-50 watar-numeric"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              {cooldownSeconds > 0 ? `Resend (${cooldownSeconds}s)` : 'Resend Code'}
+              {cooldownSeconds > 0
+                ? t('settings.telegramDisconnect.resendWait', { seconds: cooldownSeconds })
+                : t('settings.telegramDisconnect.resendBtn')}
             </button>
 
             <div className="flex items-center gap-2">
@@ -81,14 +88,14 @@ export function TelegramDisconnectModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-[#202222] hover:bg-[#2a2d2d] text-xs font-semibold text-slate-300"
               >
-                Cancel
+                {t('common.actions.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={busy}
                 className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50"
               >
-                {busy ? 'Disconnecting...' : 'Verify & Disconnect'}
+                {busy ? t('settings.telegramDisconnect.disconnecting') : t('settings.telegramDisconnect.confirmBtn')}
               </button>
             </div>
           </div>

@@ -14,6 +14,7 @@ import TopNav from '../../components/layout/TopNav';
 import AdminUrgentBanner from '../../components/AdminUrgentBanner';
 import AppShell, { LAST_SEEN_KEY, resolveWhatsNewStartup } from '../../components/layout/AppShell';
 import { CHANGELOG_DATA } from '../../utils/changelog';
+import packageJson from '../../../package.json';
 
 const require = createRequire(import.meta.url);
 const nodeCrypto = require('crypto');
@@ -76,9 +77,9 @@ describe('Batch 2: WhatsNewModal First-Install Suppression & Clean v1.0.0 Change
     sessionStorage.clear();
   });
 
-  it('contains only clean WATAR v1.0.0 changelog with zero legacy versions', () => {
-    expect(CHANGELOG_DATA).toHaveLength(1);
-    expect(CHANGELOG_DATA[0].version).toBe('1.0.0');
+  it('contains clean WATAR changelog led by current version with zero legacy versions', () => {
+    expect(CHANGELOG_DATA.length).toBeGreaterThanOrEqual(1);
+    expect(CHANGELOG_DATA[0].version).toBe(packageJson.version);
     expect(JSON.stringify(CHANGELOG_DATA)).not.toContain('1.0.17');
     expect(JSON.stringify(CHANGELOG_DATA)).not.toContain('Alpha Gym');
   });
@@ -110,7 +111,7 @@ describe('Batch 2: WhatsNewModal First-Install Suppression & Clean v1.0.0 Change
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(localStorage.getItem(LAST_SEEN_KEY)).toBe('1.0.0'));
+    await waitFor(() => expect(localStorage.getItem(LAST_SEEN_KEY)).toBe(packageJson.version));
     expect(screen.queryByText('ما الجديد في هذا التحديث')).toBeNull();
   });
 
@@ -145,7 +146,7 @@ describe('Batch 2: WhatsNewModal First-Install Suppression & Clean v1.0.0 Change
 
     await waitFor(() => expect(screen.getByText('ما الجديد في هذا التحديث')).toBeTruthy());
     fireEvent.click(screen.getByText('فهمت ذلك'));
-    expect(localStorage.getItem(LAST_SEEN_KEY)).toBe('1.0.0');
+    expect(localStorage.getItem(LAST_SEEN_KEY)).toBe(packageJson.version);
     expect(screen.queryByText('ما الجديد في هذا التحديث')).toBeNull();
   });
 });

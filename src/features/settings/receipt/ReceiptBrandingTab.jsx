@@ -1,15 +1,12 @@
 import React from 'react';
 import { Printer, Upload, Trash2, Save, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 import watarReceipt1Bit from '../../../assets/branding/watar-logo-1bit-black.png';
 
-const PAPER_SIZE_OPTIONS = [
-  { id: '80mm', title: '80mm Thermal', desc: 'Standard POS roll (default)' },
-  { id: '58mm', title: '58mm Thermal', desc: 'Compact portable roll' },
-  { id: 'A5', title: 'A5 Sheet', desc: 'Half-page office print' },
-  { id: 'A4', title: 'A4 Dual Copy', desc: 'Member + Gym archive copy' }
-];
+const PAPER_SIZE_IDS = ['80mm', '58mm', 'A5', 'A4'];
 
 export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
+  const { t } = useLanguage();
   if (!isOwner) return null;
 
   const {
@@ -21,7 +18,7 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
     msg,
     handleSaveReceiptBranding,
     handleUploadLogo,
-    handleRemoveLogo
+    handleRemoveLogo,
   } = receiptBrandingHook;
 
   const isThermal = branding.paperSize === '80mm' || branding.paperSize === '58mm';
@@ -50,8 +47,8 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
             />
           )}
           <p className="font-bold text-sm uppercase tracking-tight">{displayGymName}</p>
-          {displayContact && <p className="text-[11px] text-neutral-600">{displayContact}</p>}
-          <p className="text-[10px] text-neutral-500 mt-0.5 watar-numeric">Receipt #1042 | 07/11/2026</p>
+          {displayContact && <p className="text-[11px] text-neutral-600" dir="ltr">{displayContact}</p>}
+          <p className="text-[10px] text-neutral-500 mt-0.5 watar-numeric">{t('settings.receipt.previewReceiptMeta')}</p>
         </div>
 
         {!isThermal && (
@@ -74,18 +71,24 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
 
       <div className="bg-neutral-100 rounded px-2.5 py-1.5 mb-2 flex items-center justify-between">
         <div>
-          <p className="font-semibold">Monthly Membership</p>
-          <p className="text-[10px] text-neutral-500 watar-numeric">07/11/2026 -&gt; 07/12/2026</p>
+          <p className="font-semibold">{t('settings.receipt.previewPlan')}</p>
+          <p className="text-[10px] text-neutral-500 watar-numeric" dir="ltr">07/11/2026 -&gt; 07/12/2026</p>
         </div>
-        <span className="font-bold text-neutral-900 watar-numeric">500.00 EGP</span>
+        <span className="font-bold text-neutral-900 watar-numeric">500.00 {t('common.currency')}</span>
       </div>
 
       <div className="space-y-1 text-[11px] text-neutral-700 border-b border-neutral-200 pb-2 mb-2">
-        <div className="flex justify-between"><span>Member</span><span>Ahmed Hassan</span></div>
-        <div className="flex justify-between"><span>Status</span><span className="font-semibold">Fully Paid</span></div>
+        <div className="flex justify-between">
+          <span>{t('settings.receipt.previewMemberLabel')}</span>
+          <span>{t('settings.receipt.previewMemberName')}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>{t('settings.receipt.previewStatusLabel')}</span>
+          <span className="font-semibold">{t('settings.receipt.previewStatusValue')}</span>
+        </div>
       </div>
 
-      <p className="text-[10px] text-center font-semibold text-neutral-600">Powered by WATAR</p>
+      <p className="text-[10px] text-center font-semibold text-neutral-600" dir="ltr">Powered by WATAR</p>
     </div>
   );
 
@@ -97,21 +100,21 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
             <Printer className="w-5 h-5" strokeWidth={2} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Receipt Branding and Paper Size</h3>
-            <p className="text-xs text-[#868989]">Customize printed receipts and thermal roll width.</p>
+            <h3 className="text-base font-bold text-white">{t('settings.receipt.title')}</h3>
+            <p className="text-xs text-[#868989]">{t('settings.receipt.subtitle')}</p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
-              Gym Name on Receipt
+              {t('settings.receipt.gymNameLabel')}
             </label>
             <input
               type="text"
               value={branding.gymName}
               onChange={(e) => setBranding((prev) => ({ ...prev, gymName: e.target.value }))}
-              placeholder="WATAR (leave blank for default)"
+              placeholder={t('settings.receipt.gymNamePlaceholder')}
               disabled={loading}
               className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
             />
@@ -119,13 +122,13 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
-              Phone / Social / Address Contact
+              {t('settings.receipt.contactLabel')}
             </label>
             <input
               type="text"
               value={branding.gymContact}
               onChange={(e) => setBranding((prev) => ({ ...prev, gymContact: e.target.value }))}
-              placeholder="e.g. 01033414115 | @mygym"
+              placeholder={t('settings.receipt.contactPlaceholder')}
               disabled={loading}
               className="w-full bg-[#111111] border border-[#2A2C2C] focus:border-[#CCFF00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
             />
@@ -133,7 +136,7 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-1.5">
-              Gym Receipt Logo (PNG, JPG, WebP up to 2 MB)
+              {t('settings.receipt.logoLabel')}
             </label>
             <div className="flex items-center gap-3 flex-wrap">
               <button
@@ -143,7 +146,11 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
                 className="px-4 py-2 rounded-xl bg-[#202222] hover:bg-[#2A2C2C] border border-[#2A2C2C] text-sm font-medium text-white flex items-center gap-2 disabled:opacity-50"
               >
                 <Upload className="w-4 h-4 text-[#CCFF00]" strokeWidth={2} />
-                {logoBusy ? 'Processing...' : branding.logoDataUri ? 'Replace Logo' : 'Upload Logo'}
+                {logoBusy
+                  ? t('common.actions.processing')
+                  : branding.logoDataUri
+                    ? t('settings.receipt.replaceLogo')
+                    : t('settings.receipt.uploadLogo')}
               </button>
               {branding.logoDataUri && (
                 <button
@@ -153,35 +160,35 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
                   className="px-4 py-2 rounded-xl bg-[#F43F5E]/10 hover:bg-[#F43F5E]/20 border border-[#F43F5E]/30 text-sm font-medium text-[#F43F5E] flex items-center gap-2 disabled:opacity-50"
                 >
                   <Trash2 className="w-4 h-4" strokeWidth={2} />
-                  Remove Logo
+                  {t('settings.receipt.removeLogo')}
                 </button>
               )}
               {branding.logoFilename && (
-                <span className="text-xs text-[#868989]">{branding.logoFilename}</span>
+                <span className="text-xs text-[#868989]" dir="ltr">{branding.logoFilename}</span>
               )}
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#B4B8B8] mb-2">
-              Receipt Paper Format
+              {t('settings.receipt.paperFormatLabel')}
             </label>
             <div className="grid grid-cols-2 gap-2.5">
-              {PAPER_SIZE_OPTIONS.map((opt) => {
-                const selected = branding.paperSize === opt.id;
+              {PAPER_SIZE_IDS.map((sizeId) => {
+                const selected = branding.paperSize === sizeId;
                 return (
                   <button
-                    key={opt.id}
+                    key={sizeId}
                     type="button"
-                    onClick={() => setBranding((prev) => ({ ...prev, paperSize: opt.id }))}
-                    className={`text-left p-3 rounded-xl transition-colors ${
+                    onClick={() => setBranding((prev) => ({ ...prev, paperSize: sizeId }))}
+                    className={`text-start p-3 rounded-xl transition-colors ${
                       selected
                         ? 'bg-[#202222] border-2 border-[#CCFF00] text-white'
                         : 'bg-[#111111] border border-[#2A2C2C] text-[#B4B8B8] hover:border-[#363939]'
                     }`}
                   >
-                    <div className="text-sm font-bold">{opt.title}</div>
-                    <div className="text-[11px] text-[#868989] mt-0.5">{opt.desc}</div>
+                    <div className="text-sm font-bold">{t(`settings.receipt.sizes.${sizeId}Title`)}</div>
+                    <div className="text-[11px] text-[#868989] mt-0.5">{t(`settings.receipt.sizes.${sizeId}Desc`)}</div>
                   </button>
                 );
               })}
@@ -211,13 +218,15 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
           className="w-full py-2.5 px-4 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#111111] font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
         >
           <Save className="w-4 h-4" strokeWidth={2} />
-          {saving ? 'Saving...' : 'Save Receipt Settings'}
+          {saving ? t('common.actions.saving') : t('settings.receipt.saveBtn')}
         </button>
       </div>
 
       <div className="card p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-bold text-white uppercase tracking-wider">Live Print Preview</h4>
+          <h4 className="text-sm font-bold text-white uppercase tracking-wider">
+            {t('settings.receipt.previewTitle')}
+          </h4>
           <span className="text-xs px-2.5 py-1 rounded-full bg-[#202222] text-[#CCFF00] font-semibold border border-[#2A2C2C] watar-numeric">
             {branding.paperSize}
           </span>
@@ -226,13 +235,13 @@ export function ReceiptBrandingTab({ receiptBrandingHook, isOwner }) {
         <div className="bg-[#111111] border border-[#2A2C2C] rounded-xl p-5 space-y-3 overflow-auto max-h-[520px]">
           {branding.paperSize === 'A4' ? (
             <>
-              {renderPreviewCopy('Member Copy')}
+              {renderPreviewCopy(t('settings.receipt.previewMemberCopy'))}
               <div className="border-t-2 border-dashed border-[#363939] my-2 text-center">
                 <span className="text-[10px] uppercase tracking-widest text-[#868989] bg-[#111111] px-2">
-                  Cut Here
+                  {t('settings.receipt.previewCutHere')}
                 </span>
               </div>
-              {renderPreviewCopy('Gym Archive Copy')}
+              {renderPreviewCopy(t('settings.receipt.previewArchiveCopy'))}
             </>
           ) : (
             renderPreviewCopy(null)
