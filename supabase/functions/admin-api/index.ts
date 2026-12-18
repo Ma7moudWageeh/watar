@@ -1040,6 +1040,19 @@ Deno.serve(async (req: Request) => {
         if (!Number.isInteger(days) || days <= 0 || days > 3650) {
           return fail('Days must be a whole number between 1 and 3650', 400);
         }
+        const { data: licRow, error: licErr } = await supabase
+          .from('licenses')
+          .select('status')
+          .eq('gym_id', gymId)
+          .maybeSingle();
+        if (licErr) return fail(licErr.message, 500);
+        if (!licRow) return fail('License not found for gym', 404);
+        if (licRow.status === 'suspended') {
+          return fail('Cannot extend a suspended gym. Unsuspend it first.', 400);
+        }
+        if (licRow.status === 'frozen') {
+          return fail('Cannot extend a frozen gym. Unfreeze it first.', 400);
+        }
         const { data, error } = await supabase.rpc('admin_extend_license', {
           p_gym_id: gymId,
           p_days: days,
@@ -1047,6 +1060,35 @@ Deno.serve(async (req: Request) => {
           p_actor: actor,
         });
         if (error || !data) return fail(error?.message || 'Failed to extend license', 400);
+        return ok(data);
+      }
+
+      case 'deduct_days': {
+        const gymId = String(payload.gym_id || '').trim();
+        const days = Number(payload.days);
+        if (!isUuid(gymId)) return fail('Valid gym_id is required', 400);
+        if (!Number.isInteger(days) || days < 1 || days > 3650) {
+          return fail('Days must be a positive integer between 1 and 3650', 400);
+        }
+        const { data: licRow, error: licErr } = await supabase
+          .from('licenses')
+          .select('status')
+          .eq('gym_id', gymId)
+          .maybeSingle();
+        if (licErr) return fail(licErr.message, 500);
+        if (!licRow) return fail('License not found for gym', 404);
+        if (licRow.status === 'suspended') {
+          return fail('Cannot deduct days from a suspended gym. Unsuspend it first.', 400);
+        }
+        if (licRow.status === 'frozen') {
+          return fail('Cannot deduct days from a frozen gym. Unfreeze it first.', 400);
+        }
+        const { data, error } = await supabase.rpc('admin_deduct_license_days', {
+          p_gym_id: gymId,
+          p_days: days,
+          p_actor: actor,
+        });
+        if (error || !data) return fail(error?.message || 'Failed to deduct days', 400);
         return ok(data);
       }
 
@@ -1069,6 +1111,15 @@ Deno.serve(async (req: Request) => {
       case 'freeze_license': {
         const gymId = String(payload.gym_id || '').trim();
         if (!isUuid(gymId)) return fail('Valid gym_id is required', 400);
+        const { data: licRow, error: licErr } = await supabase
+          .from('licenses')
+          .select('status')
+          .eq('gym_id', gymId)
+          .maybeSingle();
+        if (licErr) return fail(licErr.message, 500);
+        if (!licRow) return fail('License not found for gym', 404);
+        if (licRow.status === 'frozen') return fail('License is already frozen', 400);
+        if (licRow.status === 'suspended') return fail('Cannot freeze a suspended license', 400);
         const { data, error } = await supabase.rpc('admin_freeze_license', {
           p_gym_id: gymId,
           p_actor: actor,
